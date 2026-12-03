@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 24 novembre 2026.
+Mis à jour le 3 décembre 2026.
 
 **En une phrase :** la conception est posée, l'habillage (images, sons, voix) est en pause, et on teste en texte seul plusieurs systèmes de combat auprès de testeurs pour choisir le plus prenant.
 
@@ -69,6 +69,10 @@ Mis à jour le 24 novembre 2026.
 - Avis à chaud (24 novembre) : à la fin de chaque combat, « Ce combat t'a plu ? » (de 1 à 5, ou Passer), puis un mot facultatif. La note part dans l'onglet Avis de la feuille, sans changer le script Google : le commentaire commence par « Note 4/5 · Système D · squelette · victoire ». L'écran Résultats précise que chaque combat est envoyé automatiquement (plus rien à copier).
 
 - Illustrations retravaillées (24 novembre) : squelette, loup-garou et démon redessinés avec un trait d'encre plus épais et une ambiance plus sombre (sang sur l'épée du squelette, loup-garou qui bondit, démon penché vers le héros). Mêmes noms de fichiers dans `essais/images/`. Originaux dans Canva : MAHb3W4QQjo (squelette), MAHb3XNHysc (loup-garou), MAHb3atWcZ0 (démon).
+
+- Analyse des retours des testeurs (3 décembre, 49 combats et 12 notes du 20 au 25 novembre) : D en tête (le plus joué, rejoué spontanément, noté 3 ou 4 sur 5), E ensuite, F le moins apprécié. Problèmes récurrents : règles oubliées en plein combat, karma de D mal compris, ordre des sons de C différent entre règles et jeu. Le profil des testeurs n'était pas connu. Pistes retenues par Simon, une à la fois : profil du testeur, puis commande « Règles » en combat, puis explication du karma.
+
+- Profil du testeur (3 décembre, branche `profil-testeur`, à valider par Simon) : au premier « Jouer un combat », deux écrans demandent « Comment vois-tu ? » (je ne vois pas, je vois mal, je vois bien, je préfère ne pas répondre) et « Joues-tu avec un lecteur d'écran ? » (oui, non, je ne sais pas). Réponses gardées sur l'appareil et modifiables dans Réglages. Sans changer le script Google, chaque combat et chaque avis envoyés commencent par « Profil : malvoyant, lecteur d'écran » (colonne « Détail du combat » et commentaire d'avis).
 
 ## En cours
 
