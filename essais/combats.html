@@ -129,7 +129,7 @@
   <p class="discret">Au clavier : les chiffres choisissent, les flèches parcourent les choix, Entrée valide. En combat, R répète, P fait le point. O ouvre les réglages.</p>
   <div class="boutons">
     <button type="button" id="ouvrir-histoire">1. L'histoire</button>
-    <button type="button" data-aller="choix-systeme">2. Jouer un combat</button>
+    <button type="button" id="jouer">2. Jouer un combat</button>
     <button type="button" data-aller="avis-aimes">3. Donner mon avis</button>
     <button type="button" data-aller="resultats">4. Résultats et journal</button>
     <button type="button" data-aller="reglages">5. Réglages</button>
@@ -142,6 +142,30 @@
   <h1 id="titre-histoire" tabindex="-1"></h1>
   <div id="texte-histoire" class="recit-histoire"></div>
   <div class="boutons" id="choix-histoire"></div>
+</section>
+
+<!-- ============ PROFIL DU TESTEUR : 2 ÉCRANS, au premier combat ============ -->
+<section id="profil-vue" class="ecran" hidden aria-labelledby="titre-profil-vue">
+  <h1 id="titre-profil-vue" tabindex="-1">Comment vois-tu ?</h1>
+  <p class="discret">Pour comparer les avis selon la vue. Demandé une seule fois, modifiable dans Réglages.</p>
+  <div class="boutons">
+    <button type="button" data-profil-vue="aveugle">Je ne vois pas</button>
+    <button type="button" data-profil-vue="malvoyant">Je vois mal</button>
+    <button type="button" data-profil-vue="voyant">Je vois bien</button>
+    <button type="button" data-profil-vue="non-precise">Je préfère ne pas répondre</button>
+  </div>
+  <button type="button" class="retour" data-aller="menu">Retour</button>
+</section>
+
+<section id="profil-lecteur" class="ecran" hidden aria-labelledby="titre-profil-lecteur">
+  <h1 id="titre-profil-lecteur" tabindex="-1">Joues-tu avec un lecteur d'écran ?</h1>
+  <p class="discret">Par exemple VoiceOver, TalkBack ou NVDA.</p>
+  <div class="boutons">
+    <button type="button" data-profil-lecteur="oui">Oui</button>
+    <button type="button" data-profil-lecteur="non">Non</button>
+    <button type="button" data-profil-lecteur="ne-sait-pas">Je ne sais pas</button>
+  </div>
+  <button type="button" class="retour" data-aller="profil-vue">Retour</button>
 </section>
 
 <!-- ======================= CHOIX DU SYSTÈME ======================= -->
@@ -280,6 +304,19 @@
   <h1 id="titre-reglages" tabindex="-1">Réglages</h1>
   <label for="testeur"><strong>Ton prénom ou pseudo</strong> (facultatif)</label>
   <input id="testeur" type="text" maxlength="40" autocomplete="nickname" class="champ">
+  <fieldset>
+    <legend>Ta vue</legend>
+    <label><input type="radio" name="profil-vue" value="aveugle"> Je ne vois pas</label>
+    <label><input type="radio" name="profil-vue" value="malvoyant"> Je vois mal</label>
+    <label><input type="radio" name="profil-vue" value="voyant"> Je vois bien</label>
+    <label><input type="radio" name="profil-vue" value="non-precise"> Je préfère ne pas répondre</label>
+  </fieldset>
+  <fieldset>
+    <legend>Lecteur d'écran</legend>
+    <label><input type="radio" name="profil-lecteur" value="oui"> Oui</label>
+    <label><input type="radio" name="profil-lecteur" value="non"> Non</label>
+    <label><input type="radio" name="profil-lecteur" value="ne-sait-pas"> Je ne sais pas</label>
+  </fieldset>
   <label class="case"><input type="checkbox" id="reglage-illustrations" checked> Afficher les illustrations des monstres</label>
   <label class="case"><input type="checkbox" id="reglage-musique" checked> Musique de l'histoire</label>
   <label class="case"><input type="checkbox" id="reglage-des" checked> Animation et bruit des dés</label>
@@ -320,7 +357,7 @@
     <label><input type="radio" name="seuil-chance" value="5"> 5 ou plus</label>
   </fieldset>
   <p class="discret">Au clavier : les chiffres choisissent, les flèches parcourent les choix, Entrée valide. En combat, R répète le dernier message et P fait le point. O ouvre les réglages, depuis n'importe quel écran.</p>
-  <p class="discret" id="mention-collecte">Les résultats de tes combats et ton avis sont envoyés à l'équipe de La Lumière pour comparer les systèmes. Rien d'autre n'est collecté, à part le prénom ou pseudo si tu l'indiques.</p>
+  <p class="discret" id="mention-collecte">Les résultats de tes combats et ton avis sont envoyés à l'équipe de La Lumière pour comparer les systèmes. Rien d'autre n'est collecté, à part ta vue, ton usage d'un lecteur d'écran et ton prénom ou pseudo si tu l'indiques.</p>
   <button type="button" class="retour" id="quitter-reglages">Retour</button>
 </section>
 
