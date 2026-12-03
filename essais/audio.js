@@ -11,6 +11,7 @@
  *   ambiance   le fond du donjon (grondement, gouttes)
  *   musique    la musique de l'histoire
  *   indices    les sons par lesquels le monstre annonce son intention (système C)
+ *   voix       la voix du jeu (voix.js)
  *
  *   Mixeur.preparer();                 // pendant un appui du joueur (iPhone)
  *   var audio = Mixeur.contexte();
@@ -20,7 +21,7 @@
 (function () {
   'use strict';
 
-  var COUCHES = ['bruitages', 'ambiance', 'musique', 'indices'];
+  var COUCHES = ['bruitages', 'ambiance', 'musique', 'indices', 'voix'];
   var audio = null;
   var gains = {};
 

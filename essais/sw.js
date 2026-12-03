@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier de la page : un test le vérifie (npm test).
  */
-var CACHE = 'combats-v1';
+var CACHE = 'combats-v2';
 var FICHIERS = [
   './combats.html',
   './des.html',
@@ -15,6 +15,7 @@ var FICHIERS = [
   './audio.js',
   './sons.js',
   './musique.js',
+  './voix.js',
   './des3d.js',
   './combats/contenu/textes.js',
   './combats/moteur/combat.js',
@@ -41,6 +42,11 @@ var FICHIERS = [
   './sons/cri-monstre.mp3',
   './sons/cri-heros.mp3',
   './sons/victoire-monstre.mp3',
+  './voix/histoire-1.mp3',
+  './voix/histoire-2.mp3',
+  './voix/histoire-3.mp3',
+  './voix/histoire-4.mp3',
+  './voix/histoire-5.mp3',
   './icones/icone-192.png',
   './icones/icone-512.png',
   './icones/icone-masquable-512.png',

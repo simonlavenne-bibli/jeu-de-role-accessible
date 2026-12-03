@@ -22,6 +22,7 @@ if ('serviceWorker' in navigator) {
 // Affiche un seul écran à la fois et place le focus sur son titre.
 function montrer(id) {
   if (id !== 'histoire' && window.Musique) { Musique.arreter(); }
+  if (window.Voix) { Voix.taire(); }   // la voix s'arrête quand on change d'écran
   document.querySelectorAll('.ecran').forEach(function (e) { e.hidden = (e.id !== id); });
   if (id === 'resultats') { collecte.afficherBilan(); }
   if (id === 'diagnostic') { afficherDiagnostic(); }
