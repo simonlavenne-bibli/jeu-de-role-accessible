@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 03/12/2026 | Voix provisoire rouverte (la décision du 15/11 reste : l'enregistrement humain est prévu) : phrases préenregistrées, pas la synthèse du navigateur. Voix Siwis (A, licence CC-BY 4.0) pour l'essai. Premier exemple : l'histoire ; le combat du système D suivra. |
 | 24/11/2026 | Illustrations des monstres : toujours monochromes, mais trait plus épais et plus marqué, ambiance plus sombre et monstres plus féroces. |
 | 24/11/2026 | Après chaque combat, demander une note de 1 à 5 et un mot facultatif. Les notes vont dans l'onglet Avis existant, dans le commentaire (option B, sans modifier le script Google). Les testeurs n'ont plus rien à copier : les combats partent automatiquement. |
 | 21/11/2026 | Les textes décrivent ce que montrent les illustrations : pas de trône pour le démon ; un seul squelette visible, les autres de la bande dans l'ombre. |

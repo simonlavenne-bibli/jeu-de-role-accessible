@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 24 novembre 2026.
+Mis à jour le 3 décembre 2026.
 
 **En une phrase :** la conception est posée, l'habillage (images, sons, voix) est en pause, et on teste en texte seul plusieurs systèmes de combat auprès de testeurs pour choisir le plus prenant.
 
@@ -70,6 +70,8 @@ Mis à jour le 24 novembre 2026.
 
 - Illustrations retravaillées (24 novembre) : squelette, loup-garou et démon redessinés avec un trait d'encre plus épais et une ambiance plus sombre (sang sur l'épée du squelette, loup-garou qui bondit, démon penché vers le héros). Mêmes noms de fichiers dans `essais/images/`. Originaux dans Canva : MAHb3W4QQjo (squelette), MAHb3XNHysc (loup-garou), MAHb3atWcZ0 (démon).
 
+- Voix provisoire sur l'histoire (3 décembre, branche `voix-histoire`, à tester par Simon sur iPhone) : les cinq parties du prologue sont lues par la voix de synthèse Siwis (Piper, licence CC-BY 4.0), en attendant l'enregistrement par une personne. Fichiers dans `essais/voix/`, fabriqués par `outils/generer_voix.py`. La voix passe par le contexte audio unique (`essais/voix.js`, couche « voix » du mixeur), un petit fichier par partie, pour éviter le problème du premier prototype sur iPhone. La musique baisse pendant la voix. Sur iPhone récent, le son joue aussi en mode silencieux. Réglages : case « Voix de l'histoire » et volume « Voix ». Bouton « Réécouter ». Modèle de voix pris dans la version d'origine (le site Hugging Face est bloqué depuis les sessions Claude) : les sons nasals peuvent être mal rendus.
+
 ## En cours
 
 - Séances de test des systèmes de combat avec plusieurs joueurs.
@@ -85,6 +87,7 @@ Mis à jour le 24 novembre 2026.
 
 ## Questions ouvertes
 
+- **Voix IA de Canva :** l'audio généré n'appartient pas à l'utilisateur et ne peut pas être diffusé seul (aide Canva, 3 décembre). Des fichiers joués par une page publique sont au mieux une zone grise : à éviter pour la page d'essai.
 - **Licence de la voix B :** l'usage des enregistrements produits avec elle n'est pas clair. À vérifier avant toute diffusion, ou passer à la voix A ou à une voix humaine.
 - **Lecteur d'écran :** que fait le jeu si VoiceOver ou TalkBack est déjà actif ?
 - **Dés de chance :** réussite à 4 ou plus, ou à 5 ou plus ? Les deux sont testés.

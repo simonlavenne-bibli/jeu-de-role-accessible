@@ -7,6 +7,7 @@
  *
  *   Musique.jouer();    // pendant un appui du joueur (iPhone)
  *   Musique.arreter();  // fondu de sortie
+ *   Musique.attenuer(true);   // plus bas pendant que la voix parle (voix.js)
  */
 (function () {
   'use strict';
@@ -122,7 +123,7 @@
     var t = audio.currentTime + 0.05;
     sortie.gain.cancelScheduledValues(t);
     sortie.gain.setValueAtTime(sortie.gain.value, t);
-    sortie.gain.linearRampToValueAtTime(VOLUME, t + 3);
+    sortie.gain.linearRampToValueAtTime(attenuee ? VOLUME / 3 : VOLUME, t + 3);
     demarrerBourdon(t);
     prochain = t;
     rang = 0;
@@ -142,5 +143,16 @@
     anciens.forEach(function (osc) { osc.stop(t + 2.1); });
   }
 
-  window.Musique = { jouer: jouer, arreter: arreter, enCours: function () { return enCours; } };
+  // Pendant que la voix parle, la musique descend au tiers de son volume.
+  var attenuee = false;
+  function attenuer(oui) {
+    attenuee = !!oui;
+    if (!enCours || !audio) { return; }
+    var t = audio.currentTime;
+    sortie.gain.cancelScheduledValues(t);
+    sortie.gain.setValueAtTime(sortie.gain.value, t);
+    sortie.gain.linearRampToValueAtTime(attenuee ? VOLUME / 3 : VOLUME, t + 0.6);
+  }
+
+  window.Musique = { jouer: jouer, arreter: arreter, attenuer: attenuer, enCours: function () { return enCours; } };
 })();
