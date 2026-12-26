@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v1';
+var CACHE = 'jeu-v2';
 var FICHIERS = [
   './',
   './index.html',
@@ -25,13 +25,29 @@ var FICHIERS = [
   './contenu/lieux/index.js',
   './contenu/textes.js',
   './images/blanc-moussi.jpg',
+  './images/blanc-moussi/bras.webp',
+  './images/blanc-moussi/corps.webp',
+  './images/blanc-moussi/feux.webp',
+  './images/blanc-moussi/volute.webp',
+  './images/commun/bouclier.webp',
+  './images/commun/decor.webp',
+  './images/commun/epee.webp',
+  './images/demon/aile-droite.webp',
+  './images/demon/aile-gauche.webp',
+  './images/demon/bras.webp',
+  './images/demon/corps.webp',
+  './images/demon/decor.webp',
   './images/farfadet.jpg',
+  './images/farfadet/bras.webp',
+  './images/farfadet/corps.webp',
+  './images/loup-garou/bras.webp',
+  './images/loup-garou/corps.webp',
   './images/macralle.jpg',
-  './images/macralle/bouclier.webp',
-  './images/macralle/decor.webp',
-  './images/macralle/epee.webp',
-  './images/macralle/macralle.webp',
-  './images/macralle/main.webp',
+  './images/macralle/bras.webp',
+  './images/macralle/corps.webp',
+  './images/squelette/bras.webp',
+  './images/squelette/corps.webp',
+  './images/squelette/ecu.webp',
   './interface/animation.js',
   './interface/avis.js',
   './interface/bruits.js',

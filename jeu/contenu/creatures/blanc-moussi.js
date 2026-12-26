@@ -4,6 +4,17 @@ export default {
   actes: [2],
   chiffres: { seuil: 4, vie: 4, attaque: 3, degats: 1, fuite: 4 },
   image: 'images/blanc-moussi.jpg',
+  // Repères du dessin animé, en 1600 x 1200 (voir interface/animation.js).
+  animation: {
+    calques: [
+      { nom: 'feux', mouvement: 'feux', zones: [[380, 0, 65, 210], [660, 130, 64, 200], [733, 15, 69, 158], [820, 0, 68, 172]] },
+      { nom: 'volute', mouvement: 'volute' }, { nom: 'corps' }, { nom: 'bras', mouvement: 'bras', pivot: [705, 415] }
+    ],
+    centre: [810, 660], choc: [800, 560],
+    bras: { leve: [-10, 0, -0.4, 1.1], frappe: [40, 190, 0.8, 1.4], repos: 0.05 },
+    bond: 1.45, marque: 'coup', fin: 'robe',
+    masque: { centre: [815, 315], arrivee: [900, 1010], contour: [[700, 385], [690, 350], [712, 300], [738, 243], [780, 219], [830, 217], [872, 229], [900, 262], [960, 231], [975, 238], [968, 262], [908, 332], [895, 370], [860, 425], [820, 415], [780, 400]] }
+  },
   cri: 'blanc-moussi',
   signe: { onde: 'sine', base: 220, filtre: 1500, volume: 0.45, souffle: true },
   textes: {

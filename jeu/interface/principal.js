@@ -230,11 +230,12 @@ function image(evenements) {
   $('cadre').hidden = false;
   $('toile').hidden = !fiche.animation;
   $('illustration').hidden = !!fiche.animation;
-  $('cadre').classList.toggle('grand', !!(partie.combat && partie.combat.phase === 'arrivee'));
+  // Dessin entier à l'arrivée et à la fin, pour voir ce qui reste au sol ; recadré pendant le combat.
+  $('cadre').classList.toggle('grand', !!(partie.combat && partie.combat.phase === 'arrivee') || !!(phase && phase[0] === 'mort'));
   var bouge = reglage('jeu-mouvements') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (fiche.animation) {
     Animation.reduire(!bouge);
-    Animation.installer($('toile')).then(function () { if (partie && !$('cadre').hidden) { Animation.jouer(phase && phase[0]); } }, function () {
+    Animation.installer($('toile'), id, fiche.animation).then(function (prete) { if (prete && partie && !$('cadre').hidden) { Animation.jouer(phase && phase[0]); } }, function () {
       // Calques illisibles : l'illustration fixe prend le relais.
       $('toile').hidden = true; $('illustration').hidden = false; $('illustration').src = fiche.image;
     });

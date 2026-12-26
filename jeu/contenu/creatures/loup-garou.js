@@ -4,6 +4,13 @@ export default {
   actes: [1, 2],
   chiffres: { seuil: 4, vie: 3, attaque: 3, degats: 2, fuite: 5 },
   image: '../essais/images/loup-garou.jpg',
+  // Repères du dessin animé, en 1600 x 1200 (voir interface/animation.js).
+  animation: {
+    calques: [{ nom: 'corps' }, { nom: 'bras', mouvement: 'bras', pivot: [570, 400] }],
+    centre: [800, 620], yeux: [[742, 325], [860, 325]], oeil: 13, choc: [800, 640],
+    bras: { leve: [-30, -70, 0.65, 1.15], frappe: [40, -25, -0.12, 1.35], repos: 0.03 },
+    bond: 1.5, fin: 'chute'
+  },
   cri: 'loup-garou',
   signe: { onde: 'sawtooth', base: 130, filtre: 1200, volume: 0.30, grondement: true },
   textes: {

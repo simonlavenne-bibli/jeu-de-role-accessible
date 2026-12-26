@@ -1,10 +1,14 @@
-/** La macralle, sorcière du pays de Liège. Seule créature animée pour l'instant (voir interface/animation.js). */
+/** La macralle, sorcière du pays de Liège. */
 export default {
   id: 'macralle',
   actes: [2],
   chiffres: { seuil: 4, vie: 3, attaque: 3, degats: 2, fuite: 4 },
   image: 'images/macralle.jpg',
-  animation: 'macralle',
+  // Repères du dessin animé, en 1600 x 1200 (voir interface/animation.js).
+  animation: {
+    calques: [{ nom: 'corps' }, { nom: 'bras', mouvement: 'bras', pivot: [560, 500] }],
+    yeux: [[737, 313], [828, 313]]
+  },
   cri: 'macralle',
   signe: { onde: 'sawtooth', base: 300, filtre: 2200, volume: 0.24, grondement: true },
   textes: {
