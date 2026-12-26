@@ -27,6 +27,55 @@ export function installerCollecte() {
     try { localStorage.setItem('testeur-essai', champTesteur.value.trim()); } catch (e) {}
   });
 
+  // =====================================================================
+  // PROFIL DU TESTEUR : sa vue et son usage d'un lecteur d'écran.
+  // Demandé au premier combat, modifiable dans Réglages, gardé sur l'appareil.
+  // Rangé sans changer le script Google : au début de « Détail du combat »
+  // et du commentaire d'avis, par exemple « Profil : malvoyant, lecteur d'écran ».
+  // =====================================================================
+  var profil = { vue: '', lecteur: '' };
+  try {
+    profil.vue = localStorage.getItem('profil-vue') || '';
+    profil.lecteur = localStorage.getItem('profil-lecteur') || '';
+  } catch (e) {}
+
+  function cocherProfil() {
+    ['vue', 'lecteur'].forEach(function (cle) {
+      document.querySelectorAll('input[name="profil-' + cle + '"]').forEach(function (r) {
+        r.checked = (r.value === profil[cle]);
+      });
+    });
+  }
+
+  function choisirProfil(cle, valeur) {
+    profil[cle] = valeur;
+    try { localStorage.setItem('profil-' + cle, valeur); } catch (e) {}
+    cocherProfil();
+  }
+
+  ['vue', 'lecteur'].forEach(function (cle) {
+    document.querySelectorAll('input[name="profil-' + cle + '"]').forEach(function (r) {
+      r.addEventListener('change', function () { if (r.checked) { choisirProfil(cle, r.value); } });
+    });
+  });
+  cocherProfil();
+
+  var MOTS_VUE = { aveugle: 'aveugle', malvoyant: 'malvoyant', voyant: 'voyant', 'non-precise': 'vue non précisée' };
+  var MOTS_LECTEUR = { oui: 'lecteur d\'écran', non: 'sans lecteur d\'écran', 'ne-sait-pas': 'lecteur d\'écran : ne sait pas' };
+
+  function texteProfil() {
+    var morceaux = [];
+    if (MOTS_VUE[profil.vue]) { morceaux.push(MOTS_VUE[profil.vue]); }
+    if (MOTS_LECTEUR[profil.lecteur]) { morceaux.push(MOTS_LECTEUR[profil.lecteur]); }
+    return morceaux.length ? 'Profil : ' + morceaux.join(', ') : '';
+  }
+
+  function avecProfil(texte) {
+    var debut = texteProfil();
+    if (!debut) { return texte; }
+    return texte ? debut + ' · ' + texte : debut;
+  }
+
   if (!ADRESSE_COLLECTE) {
     document.getElementById('mention-collecte').textContent =
       'Version de démonstration : les résultats restent sur cet appareil, rien n\'est envoyé.';
@@ -74,7 +123,7 @@ export function installerCollecte() {
       type: 'avis',
       apprecies: apprecies.join(', '),
       prefere: prefere === 'aucun' ? '' : prefere,
-      commentaire: commentaire,
+      commentaire: avecProfil(commentaire),
       combats: combatsJoues()
     }).then(function (ok) {
       info.textContent = ok ? 'Merci, ton avis est envoyé.' : 'L\'envoi a échoué. Vérifie ta connexion et réessaie.';
@@ -91,7 +140,7 @@ export function installerCollecte() {
   function enregistrerCombat(donnees, ligne) {
     bilan[donnees.systeme][donnees.issue] += 1;
     zoneJournal.value = (zoneJournal.value ? zoneJournal.value + '\n' : '') + ligne;
-    transmettre(Object.assign({}, donnees, { detail: ligne }));
+    transmettre(Object.assign({}, donnees, { detail: avecProfil(ligne) }));
     sauverJournal();
     afficherBilan();
   }
@@ -150,10 +199,16 @@ export function installerCollecte() {
       type: 'avis',
       apprecies: '',
       prefere: '',
-      commentaire: mot ? resume + ' · ' + mot : resume,
+      commentaire: avecProfil(mot ? resume + ' · ' + mot : resume),
       combats: combatsJoues()
     });
   }
 
-  return { afficherBilan: afficherBilan, enregistrerCombat: enregistrerCombat, envoyerNote: envoyerNote };
+  return {
+    afficherBilan: afficherBilan,
+    enregistrerCombat: enregistrerCombat,
+    envoyerNote: envoyerNote,
+    choisirProfil: choisirProfil,
+    profilComplet: function () { return !!(profil.vue && profil.lecteur); }
+  };
 }

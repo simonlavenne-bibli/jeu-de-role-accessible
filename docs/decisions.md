@@ -4,6 +4,8 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 03/12/2026 | Après l'analyse des retours, trois améliorations, une à la fois : demander le profil du testeur, ajouter une commande « Règles » en combat, expliquer le karma de D au moment où on le gagne. |
+| 03/12/2026 | Profil du testeur (vue, lecteur d'écran) demandé au premier combat, modifiable dans Réglages, envoyé au début de « Détail du combat » et du commentaire d'avis, sans modifier le script Google. |
 | 24/11/2026 | Illustrations des monstres : toujours monochromes, mais trait plus épais et plus marqué, ambiance plus sombre et monstres plus féroces. |
 | 24/11/2026 | Après chaque combat, demander une note de 1 à 5 et un mot facultatif. Les notes vont dans l'onglet Avis existant, dans le commentaire (option B, sans modifier le script Google). Les testeurs n'ont plus rien à copier : les combats partent automatiquement. |
 | 21/11/2026 | Les textes décrivent ce que montrent les illustrations : pas de trône pour le démon ; un seul squelette visible, les autres de la bande dans l'ombre. |

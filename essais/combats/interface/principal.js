@@ -90,6 +90,23 @@ document.addEventListener('keydown', function (e) {
   boutons[suivant].focus();
 });
 
+// « Jouer un combat » : au premier combat, deux questions sur le profil du testeur.
+document.getElementById('jouer').addEventListener('click', function () {
+  montrer(collecte.profilComplet() ? 'choix-systeme' : 'profil-vue');
+});
+document.querySelectorAll('[data-profil-vue]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    collecte.choisirProfil('vue', b.getAttribute('data-profil-vue'));
+    montrer('profil-lecteur');
+  });
+});
+document.querySelectorAll('[data-profil-lecteur]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    collecte.choisirProfil('lecteur', b.getAttribute('data-profil-lecteur'));
+    montrer('choix-systeme');
+  });
+});
+
 // Navigation : système, puis adversaire, puis le combat.
 var choix = { systeme: null, monstre: null };
 
