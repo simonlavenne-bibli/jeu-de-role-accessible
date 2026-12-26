@@ -1,5 +1,6 @@
 /**
- * histoire.js — Le prologue, une partie par écran, avec une musique sombre (module musique.js).
+ * histoire.js — Le prologue, une partie par écran, avec une musique sombre (module musique.js)
+ * et la voix (module voix.js) : chaque partie est lue dans essais/voix/histoire-N.mp3.
  */
 import { caseMemorisee } from './reglages.js';
 
@@ -57,6 +58,12 @@ var HISTOIRE = [
 // montrer(id) : affiche un écran du menu.
 export function installerHistoire(montrer) {
   var caseMusique = caseMemorisee('reglage-musique', 'musique');
+  var caseVoix = caseMemorisee('reglage-voix', 'voix', function (coche) {
+    if (window.Voix) { Voix.activer(coche); }
+  });
+  if (window.Voix) { Voix.activer(caseVoix.checked); }
+
+  function fichierVoix(i) { return 'voix/histoire-' + (i + 1) + '.mp3'; }
 
   function montrerHistoire(i) {
     var partieHistoire = HISTOIRE[i];
@@ -70,12 +77,14 @@ export function installerHistoire(montrer) {
       zone.appendChild(p);
     });
     var boutons = [];
+    var avecVoix = caseVoix.checked && window.Voix;
     if (i + 1 < HISTOIRE.length) {
       boutons.push(['Suivant', function () { montrerHistoire(i + 1); }]);
     } else {
       boutons.push(['Jouer un combat', function () { montrer('choix-systeme'); }]);
     }
     if (i > 0) { boutons.push(['Précédent', function () { montrerHistoire(i - 1); }]); }
+    if (avecVoix) { boutons.push(['Réécouter', function () { Voix.dire(fichierVoix(i)); }]); }
     boutons.push(['Menu principal', function () { montrer('menu'); }]);
     var zoneBoutons = document.getElementById('choix-histoire');
     zoneBoutons.textContent = '';
@@ -87,10 +96,15 @@ export function installerHistoire(montrer) {
       zoneBoutons.appendChild(b);
     });
     montrer('histoire');
+    if (avecVoix) {
+      Voix.dire(fichierVoix(i));
+      if (i + 1 < HISTOIRE.length) { Voix.precharger(fichierVoix(i + 1)); }
+    }
   }
 
   document.getElementById('ouvrir-histoire').addEventListener('click', function () {
     // La musique démarre ici, pendant l'appui : iPhone ne l'autorise qu'à ce moment-là.
+    if (window.Voix) { Voix.preparer(); }
     if (caseMusique.checked && window.Musique) { Musique.jouer(); }
     montrerHistoire(0);
   });

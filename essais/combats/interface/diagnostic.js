@@ -29,7 +29,7 @@ export function texteDuDiagnostic() {
     'Stockage sur l\'appareil : ' + oui(stockageDisponible()),
     'Son : ' + (window.Mixeur ? Mixeur.etat() : 'module absent') +
       (window.Mixeur ? ' · volumes ' + Mixeur.COUCHES.map(function (c) { return c + ' ' + Math.round(Mixeur.lireVolume(c) * 100) + ' %'; }).join(', ') : ''),
-    'Modules : sons ' + oui(window.Sons) + ', musique ' + oui(window.Musique) + ', dés ' + oui(window.Des3D),
+    'Modules : sons ' + oui(window.Sons) + ', musique ' + oui(window.Musique) + ', voix ' + oui(window.Voix) + ', dés ' + oui(window.Des3D),
     'Vibrations possibles : ' + oui(navigator.vibrate),
     'Animations réduites demandées : ' + oui(reduit),
     'Réglages : couleurs ' + racine.getAttribute('data-couleurs') + ', texte ' + racine.getAttribute('data-taille') + ' %' +

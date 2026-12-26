@@ -70,6 +70,7 @@ Mis à jour le 3 décembre 2026.
 
 - Illustrations retravaillées (24 novembre) : squelette, loup-garou et démon redessinés avec un trait d'encre plus épais et une ambiance plus sombre (sang sur l'épée du squelette, loup-garou qui bondit, démon penché vers le héros). Mêmes noms de fichiers dans `essais/images/`. Originaux dans Canva : MAHb3W4QQjo (squelette), MAHb3XNHysc (loup-garou), MAHb3atWcZ0 (démon).
 
+- Voix provisoire sur l'histoire (3 décembre, branche `voix-histoire`, à tester par Simon sur iPhone) : les cinq parties du prologue sont lues par la voix de synthèse Siwis (Piper, licence CC-BY 4.0), en attendant l'enregistrement par une personne. Fichiers dans `essais/voix/`, fabriqués par `outils/generer_voix.py`. La voix passe par le contexte audio unique (`essais/voix.js`, couche « voix » du mixeur), un petit fichier par partie, pour éviter le problème du premier prototype sur iPhone. La musique baisse pendant la voix. Sur iPhone récent, le son joue aussi en mode silencieux. Réglages : case « Voix de l'histoire » et volume « Voix ». Bouton « Réécouter ». Modèle de voix pris dans la version d'origine (le site Hugging Face est bloqué depuis les sessions Claude) : les sons nasals peuvent être mal rendus.
 - Analyse des retours des testeurs (3 décembre, 49 combats et 12 notes du 20 au 25 novembre) : D en tête (le plus joué, rejoué spontanément, noté 3 ou 4 sur 5), E ensuite, F le moins apprécié. Problèmes récurrents : règles oubliées en plein combat, karma de D mal compris, ordre des sons de C différent entre règles et jeu. Le profil des testeurs n'était pas connu. Pistes retenues par Simon, une à la fois : profil du testeur, puis commande « Règles » en combat, puis explication du karma.
 
 - Profil du testeur (3 décembre, branche `profil-testeur`, à valider par Simon) : au premier « Jouer un combat », deux écrans demandent « Comment vois-tu ? » (je ne vois pas, je vois mal, je vois bien, je préfère ne pas répondre) et « Joues-tu avec un lecteur d'écran ? » (oui, non, je ne sais pas). Réponses gardées sur l'appareil et modifiables dans Réglages. Sans changer le script Google, chaque combat et chaque avis envoyés commencent par « Profil : malvoyant, lecteur d'écran » (colonne « Détail du combat » et commentaire d'avis).
@@ -89,6 +90,7 @@ Mis à jour le 3 décembre 2026.
 
 ## Questions ouvertes
 
+- **Voix IA de Canva :** l'audio généré n'appartient pas à l'utilisateur et ne peut pas être diffusé seul (aide Canva, 3 décembre). Des fichiers joués par une page publique sont au mieux une zone grise : à éviter pour la page d'essai.
 - **Licence de la voix B :** l'usage des enregistrements produits avec elle n'est pas clair. À vérifier avant toute diffusion, ou passer à la voix A ou à une voix humaine.
 - **Lecteur d'écran :** que fait le jeu si VoiceOver ou TalkBack est déjà actif ?
 - **Dés de chance :** réussite à 4 ou plus, ou à 5 ou plus ? Les deux sont testés.

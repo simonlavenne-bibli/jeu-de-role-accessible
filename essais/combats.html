@@ -318,6 +318,7 @@
     <label><input type="radio" name="profil-lecteur" value="ne-sait-pas"> Je ne sais pas</label>
   </fieldset>
   <label class="case"><input type="checkbox" id="reglage-illustrations" checked> Afficher les illustrations des monstres</label>
+  <label class="case"><input type="checkbox" id="reglage-voix" checked> Voix de l'histoire (voix de synthèse provisoire)</label>
   <label class="case"><input type="checkbox" id="reglage-musique" checked> Musique de l'histoire</label>
   <label class="case"><input type="checkbox" id="reglage-des" checked> Animation et bruit des dés</label>
   <label class="case"><input type="checkbox" id="reglage-sons" checked> Bruitages et ambiance</label>
@@ -344,6 +345,8 @@
     <input type="range" id="volume-ambiance" data-couche="ambiance" min="0" max="100" step="10" class="volume">
     <label for="volume-musique">Musique de l'histoire</label>
     <input type="range" id="volume-musique" data-couche="musique" min="0" max="100" step="10" class="volume">
+    <label for="volume-voix">Voix</label>
+    <input type="range" id="volume-voix" data-couche="voix" min="0" max="100" step="10" class="volume">
     <label for="volume-indices">Indices du système C</label>
     <input type="range" id="volume-indices" data-couche="indices" min="0" max="100" step="10" class="volume">
   </fieldset>
@@ -419,6 +422,7 @@
 
 <script src="audio.js"></script>
 <script src="musique.js"></script>
+<script src="voix.js"></script>
 <script src="sons.js"></script>
 <script src="des3d.js"></script>
 <!-- Le jeu : moteur dans combats/moteur/, affichage dans combats/interface/. -->

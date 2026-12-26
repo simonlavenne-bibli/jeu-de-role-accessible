@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 03/12/2026 | Voix provisoire rouverte (la décision du 15/11 reste : l'enregistrement humain est prévu) : phrases préenregistrées, pas la synthèse du navigateur. Voix Siwis (A, licence CC-BY 4.0) pour l'essai. Premier exemple : l'histoire ; le combat du système D suivra. |
 | 03/12/2026 | Après l'analyse des retours, trois améliorations, une à la fois : demander le profil du testeur, ajouter une commande « Règles » en combat, expliquer le karma de D au moment où on le gagne. |
 | 03/12/2026 | Profil du testeur (vue, lecteur d'écran) demandé au premier combat, modifiable dans Réglages, envoyé au début de « Détail du combat » et du commentaire d'avis, sans modifier le script Google. |
 | 24/11/2026 | Illustrations des monstres : toujours monochromes, mais trait plus épais et plus marqué, ambiance plus sombre et monstres plus féroces. |
