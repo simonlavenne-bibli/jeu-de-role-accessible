@@ -1,0 +1,125 @@
+/**
+ * bruits.js — Les sons propres au jeu : portes, découvertes, cris des nouvelles créatures.
+ * Fabriqués par le programme, avec les briques de essais/sons.js. Un enregistrement peut
+ * remplacer chacun d'eux plus tard, sans rien changer d'autre.
+ */
+import { CREATURES } from '../contenu/creatures/index.js';
+import { ajouterVoix } from '../../essais/combats/interface/signes-sonores.js';
+
+// Hauteur du cri enregistré pour les créatures qui n'ont pas encore le leur.
+var VITESSE = { farfadet: 1.6, macralle: 0.9, 'blanc-moussi': 1.1 };
+
+var RECETTES = {
+  // --- Ce qu'on entend derrière une porte -------------------------------
+  'porte-os': function (t, s) { for (var i = 0; i < 9; i += 1) { s.clic(t + i * s.entre(0.07, 0.15), s.entre(2000, 3800), 0.4); } },
+  'porte-gouttes': function (t, s) {
+    [0, 0.45, 1.05].forEach(function (d, i) {
+      s.note(t + d, { type: 'sine', f1: 1500 - i * 150, f2: 600, duree: 0.12, volume: 0.35 });
+      s.note(t + d + 0.18, { type: 'sine', f1: 1500 - i * 150, f2: 600, duree: 0.12, volume: 0.1 });
+    });
+  },
+  'porte-souffle': function (t, s) {
+    s.souffle(t, { type: 'bandpass', f1: 400, f2: 900, q: 1.5, duree: 0.7, volume: 0.4, attaque: 0.3 });
+    s.souffle(t + 0.75, { type: 'bandpass', f1: 800, f2: 300, q: 1.5, duree: 0.8, volume: 0.35, attaque: 0.2 });
+  },
+  'porte-chant': function (t, s) {
+    [294, 440, 587].forEach(function (f) { s.note(t, { type: 'triangle', f1: f, f2: f, duree: 1.5, volume: 0.12, attaque: 0.4, vibrato: [5, 3] }); });
+  },
+  'porte-fioles': function (t, s) {
+    [2100, 2650, 2350, 3100].forEach(function (f, i) { s.note(t + i * 0.2, { type: 'sine', f1: f, f2: f, duree: 0.45, volume: 0.16, attaque: 0.002 }); });
+  },
+  'porte-cloche': function (t, s) {
+    [110, 220, 277, 440].forEach(function (f, i) { s.note(t, { type: 'sine', f1: f, f2: f * 0.995, duree: 1.7 - i * 0.2, volume: 0.3 - i * 0.05, attaque: 0.004 }); });
+  },
+  'porte-chaines': function (t, s) {
+    for (var i = 0; i < 12; i += 1) { s.clic(t + i * 0.08 + s.entre(0, 0.03), s.entre(3500, 5500), 0.35); }
+    s.sourd(t + 1.15, 0.3);
+  },
+  'porte-pieces': function (t, s) {
+    for (var i = 0; i < 7; i += 1) { s.note(t + i * (0.16 - i * 0.012), { type: 'triangle', f1: s.entre(3200, 4200), f2: 3000, duree: 0.12, volume: 0.16, attaque: 0.002 }); }
+  },
+
+  // --- Événements de l'aventure -----------------------------------------
+  porte: function (t, s) {
+    s.note(t, { type: 'sawtooth', f1: 190, f2: 330, duree: 0.6, volume: 0.08, attaque: 0.1, filtre: 1200, vibrato: [18, 25] });
+    s.sourd(t + 0.65, 0.4);
+  },
+  choc: function (t, s) { s.sourd(t, 0.45); },
+  decouverte: function (t, s) { [523, 784, 1047].forEach(function (f, i) { s.note(t + i * 0.11, { type: 'triangle', f1: f, f2: f, duree: 0.4, volume: 0.14 }); }); },
+  bienfait: function (t, s) { [659, 880].forEach(function (f, i) { s.note(t + i * 0.1, { type: 'sine', f1: f, f2: f, duree: 0.45, volume: 0.16 }); }); },
+  antichambre: function (t, s) {
+    s.note(t, { type: 'sawtooth', f1: 55, f2: 50, duree: 1.6, volume: 0.3, attaque: 0.4, filtre: 300 });
+    s.souffle(t, { type: 'lowpass', f1: 200, f2: 700, duree: 1.6, volume: 0.25, attaque: 0.6 });
+  },
+
+  // --- Le farfadet : petit, aigu, rieur ---------------------------------
+  'apparition-farfadet': function (t, s) { rire(t, s, 620, 7, 'triangle', 0.28); },
+  'rage-farfadet': function (t, s) { rire(t, s, 700, 4, 'triangle', 0.28); },
+  'mort-farfadet': function (t, s) { s.lame(t); s.note(t + 0.1, { type: 'triangle', f1: 900, f2: 1800, duree: 0.5, volume: 0.3, vibrato: [14, 60] }); s.clic(t + 0.75, 1200, 0.4); },
+  // --- La macralle : une vieille voix qui grince ------------------------
+  'apparition-macralle': function (t, s) {
+    s.souffle(t, { type: 'highpass', f1: 1500, f2: 3500, duree: 0.7, volume: 0.12, attaque: 0.3 });
+    rire(t + 0.5, s, 360, 6, 'sawtooth', 0.2);
+  },
+  'rage-macralle': function (t, s) {
+    s.note(t, { type: 'sawtooth', f1: 330, f2: 560, duree: 0.45, volume: 0.22, attaque: 0.05, filtre: 1900, vibrato: [22, 40] });
+    s.souffle(t, { type: 'highpass', f1: 2500, f2: 4500, duree: 0.45, volume: 0.1 });
+  },
+  'mort-macralle': function (t, s) {
+    s.lame(t);
+    s.note(t + 0.1, { type: 'sawtooth', f1: 520, f2: 90, duree: 1.4, volume: 0.24, filtre: 1500, vibrato: [15, 30] });
+    s.souffle(t + 0.6, { type: 'lowpass', f1: 900, f2: 100, duree: 1.1, volume: 0.3, attaque: 0.2 });
+  },
+  // --- Le Blanc Moussi : un rire sous un masque, une vessie molle -------
+  'apparition-blanc-moussi': function (t, s) { rire(t, s, 240, 5, 'square', 0.16); s.sourd(t + 1.0, 0.3); s.sourd(t + 1.25, 0.3); },
+  'rage-blanc-moussi': function (t, s) { s.souffle(t, { type: 'bandpass', f1: 300, f2: 1400, q: 2, duree: 0.35, volume: 0.3, attaque: 0.1 }); rire(t + 0.15, s, 260, 3, 'square', 0.16); },
+  'mort-blanc-moussi': function (t, s) { s.lame(t); s.souffle(t + 0.15, { type: 'bandpass', f1: 1600, f2: 200, q: 1, duree: 1.4, volume: 0.4, attaque: 0.02 }); s.clic(t + 1.5, 700, 0.5); }
+};
+
+function rire(t, s, base, eclats, onde, volume) {
+  for (var i = 0; i < eclats; i += 1) {
+    var f = base * (1.15 - i * 0.05);
+    s.note(t + i * 0.13, { type: onde, f1: f * 1.15, f2: f * 0.85, duree: 0.1, volume: volume, attaque: 0.008, filtre: 2400 });
+  }
+}
+
+export function installerBruits() {
+  if (!window.Sons) { return; }
+  Object.keys(RECETTES).forEach(function (cle) { Sons.definir(cle, RECETTES[cle]); });
+  Object.keys(VITESSE).forEach(function (id) {
+    Sons.definir('douleur-' + id, function (t, s) {
+      s.lame(t);
+      if (!s.enregistrement('cri-monstre', t + 0.08, { vitesse: VITESSE[id] })) { s.note(t + 0.1, { type: 'sawtooth', f1: 500 * VITESSE[id], f2: 250, duree: 0.3, volume: 0.2, filtre: 1800 }); }
+    });
+  });
+  Object.keys(CREATURES).forEach(function (id) { ajouterVoix(id, CREATURES[id].signe); });
+}
+
+// Un son nommé par le moteur : « porte-os », ou « creature-macralle » (elle gronde derrière la porte).
+export function jouerBruit(nom, cote) {
+  if (!window.Sons) { return; }
+  if (nom.indexOf('creature-') === 0) { Sons.jouer('rage', CREATURES[nom.slice(9)].cri, { cote: cote, fureur: 0.3 }); return; }
+  Sons.jouer(nom, null, { cote: cote });
+}
+
+/**
+ * Ce qu'un événement du moteur fait entendre. Rend le temps (en ms) à laisser avant la voix.
+ * retard : secondes avant le choc, quand le combat est animé.
+ */
+export function jouerEvenement(e, retard) {
+  var cri = e.creature ? CREATURES[e.creature].cri : null, d = retard || 0;
+  var plus = d * 1000;
+  switch (e.nom) {
+    case 'arrivee': Sons.jouer('apparition', cri); return 1500;
+    case 'touche': Sons.jouer('douleur', cri, { delai: d }); return 900 + plus;
+    case 'recu': Sons.jouer('touche-heros', null, { delai: d }); return 800 + plus;
+    case 'parade': Sons.jouer('parade', null, { delai: d }); return 500 + plus;
+    case 'rate': case 'manque': Sons.jouer('rate', null, { delai: d }); return 400 + plus;
+    case 'attaque': Sons.jouer('rage', cri, { fureur: 0.6 }); return 700;
+    case 'mort': Sons.jouer('mort', cri, { delai: d }); Sons.jouer('victoire', null, { delai: d + 1.5 }); return 2300 + plus;
+    case 'mort-heros': Sons.jouer('touche-heros', null, { delai: d }); Sons.jouer('victoire-monstre', null, { delai: d + 0.5 }); return 1900 + plus;
+    case 'fin': return 300;
+    case 'fuite': case 'porte': case 'antichambre': Sons.jouer(e.nom); return 1000;
+    default: Sons.jouer(e.nom); return 500;
+  }
+}

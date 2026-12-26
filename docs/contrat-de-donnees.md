@@ -2,6 +2,8 @@
 
 Version 0.1 — 15 novembre 2026 — à valider
 
+> **Le jeu (26 décembre 2026)** suit ce principe avec des règles plus simples : voir l'en-tête de `jeu/moteur/partie.js` pour l'état, les commandes et ce que le moteur rend. Les valeurs du héros et le nombre de salles ci-dessous ne sont plus d'actualité (`docs/decisions.md`).
+
 Ce document fixe ce que le moteur de jeu reçoit, ce qu'il garde en mémoire et ce qu'il émet. Tant qu'il est respecté, on peut modifier le moteur, la voix, l'écran ou les sons sans casser le reste.
 
 ```

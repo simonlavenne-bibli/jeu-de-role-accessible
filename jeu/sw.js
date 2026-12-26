@@ -1,0 +1,107 @@
+/**
+ * sw.js — Service worker du jeu : il s'installe et se joue hors ligne.
+ *
+ * Les pages et le programme viennent toujours du réseau quand il est là : Simon teste la
+ * dernière version. Les voix, plus lourdes, sont lues depuis l'appareil si elles y sont,
+ * et mises à jour en arrière-plan. Elles sont toutes gardées après le début d'une partie.
+ *
+ * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
+ */
+var CACHE = 'jeu-v1';
+var FICHIERS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './contenu/creatures/blanc-moussi.js',
+  './contenu/creatures/demon.js',
+  './contenu/creatures/farfadet.js',
+  './contenu/creatures/index.js',
+  './contenu/creatures/loup-garou.js',
+  './contenu/creatures/macralle.js',
+  './contenu/creatures/squelette.js',
+  './contenu/informations.js',
+  './contenu/lieux/acte1.js',
+  './contenu/lieux/acte2.js',
+  './contenu/lieux/index.js',
+  './contenu/textes.js',
+  './images/blanc-moussi.jpg',
+  './images/farfadet.jpg',
+  './images/macralle.jpg',
+  './images/macralle/bouclier.webp',
+  './images/macralle/decor.webp',
+  './images/macralle/epee.webp',
+  './images/macralle/macralle.webp',
+  './images/macralle/main.webp',
+  './interface/animation.js',
+  './interface/avis.js',
+  './interface/bruits.js',
+  './interface/ecran.js',
+  './interface/memoire.js',
+  './interface/principal.js',
+  './interface/reglages.js',
+  './moteur/combat.js',
+  './moteur/hasard.js',
+  './moteur/outils.js',
+  './moteur/partie.js',
+  '../essais/audio.js',
+  '../essais/sons.js',
+  '../essais/musique.js',
+  '../essais/voix.js',
+  '../essais/des3d.js',
+  '../essais/combats/interface/histoire.js',
+  '../essais/combats/interface/reglages.js',
+  '../essais/combats/interface/signes-sonores.js',
+  '../essais/combats/interface/adresse-collecte.js',
+  '../essais/images/squelette.jpg',
+  '../essais/images/loup-garou.jpg',
+  '../essais/images/demon.jpg',
+  '../essais/sons/cri-monstre.mp3',
+  '../essais/sons/cri-heros.mp3',
+  '../essais/sons/victoire-monstre.mp3',
+  '../essais/icones/icone-192.png',
+  '../essais/icones/icone-512.png',
+  '../essais/icones/icone-masquable-512.png',
+  '../essais/icones/icone-apple-180.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS); }).then(function () { return self.skipWaiting(); }));
+});
+
+// Seuls les anciens caches du jeu sont effacés : ceux de l'essai des combats ne sont pas à nous.
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (noms) {
+    return Promise.all(noms.filter(function (n) { return n.indexOf('jeu-') === 0 && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+function duReseau(requete) {
+  return fetch(requete).then(function (reponse) {
+    if (reponse.ok) { var copie = reponse.clone(); caches.open(CACHE).then(function (c) { c.put(requete, copie); }); }
+    return reponse;
+  });
+}
+
+self.addEventListener('fetch', function (e) {
+  var adresse = new URL(e.request.url);
+  if (e.request.method !== 'GET' || adresse.origin !== self.location.origin) { return; }
+  if (/\/voix\/.*\.mp3$/.test(adresse.pathname)) {
+    e.respondWith(caches.match(e.request).then(function (gardee) {
+      var fraiche = duReseau(e.request);
+      if (gardee) { fraiche.catch(function () { /* hors ligne */ }); return gardee; }
+      return fraiche;
+    }));
+    return;
+  }
+  e.respondWith(duReseau(e.request).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+});
+
+// Le jeu le demande au début d'une partie : garder toutes les voix, une par une, sans presser le réseau.
+self.addEventListener('message', function (e) {
+  if (e.data !== 'garder-les-voix') { return; }
+  e.waitUntil(caches.open(CACHE).then(async function (c) {
+    var noms = Object.keys(await (await fetch('./voix/textes.json')).json()).map(function (id) { return './voix/' + id + '.mp3'; });
+    for (var i = 1; i <= 5; i += 1) { noms.push('../essais/voix/histoire-' + i + '.mp3'); }
+    for (var n of noms) { if (!await c.match(n)) { await c.add(n).catch(function () { /* la prochaine fois */ }); } }
+  }).catch(function () { /* hors ligne */ }));
+});

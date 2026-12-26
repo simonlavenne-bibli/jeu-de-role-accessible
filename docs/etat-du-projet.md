@@ -1,8 +1,8 @@
 # État du projet
 
-Mis à jour le 3 décembre 2026.
+Mis à jour le 26 décembre 2026.
 
-**En une phrase :** la conception est posée, l'habillage (images, sons, voix) est en pause, et on teste en texte seul plusieurs systèmes de combat auprès de testeurs pour choisir le plus prenant.
+**En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
 ## Fait
 
@@ -75,18 +75,31 @@ Mis à jour le 3 décembre 2026.
 
 - Profil du testeur (3 décembre, branche `profil-testeur`, à valider par Simon) : au premier « Jouer un combat », deux écrans demandent « Comment vois-tu ? » (je ne vois pas, je vois mal, je vois bien, je préfère ne pas répondre) et « Joues-tu avec un lecteur d'écran ? » (oui, non, je ne sais pas). Réponses gardées sur l'appareil et modifiables dans Réglages. Sans changer le script Google, chaque combat et chaque avis envoyés commencent par « Profil : malvoyant, lecteur d'écran » (colonne « Détail du combat » et commentaire d'avis).
 
+### Le jeu « Les catacombes de Legia » (26 décembre, `jeu/`, à tester par Simon)
+
+- Publié sur https://simonlavenne-bibli.github.io/jeu-de-role-accessible/jeu/
+- **Combat « karma et son »** : mélange des systèmes D et C. Avant chaque assaut, la créature fait entendre un son ; la bonne réponse donne 1 point de karma, qui corrige un dé raté. Le héros a 3 points de vie et garde ses blessures d'un lieu à l'autre.
+- **Aventure** : deux actes, 5 lieux (dont l'antre du démon), tirés parmi 8 lieux écrits. À chaque porte, on choisit à l'oreille. Chaque lieu propose des actions, certaines avec un dé, et peut livrer une information.
+- **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
+- **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
+- **Animation** : la macralle est animée en six phases. Les autres créatures ont des mouvements simples de leur illustration, faute de dessin découpé en calques. Fumée à la place du sang, changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
+- **Voix** : 465 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
+- **Trois façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
+- **Avis** : note de 1 à 5 à la fin, envoyée seulement si le joueur le choisit, dans l'onglet Avis de la feuille existante.
+- **Vérifié** : 1 000 parties jouées par un robot à chaque `npm test` ; une partie entière dans Chromium au format iPhone. Durée calculée d'après les voix, avec le temps de choisir estimé : environ 13 minutes, de 11 à 16 selon les parties. Sur 3 000 parties simulées par type de joueur, 73 % se terminent sans mourir en répondant au hasard aux sons, 90 % en reconnaissant trois sons sur quatre (`outils/simulation-jeu.js`).
+- **Pas vérifié** : le jeu sur un vrai iPhone, avec VoiceOver, et à l'oreille par une personne.
+
 ## En cours
 
-- Séances de test des systèmes de combat avec plusieurs joueurs.
+- Test du jeu par Simon sur iPhone : compréhension des sons, durée, difficulté, confort des voix.
 
 ## Prochaines étapes
 
-1. Choisir le système de combat d'après la feuille de résultats et les avis.
-2. Tester les mécaniques suivantes en texte seul :
-   - **Les portes avec écoute :** choisir entre plusieurs portes en écoutant ce qu'il y a derrière.
-   - **Le stop ou encore :** le butin transporté est perdu à la mort ; on le met à l'abri à un feu de camp.
-3. Reporter sur `main` ce qui est validé dans la branche `illustrations-essai` (cahier des charges, illustrations).
-4. Reprendre l'habillage (images, sons, voix enregistrée) une fois les mécaniques choisies.
+1. Corriger le jeu d'après ce test, un changement à la fois.
+2. Relire et ajuster les textes provisoires (lieux, informations, fins) avant tout enregistrement.
+3. Faire enregistrer les voix (`docs/voix.md`).
+4. Faire jouer les testeurs et lire leurs avis.
+5. Découper en calques les autres créatures pour les animer comme la macralle.
 
 ## Questions ouvertes
 
@@ -96,3 +109,5 @@ Mis à jour le 3 décembre 2026.
 - **Dés de chance :** réussite à 4 ou plus, ou à 5 ou plus ? Les deux sont testés.
 - **Ton des monstres :** sombre seulement, ou une touche d'humour ?
 - **Intrigue :** nom du démon, nom et rôle du frère hospitalier, sort des compagnons, fin de l'aventure (voir `docs/intrigue.md`).
+- **Fins et compagnons (provisoire) :** dans le jeu, la compagne retrouvée vivante est Isaure, et il y a quatre fins (la vérité éclate, un compagnon sauvé, sortir sans preuve, le marché du démon). À confirmer par Simon.
+- **Cris provisoires :** ceux du farfadet, de la macralle et du Blanc Moussi sont fabriqués par le programme.

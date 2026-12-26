@@ -5,7 +5,7 @@
 import { caseMemorisee } from './reglages.js';
 
 // Texte repris de docs/intrigue.md (prologue). Tutoiement, sans nom ni genre.
-var HISTOIRE = [
+export var HISTOIRE = [
   {
     "titre": "Legia",
     "texte": [

@@ -21,6 +21,8 @@
 
   var actif = true;
   var tampons = {};        // fichier → promesse du son décodé (ou null)
+  var ordre = [];          // fichiers décodés, du plus ancien au plus récent
+  var TAMPONS_MAX = 24;    // au-delà, on oublie les plus anciens : un son décodé pèse lourd sur iPhone
   var enCours = null;      // { source, finir }
   var numero = 0;          // pour ignorer une phrase demandée puis remplacée
 
@@ -43,6 +45,8 @@
   }
 
   function charger(fichier) {
+    ordre = ordre.filter(function (f) { return f !== fichier; }).concat(fichier);
+    while (ordre.length > TAMPONS_MAX) { delete tampons[ordre.shift()]; }
     if (!tampons[fichier]) {
       var audio = Mixeur.contexte();
       tampons[fichier] = fetch(fichier)

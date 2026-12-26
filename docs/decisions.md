@@ -4,6 +4,12 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 26/12/2026 | Combat du jeu : mélange du karma (système D) et de l'écoute (système C). |
+| 26/12/2026 | Partie d'environ 15 minutes en 5 lieux, le dernier étant celui du démon, tirés au hasard par acte parmi des lieux écrits. Remplace les 8 salles plus un boss. |
+| 26/12/2026 | Héros du jeu : 3 points de vie, karma et 3 dés de chance. Remplace Habileté 7 et Vie 12. |
+| 26/12/2026 | Aventure à la manière des livres dont vous êtes le héros : informations trouvées, plusieurs fins, carnet gardé d'une partie à l'autre. |
+| 26/12/2026 | Voix : un fichier par phrase, voix de synthèse provisoire, remplacée plus tard par des enregistrements. |
+| 26/12/2026 | Animations de combat sans éclaboussures de sang. La fumée les remplace pour l'instant, en attendant l'animation que Simon veut montrer. |
 | 03/12/2026 | Voix provisoire rouverte (la décision du 15/11 reste : l'enregistrement humain est prévu) : phrases préenregistrées, pas la synthèse du navigateur. Voix Siwis (A, licence CC-BY 4.0) pour l'essai. Premier exemple : l'histoire ; le combat du système D suivra. |
 | 03/12/2026 | Après l'analyse des retours, trois améliorations, une à la fois : demander le profil du testeur, ajouter une commande « Règles » en combat, expliquer le karma de D au moment où on le gagne. |
 | 03/12/2026 | Profil du testeur (vue, lecteur d'écran) demandé au premier combat, modifiable dans Réglages, envoyé au début de « Détail du combat » et du commentaire d'avis, sans modifier le script Google. |

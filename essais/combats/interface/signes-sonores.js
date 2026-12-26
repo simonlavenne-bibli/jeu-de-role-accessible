@@ -13,6 +13,9 @@ var VOIX = {
   'demon':      { onde: 'sawtooth', base: 65,  filtre: 600,  volume: 0.40, souffle: true }
 };
 
+// Une créature d'une autre page apporte sa propre voix (jeu/contenu/creatures/).
+export function ajouterVoix(cle, voix) { VOIX[cle] = voix; }
+
 var audio = null;
 var bruitBlanc = null;
 
