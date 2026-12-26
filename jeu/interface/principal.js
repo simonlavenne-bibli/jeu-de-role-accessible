@@ -87,14 +87,17 @@ function menu() {
   var choix = [];
   if (sauvegarde) { choix.push({ texte: 'menu.reprendre', agir: function () { reprendre(sauvegarde); } }); }
   choix.push(
-    { texte: 'menu.nouvelle', agir: function () { if (sauvegarde) { confirmer(); } else { nouvelle(); } } },
-    { texte: 'menu.carnet', agir: carnet },
+    { texte: 'menu.nouvelle', agir: demarrer },
     { texte: 'menu.histoire', agir: function () { if (reglage('musique')) { Musique.jouer(); } histoire(0); } },
+    { texte: 'menu.carnet', agir: carnet },
     { texte: 'menu.regles', agir: function () { regles(menu); } },
     { texte: 'menu.reglages', agir: reglages }
   );
   montrerMenu({ titre: 'titre.accueil', lignes: ['menu.bienvenue'], choix: choix });
 }
+
+// Une partie en cours n'est jamais effacée sans demander.
+function demarrer() { if (lirePartie()) { confirmer(); } else { nouvelle(); } }
 
 function confirmer() {
   montrerMenu({ titre: 'menu.nouvelle', lignes: ['menu.ecraser'], choix: [
@@ -105,6 +108,7 @@ function confirmer() {
 function histoire(i) {
   var p = HISTOIRE[i], choix = [];
   if (i + 1 < HISTOIRE.length) { choix.push({ texte: 'choix.suivant', agir: function () { histoire(i + 1); } }); }
+  else { choix.push({ texte: 'menu.nouvelle', agir: demarrer }); }
   if (i) { choix.push({ texte: 'choix.retour', agir: function () { histoire(i - 1); } }); }
   choix.push({ texte: 'choix.menu', agir: menu });
   montrerMenu({ titre: 'titre.histoire', direTitre: i === 0, choix: choix,
