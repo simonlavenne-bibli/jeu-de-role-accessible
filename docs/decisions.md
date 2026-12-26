@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 26/12/2026 | Toutes les créatures du jeu sont animées en combat, dans le style de l'essai de la macralle, que Simon a validé. |
 | 26/12/2026 | Combat du jeu : mélange du karma (système D) et de l'écoute (système C). |
 | 26/12/2026 | Partie d'environ 15 minutes en 5 lieux, le dernier étant celui du démon, tirés au hasard par acte parmi des lieux écrits. Remplace les 8 salles plus un boss. |
 | 26/12/2026 | Héros du jeu : 3 points de vie, karma et 3 dés de chance. Remplace Habileté 7 et Vie 12. |

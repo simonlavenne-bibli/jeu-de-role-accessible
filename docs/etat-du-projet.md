@@ -82,7 +82,7 @@ Mis à jour le 26 décembre 2026.
 - **Aventure** : deux actes, 5 lieux (dont l'antre du démon), tirés parmi 8 lieux écrits. À chaque porte, on choisit à l'oreille. Chaque lieu propose des actions, certaines avec un dé, et peut livrer une information.
 - **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
 - **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
-- **Animation** : la macralle est animée en six phases. Les autres créatures ont des mouvements simples de leur illustration, faute de dessin découpé en calques. Fumée à la place du sang, changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
+- **Animation** : les six créatures sont animées en six phases (arrivée, coup porté, coup reçu, parade, coup dans le vide, fin), chacune avec ses gestes et sa fin : les os du squelette tombent en tas, le farfadet disparaît et laisse son bonnet, le loup-garou s'écroule, la macralle fond en encre, la robe du Blanc Moussi s'affaisse et son masque roule, le démon part en cendres. « Réduire les mouvements » montre des images fixes. Les réglages de chaque créature sont dans sa fiche (`animation`), le découpage des dessins dans `outils/decouper_creatures.py`. Vérifié dans Chromium au format iPhone pour les 36 combinaisons, pas encore sur un vrai iPhone. Fumée à la place du sang, changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
 - **Voix** : 465 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
 - **Trois façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
 - **Avis** : note de 1 à 5 à la fin, envoyée seulement si le joueur le choisit, dans l'onglet Avis de la feuille existante.
@@ -91,6 +91,7 @@ Mis à jour le 26 décembre 2026.
 
 ## En cours
 
+- Test par Simon des animations des six créatures sur iPhone.
 - Test du jeu par Simon sur iPhone : compréhension des sons, durée, difficulté, confort des voix.
 
 ## Prochaines étapes
@@ -99,7 +100,6 @@ Mis à jour le 26 décembre 2026.
 2. Relire et ajuster les textes provisoires (lieux, informations, fins) avant tout enregistrement.
 3. Faire enregistrer les voix (`docs/voix.md`).
 4. Faire jouer les testeurs et lire leurs avis.
-5. Découper en calques les autres créatures pour les animer comme la macralle.
 
 ## Questions ouvertes
 

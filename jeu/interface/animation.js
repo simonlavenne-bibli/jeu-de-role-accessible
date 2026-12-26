@@ -1,12 +1,13 @@
 /**
  * animation.js — Le combat animé : un dessin à l'encre découpé en calques.
  *
- * Un seul dessin fixe par créature ; décor, créature, main, bouclier et épée bougent séparément.
- * Repère du dessin : 1600 x 1200. Seule la macralle est découpée pour l'instant : les autres
- * créatures gardent leur illustration fixe (voir le champ « animation » de leur fiche).
+ * Un seul dessin fixe par créature ; décor, corps, bras, ailes, bouclier et épée bougent séparément.
+ * Repère du dessin : 1600 x 1200. Les calques sont dans images/<créature>/ et images/commun/, découpés
+ * par outils/decouper_creatures.py. Le champ « animation » de la fiche d'une créature décrit ce qui
+ * lui est propre (voir PAR_DEFAUT plus bas) ; sans ce champ, elle garde son illustration fixe.
  * L'animation est décorative : le texte et la voix disent déjà tout. Aucun éclair blanc.
  *
- *   Animation.installer(canvas);
+ *   Animation.installer(canvas, 'macralle', fiche.animation);   // promesse : calques chargés
  *   Animation.jouer('touche');     // joue une phase, puis revient au repos
  *   Animation.arreter();
  *   Animation.reduire(true);       // une image fixe par phase, sans mouvement
@@ -17,8 +18,23 @@ var EFFET_DU_COUP = 'fumee';
 
 export var Animation = (function () {
   'use strict';
-  var NOMS = ['decor', 'macralle', 'main', 'bouclier', 'epee'];
-  var img = {}, toile, c, blanche, noire;
+  // Ce que la fiche d'une créature peut préciser.
+  var PAR_DEFAUT = {
+    decor: 'commun/decor',
+    flammes: [[225, 0, 190, 262]],            // zones du décor qui ondulent : x, y, largeur, hauteur
+    calques: [{ nom: 'corps' }],              // du fond vers l'avant ; mouvement : 'bras', 'aile', 'volute' ou 'feux'
+    centre: [790, 620], sol: 1105,
+    yeux: [], oeil: 17,                       // allumés dans le noir à l'arrivée
+    choc: [735, 590],                         // là où porte le coup
+    bras: { leve: [-40, -190, 0.7, 1.25], frappe: [60, 40, -0.45, 1.6], repos: 0.05 },   // x, y, rotation, échelle
+    bond: 1.62,                               // taille au plus près du joueur
+    marque: 'griffes',                        // 'griffes', 'lame' ou 'coup'
+    esquive: 'pas',                           // 'pas', 'cabriole' ou 'ecailles'
+    fin: 'encre'                              // 'encre', 'os', 'fumee', 'robe', 'cendres' ou 'chute'
+  };
+  var img = {}, communs = {}, toile, c, f = PAR_DEFAUT;
+  var atelier = null, a2 = null;              // toile de travail : la créature assemblée, avec une marge
+  var MARGE = 200;
   var reduit = false;
   var effet = EFFET_DU_COUP;
 
@@ -43,8 +59,9 @@ export var Animation = (function () {
     var r = Math.sin(T * 1.9), l = Math.sin(T * 0.8);
     return {
       cam: { z: 1.03, x: 800, y: 600, r: 0 }, secousse: 0, nuit: 0, bord: 0,
-      s: { x: l * 5, y: -r * 3, e: 1 + r * 0.006, r: l * 0.006, ombre: 0, fonte: 0, blanc: 0 },
-      m: { x: 0, y: r * 7, e: 1, r: r * 0.05 },
+      s: { x: l * 5, y: -r * 3, e: 1 + r * 0.006, r: l * 0.006, ombre: 0, fin: 0 },
+      m: { x: 0, y: r * 7, e: 1, r: r * f.bras.repos },
+      aile: { r: r * 0.035, e: 1 - l * 0.03 }, feux: 1, T: T,
       b: { x: l * -3, y: r * 5, r: r * 0.006, e: 1 },
       p: { x: l * 3, y: r * 6, r: Math.sin(T * 1.9 + 0.7) * 0.01 },
       arc: null, griffes: null, effet: null, eclat: null, traine: 0
@@ -59,6 +76,8 @@ export var Animation = (function () {
         e.s.ombre = cle(t, [[0.9, 1], [1.7, 0]]); e.nuit = cle(t, [[0.8, 1], [1.8, 0]]);
         e.s.e *= cle(t, [[0.7, 0.8], [1.9, 1, vif]]); e.s.y += cle(t, [[0.7, -40], [1.9, 0, vif]]);
         e.cam.z = cle(t, [[0, 1.16], [2.4, 1.03]]); e.cam.y = cle(t, [[0, 500], [2.4, 600]]);
+        e.aile.e *= cle(t, [[0.9, 0.3], [1.9, 1, ressort]]); e.aile.r += cle(t, [[0.9, -0.5], [1.9, 0, vif]]);
+        e.feux = borne(t / 0.7);
         e.b.y += cle(t, [[1.3, 420], [2.1, 0, ressort]]); e.p.y += cle(t, [[1.4, 900], [2.3, 0, ressort]]);
       } },
     touche: { duree: 2.2, pose: 0.52,
@@ -70,21 +89,22 @@ export var Animation = (function () {
         e.s.r += cle(t, [[0.42, 0], [0.5, -0.07, vif], [0.85, -0.13, vif], [1.7, 0]]);
         e.s.e *= cle(t, [[0.6, 1], [0.85, 0.92, vif], [1.7, 1]]);
         e.m.r += cle(t, [[0.42, 0], [0.55, -0.6, vif], [1.6, 0]]);
-        if (t > 0.42) { e.effet = { t: t - 0.42, x: 735, y: 590 }; }
+        if (t > 0.42) { e.effet = { t: t - 0.42, x: f.choc[0], y: f.choc[1] }; }
       } },
     recu: { duree: 2.3, pose: 0.68,
       jeu: function (e, t) {
-        bond(e, t, 1.62);
+        bond(e, t, f.bond);
         e.secousse = cle(t, [[0.57, 0], [0.6, 34], [1.2, 0]]);
         e.bord = cle(t, [[0.57, 0], [0.63, 1], [1.0, 1], [2.0, 0]]);
         e.cam.r = cle(t, [[0.57, 0], [0.63, 0.05, vif], [1.5, 0]]);
         e.b.x += cle(t, [[0.5, 0], [0.64, -190, vif], [1.0, -190], [1.8, 0]]); e.b.y += cle(t, [[0.5, 0], [0.64, 210, vif], [1.0, 210], [1.8, 0]]);
         e.p.x += cle(t, [[0.55, 0], [0.7, 120, vif], [1.7, 0]]); e.p.y += cle(t, [[0.55, 0], [0.7, 150, vif], [1.7, 0]]);
-        if (t > 0.54) { e.griffes = { p: borne((t - 0.54) / 0.12), f: cle(t, [[0.95, 1], [1.45, 0]]) }; }
+        if (t > 0.54 && f.marque === 'coup') { e.eclat = { t: t - 0.54, x: 800, y: 560, g: 1.7 }; }
+        else if (t > 0.54) { e.griffes = { p: borne((t - 0.54) / 0.12), f: cle(t, [[0.95, 1], [1.45, 0]]) }; }
       } },
     parade: { duree: 2.1, pose: 0.66,
       jeu: function (e, t) {
-        bond(e, t, 1.4);
+        bond(e, t, 1 + (f.bond - 1) * 0.65);
         e.b.x += cle(t, [[0.3, 0], [0.52, 400, vif], [0.58, 370], [1.1, 390], [1.8, 0]]);
         e.b.y += cle(t, [[0.3, 0], [0.52, -330, vif], [0.58, -270], [1.1, -320], [1.8, 0]]);
         e.b.r += cle(t, [[0.3, 0], [0.52, 0.18, vif], [1.1, 0.14], [1.8, 0]]);
@@ -95,8 +115,16 @@ export var Animation = (function () {
     rate: { duree: 1.9, pose: 0.5,
       jeu: function (e, t) {
         frappe(e, t, false);
+        if (f.esquive === 'ecailles') {       // la lame ripe : la créature n'a pas bougé
+          if (t > 0.4) { e.effet = { t: t - 0.4, x: f.choc[0] + 130, y: f.choc[1] - 120, nom: 'etincelles' }; }
+          e.secousse = cle(t, [[0.4, 0], [0.42, 9], [0.75, 0]]);
+          return;
+        }
         e.s.x += cle(t, [[0.22, 0], [0.44, -270, vif], [0.85, -270], [1.5, 0]]);
-        e.s.r += cle(t, [[0.22, 0], [0.4, -0.17, vif], [0.85, -0.1], [1.5, 0]]);
+        if (f.esquive === 'cabriole') {
+          e.s.r += cle(t, [[0.22, 0], [0.62, -6.283, doux]]);
+          e.s.y += cle(t, [[0.22, 0], [0.42, -170, vif], [0.62, 0, elan], [1.0, 0], [1.25, -70, vif], [1.5, 0, elan]]);
+        } else { e.s.r += cle(t, [[0.22, 0], [0.4, -0.17, vif], [0.85, -0.1], [1.5, 0]]); }
         e.traine = cle(t, [[0.22, 0], [0.28, 1], [0.6, 0]]);
       } },
     mort: { duree: 3.2, pose: 0.6, fin: true,
@@ -105,8 +133,10 @@ export var Animation = (function () {
         e.nuit = cle(t, [[0.4, 0], [0.46, 0.93], [0.85, 0.93], [1.4, 0]]);
         e.secousse = cle(t, [[0.41, 0], [0.43, 24], [1.05, 0]]);
         e.s.r += cle(t, [[0.42, 0], [0.55, -0.08, vif], [1.2, -0.02]]);
-        e.s.fonte = cle(t, [[0.95, 0], [2.7, 1, function (x) { return x; }]]);
-        if (t > 0.42) { e.effet = { t: t - 0.42, x: 735, y: 590 }; }
+        e.s.fin = cle(t, [[0.95, 0], [2.7, 1, function (x) { return x; }]]);
+        e.feux = 1 - borne((t - 1) / 0.6);
+        if (f.fin === 'chute' && t > 1.75) { e.secousse = cle(t, [[1.75, 16], [2.2, 0]]); }
+        if (t > 0.42) { e.effet = { t: t - 0.42, x: f.choc[0], y: f.choc[1] }; }
       } }
   };
 
@@ -121,15 +151,18 @@ export var Animation = (function () {
     e.b.x += cle(t, [[0.1, 0], [0.4, -90], [1.2, 0]]); e.b.y += cle(t, [[0.1, 0], [0.4, 90], [1.2, 0]]);
     if (t > 0.33 && t < 1.05) { e.arc = { p: borne((t - 0.33) / 0.12), q: borne((t - 0.58) / 0.36), fin: !porte }; }
   }
-  // La macralle se ramasse, puis bondit vers le joueur.
+  // La créature se ramasse, puis bondit vers le joueur.
   function bond(e, t, grand) {
     e.s.e *= cle(t, [[0, 1], [0.36, 0.9, vif], [0.58, grand, elan], [0.82, grand * 1.02], [1.5, 1]]);
     e.s.y += cle(t, [[0, 0], [0.36, 22, vif], [0.58, 60, elan], [0.82, 65], [1.5, 0]]);
     e.s.r += cle(t, [[0, 0], [0.36, 0.05, vif], [0.58, -0.07, elan], [0.82, -0.08], [1.5, 0]]);
-    e.m.x += cle(t, [[0, 0], [0.36, -40, vif], [0.58, 60, elan], [1.4, 0]]);
-    e.m.y += cle(t, [[0, 0], [0.36, -190, vif], [0.58, 40, elan], [1.4, 0]]);
-    e.m.r += cle(t, [[0, 0], [0.36, 0.7, vif], [0.58, -0.45, elan], [1.4, 0]]);
-    e.m.e *= cle(t, [[0, 1], [0.36, 1.25, vif], [0.58, 1.6, elan], [0.85, 1.6], [1.4, 1]]);
+    var h = f.bras.leve, k = f.bras.frappe;
+    e.m.x += cle(t, [[0, 0], [0.36, h[0], vif], [0.58, k[0], elan], [1.4, 0]]);
+    e.m.y += cle(t, [[0, 0], [0.36, h[1], vif], [0.58, k[1], elan], [1.4, 0]]);
+    e.m.r += cle(t, [[0, 0], [0.36, h[2], vif], [0.58, k[2], elan], [0.8, k[2]], [1.4, 0]]);
+    e.m.e *= cle(t, [[0, 1], [0.36, h[3], vif], [0.58, k[3], elan], [0.85, k[3]], [1.4, 1]]);
+    e.aile.r += cle(t, [[0, 0], [0.36, 0.3, vif], [0.58, -0.22, elan], [0.9, -0.18], [1.5, 0]]);
+    e.aile.e *= cle(t, [[0, 1], [0.36, 0.85, vif], [0.58, 1.12, elan], [1.5, 1]]);
   }
 
   // ---- Dessin ----------------------------------------------------------
@@ -140,40 +173,137 @@ export var Animation = (function () {
   function decor(T) {
     c.drawImage(img.decor, 0, 0, 1600, 1200);
     if (reduit) { return; }
-    // La flamme de la torche ondule, bande par bande.
-    for (var y = 0; y < 262; y += 6) {
-      var a = (1 - y / 262) * 9, d = Math.sin(T * 7 + y * 0.045) * a + Math.sin(T * 11 + y * 0.09) * a * 0.4;
-      c.drawImage(img.decor, 225 * 0.75, y * 0.75, 190 * 0.75, 4.5, 225 + d, y, 190, 6.5);
-    }
+    // Les flammes ondulent, bande par bande : davantage vers le haut.
+    f.flammes.forEach(function (z) {
+      for (var y = 0; y < z[3]; y += 6) {
+        var a = (1 - y / z[3]) * z[2] * 0.047, d = Math.sin(T * 7 + y * 0.045) * a + Math.sin(T * 11 + y * 0.09) * a * 0.4;
+        c.drawImage(img.decor, z[0] * 0.75, (z[1] + y) * 0.75, z[2] * 0.75, 4.5, z[0] + d, z[1] + y, z[2], 6.5);
+      }
+    });
   }
-  function sorciere(e, i, alpha) {
-    var s = e.s;
-    c.save(); c.globalAlpha *= alpha;
-    c.translate(790 + s.x, 620 + s.y); c.rotate(s.r); c.scale(s.e, s.e); c.translate(-790, -620);
-    if (s.fonte > 0) { fondre(s.fonte); } else {
-      c.drawImage(i || img.macralle, 0, 0, 1600, 1200);
-      if (!i) { calque(img.main, 0, 0, 560, 500, e.m); }
-    }
+  // Les calques de la créature, du fond vers l'avant, chacun avec son mouvement.
+  // seul : ne dessine que les calques de ce mouvement.
+  function pieces(d, e, seul) {
+    f.calques.forEach(function (q) {
+      var i = img[q.nom], o = null, y, T = reduit ? 0 : e.T;
+      if (!i || (seul && q.mouvement !== seul)) { return; }
+      if (q.mouvement === 'feux') {           // flammes suspendues : chacune flotte à son rythme
+        d.save(); d.globalAlpha *= e.feux;
+        q.zones.forEach(function (z, n) { d.drawImage(i, z[0] * 0.75, z[1] * 0.75, z[2] * 0.75, z[3] * 0.75, z[0] + Math.sin(T * 1.3 + n * 2) * 7, z[1] + Math.sin(T * 2.1 + n * 1.7) * 11, z[2], z[3]); });
+        d.restore(); return;
+      }
+      if (q.mouvement === 'volute') {         // fumée qui se tord
+        d.save(); d.globalAlpha *= e.feux;
+        for (y = 0; y < 720; y += 6) { d.drawImage(i, 0, y * 0.75, 1200, 4.5, Math.sin(T * 1.7 + y * 0.013) * 16 * (1 - y / 720), y, 1600, 6.5); }
+        d.restore(); return;
+      }
+      if (q.mouvement === 'bras') { o = e.m; }
+      d.save();
+      if (q.pivot) { d.translate(q.pivot[0], q.pivot[1]); }
+      if (o) { d.translate(o.x, o.y); d.rotate(o.r); d.scale(o.e, o.e); }
+      if (q.mouvement === 'aile') { d.rotate(e.aile.r * q.sens); d.scale(e.aile.e, 1); }
+      if (q.pivot) { d.translate(-q.pivot[0], -q.pivot[1]); }
+      d.drawImage(i, 0, 0, 1600, 1200); d.restore();
+    });
+  }
+  // Assemble la créature sur la toile de travail ; couleur : la remplit d'une seule teinte.
+  function assembler(e, couleur) {
+    if (!atelier) { atelier = document.createElement('canvas'); atelier.width = (1600 + 2 * MARGE) * 0.75; atelier.height = (1200 + 2 * MARGE) * 0.75; a2 = atelier.getContext('2d'); }
+    a2.setTransform(1, 0, 0, 1, 0, 0); a2.globalCompositeOperation = 'source-over'; a2.clearRect(0, 0, atelier.width, atelier.height);
+    a2.setTransform(0.75, 0, 0, 0.75, MARGE * 0.75, MARGE * 0.75); pieces(a2, e);
+    if (couleur) { a2.globalCompositeOperation = 'source-in'; a2.fillStyle = couleur; a2.fillRect(-MARGE, -MARGE, 1600 + 2 * MARGE, 1200 + 2 * MARGE); }
+  }
+  function placer(e) {
+    var s = e.s, x = f.centre[0], y = f.centre[1];
+    c.translate(x + s.x, y + s.y); c.rotate(s.r); c.scale(s.e, s.e); c.translate(-x, -y);
+  }
+  // teinte : dessine la créature déjà assemblée sur la toile de travail.
+  function creature(e, teinte, alpha) {
+    c.save(); c.globalAlpha *= alpha; placer(e);
+    if (teinte) { c.drawImage(atelier, -MARGE, -MARGE, 1600 + 2 * MARGE, 1200 + 2 * MARGE); }
+    else if (e.s.fin > 0) { FINS[f.fin](e.s.fin, e); }
+    else { pieces(c, e); }
     c.restore();
   }
-  // La silhouette coule colonne par colonne et s'étale en flaque.
-  function fondre(f) {
-    var sol = 1105;
-    c.save(); c.fillStyle = '#000'; c.strokeStyle = '#fff'; c.lineWidth = 5;
-    var l = 330 * vif(f); c.beginPath();
-    for (var k = 0; k <= 40; k += 1) { var an = k / 40 * 6.283, b = 1 + 0.16 * Math.sin(an * 5 + 1) + 0.08 * Math.sin(an * 9); c.lineTo(790 + Math.cos(an) * l * b, sol - 5 + Math.sin(an) * l * 0.17 * b); }
-    c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.rect(0, 0, 1600, sol + 25); c.clip();
-    for (var x = 440; x < 1210; x += 14) {
-      var n = Math.floor((x - 440) / 14), v = 0.55 * hasard(Math.floor(n / 3)) + 0.25 * hasard(n + 50) + 0.2 * Math.sin(n * 0.5);
-      var p = borne((f * 1.75 - 0.15 - v * 0.55)); var d = p * p * 1250;
-      if (d < 1100) { c.drawImage(img.macralle, x * 0.75, 0, 10.5, 900, x, d, 14.6, 1200 * (1 + p * 0.12)); }
-    }
-    c.restore();
+
+  // ---- Les fins : p va de 0 à 1 ----------------------------------------
+  // Une partie du dessin, découpée au contour donné, qui tourne et se déplace autour de son centre.
+  function morceau(i, contour, cx, cy, x, y, r, e) {
+    c.save(); c.translate(x, y); c.rotate(r); c.scale(e || 1, e || 1); c.translate(-cx, -cy);
+    c.beginPath(); contour.forEach(function (q) { c.lineTo(q[0], q[1]); }); c.closePath(); c.clip();
+    c.drawImage(i, 0, 0, 1600, 1200); c.restore();
   }
+  // Chute avec un petit rebond : hauteur restante, de 1 à 0.
+  function chute(p) { return p < 0.7 ? 1 - Math.pow(p / 0.7, 2) : 0.07 * Math.sin((p - 0.7) / 0.3 * Math.PI); }
+  function flaque(p, large) {
+    var l = large * vif(p); c.save(); c.fillStyle = '#000'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath();
+    for (var k = 0; k <= 40; k += 1) { var an = k / 40 * 6.283, b = 1 + 0.16 * Math.sin(an * 5 + 1) + 0.08 * Math.sin(an * 9); c.lineTo(f.centre[0] + Math.cos(an) * l * b, f.sol - 5 + Math.sin(an) * l * 0.17 * b); }
+    c.closePath(); c.fill(); c.stroke(); c.restore();
+  }
+  var FINS = {
+    // La silhouette coule colonne par colonne et s'étale en flaque.
+    encre: function (p) {
+      flaque(p, 330); c.save(); c.beginPath(); c.rect(0, 0, 1600, f.sol + 25); c.clip();
+      for (var x = 440; x < 1210; x += 14) {
+        var n = Math.floor((x - 440) / 14), v = 0.55 * hasard(Math.floor(n / 3)) + 0.25 * hasard(n + 50) + 0.2 * Math.sin(n * 0.5);
+        var q = borne((p * 1.75 - 0.15 - v * 0.55)); var d = q * q * 1250;
+        if (d < 1100) { c.drawImage(img.corps, x * 0.75, 0, 10.5, 900, x, d, 14.6, 1200 * (1 + q * 0.12)); }
+      }
+      c.restore();
+    },
+    // Le squelette se défait : chaque os tombe et rebondit sur les dalles.
+    os: function (p) {
+      f.morceaux.forEach(function (m, n) {
+        var z = m.zone, cx = z[0] + z[2] / 2, cy = z[1] + z[3] / 2, q = borne((p - 0.05 * n * 0.7) / 0.62), h = chute(q);
+        var contour = [[z[0], z[1]], [z[0] + z[2], z[1]], [z[0] + z[2], z[1] + z[3]], [z[0], z[1] + z[3]]];
+        morceau(img[m.calque], contour, cx, cy, cx + (m.x - cx) * q, m.y + (cy - m.y) * h, m.r * Math.min(1, q * 1.2));
+      });
+    },
+    // Disparition dans un nuage : il ne reste que le bonnet, qui retombe.
+    fumee: function (p, e) {
+      if (p < 0.2) { c.save(); c.translate(f.centre[0], f.sol); c.scale(1 - p * 2, 1 + p); c.translate(-f.centre[0], -f.sol); pieces(c, e); c.restore(); }
+      else {
+        var q = borne((p - 0.2) / 0.55), b = f.bonnet;
+        morceau(img.corps, b.contour, b.centre[0], b.centre[1], b.centre[0] + Math.sin(q * 7) * 60 * (1 - q) + 40 * q, b.centre[1] + (b.sol - b.centre[1]) * (0.35 * q + 0.65 * q * q), Math.sin(q * 6) * 0.4 * (1 - q) + 0.22 * q);
+      }
+      if (p < 0.75) { c.save(); c.translate(f.centre[0], f.centre[1] + 60); c.scale(2.1, 2.4); EFFETS.fumee({ t: 0.1 + p * 1.75, x: 0, y: 0 }); c.restore(); }
+    },
+    // La robe s'affaisse, vide ; le masque roule jusqu'aux pieds du joueur.
+    robe: function (p, e) {
+      var q = borne(p / 0.6), k = 1 - 0.9 * q * q, b = f.masque;
+      c.save(); c.translate(f.centre[0], f.sol - 40); c.scale(1 + 0.25 * q, k); c.translate(-f.centre[0], -(f.sol - 40));
+      c.beginPath(); c.rect(-400, -400, 2400, 2000); b.contour.forEach(function (s, n) { c[n ? 'lineTo' : 'moveTo'](s[0], s[1]); }); c.closePath(); c.clip('evenodd');
+      pieces(c, e); c.restore();
+      var h = borne(p / 0.55), u = doux(borne((p - 0.4) / 0.6));
+      morceau(img.corps, b.contour, b.centre[0], b.centre[1], b.centre[0] + (b.arrivee[0] - b.centre[0]) * (0.25 * h + 0.75 * u), b.centre[1] + (b.arrivee[1] - 90 - b.centre[1]) * (1 - chute(h)) + 90 * u, 6.0 * u, 1 + 0.25 * u);
+    },
+    // Le démon se défait en cendres qui montent, du haut vers le bas.
+    cendres: function (p, e) {
+      if (!e.pret) { assembler(e); e.pret = true; }
+      var g = 40, T = p * 1.5;
+      for (var y = -40; y < 1000; y += g) {
+        for (var x = 0; x < 1600; x += g) {
+          var n = x / g + 97 * (y / g + 2), q = borne((T - 0.1 - 0.55 * borne(y / 1000) - 0.35 * hasard(n)) / 0.5);
+          if (q >= 1) { continue; }
+          var w = g * (1 - q), dx = q * q * (260 * (hasard(n + 7) - 0.35)) + Math.sin(q * 6 + n) * 18 * q;
+          c.drawImage(atelier, (x + MARGE) * 0.75, (y + MARGE) * 0.75, g * 0.75, g * 0.75, x + (g - w) / 2 + dx, y + (g - w) / 2 - 420 * q * q, w + (q ? 0 : 0.8), w + (q ? 0 : 0.8));
+        }
+      }
+      c.save(); c.fillStyle = '#000'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath();   // tas de cendres
+      var l = 300 * borne(p * 1.3 - 0.3);
+      if (l > 5) { c.moveTo(f.centre[0] - l, f.sol); for (var k = 0; k <= 24; k += 1) { var t = k / 24 * 2 - 1; c.lineTo(f.centre[0] + t * l, f.sol - (1 - t * t) * l * 0.28 - 10 * hasard(k)); } c.closePath(); c.fill(); c.stroke(); }
+      c.restore();
+    },
+    // La bête bascule vers le joueur et s'écroule à ses pieds, hors de vue.
+    chute: function (p, e) {
+      var q = borne(p / 0.5), k = q * q;
+      if (q < 1) { c.save(); c.translate(f.centre[0], f.sol); c.rotate(0.16 * k); c.scale(1 + 0.35 * k, 1 + 0.1 * k); c.translate(-f.centre[0], -f.sol + 1250 * k); pieces(c, e); c.restore(); }
+      if (p > 0.42 && p < 1) { [-330, 0, 330].forEach(function (x, n) { c.save(); c.translate(f.centre[0] + x, 1170); c.scale(1.3, 0.8); EFFETS.fumee({ t: 0.12 + (p - 0.42) * 1.8 - n * 0.02, x: 0, y: 0 }); c.restore(); }); }
+    }
+  };
   function yeux(e, a) {
-    c.save(); c.globalAlpha = a; c.translate(790 + e.s.x, 620 + e.s.y); c.scale(e.s.e, e.s.e); c.translate(-790, -620);
-    [737, 828].forEach(function (x) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, 313, 17, 0, 7); c.fill(); c.fillStyle = '#000'; c.beginPath(); c.arc(x, 313, 6, 0, 7); c.fill(); });
+    c.save(); c.globalAlpha = a; placer(e);
+    f.yeux.forEach(function (q) { c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], f.oeil, 0, 7); c.fill(); c.fillStyle = '#000'; c.beginPath(); c.arc(q[0], q[1], f.oeil * 0.35, 0, 7); c.fill(); });
     c.restore();
   }
   // Croissant d'encre blanche cerné de noir, avec des poils de pinceau.
@@ -249,6 +379,7 @@ export var Animation = (function () {
     }
   };
   function griffes(g) {
+    if (f.marque === 'lame') { taillade(g); return; }
     c.save(); c.globalAlpha *= g.f; c.lineJoin = 'round';
     for (var i = 0; i < 4; i += 1) {
       var x0 = 420 + i * 190, y0 = 130 + Math.abs(i - 1.4) * 50, x1 = x0 + 330, y1 = y0 + 860, p = borne(g.p * 1.3 - i * 0.08), e = 34 - Math.abs(i - 1.5) * 8;
@@ -259,9 +390,19 @@ export var Animation = (function () {
     }
     c.restore();
   }
+  // Une seule longue taillade, doublée d'un trait fin.
+  function taillade(g) {
+    c.save(); c.globalAlpha *= g.f; c.lineJoin = 'round';
+    [[330, 230, 1290, 900, 46], [420, 190, 1330, 800, 12]].forEach(function (z) {
+      var X = z[0] + (z[2] - z[0]) * g.p, Y = z[1] + (z[3] - z[1]) * g.p, mx = (z[0] + X) / 2, my = (z[1] + Y) / 2 + 90 * g.p;
+      c.beginPath(); c.moveTo(z[0], z[1]); c.quadraticCurveTo(mx + z[4], my - z[4], X, Y); c.quadraticCurveTo(mx - z[4], my + z[4], z[0], z[1]); c.closePath();
+      c.lineWidth = 20; c.strokeStyle = '#000'; c.stroke(); c.fillStyle = '#fff'; c.fill();
+    });
+    c.restore();
+  }
   function eclat(o) {
-    var k = vif(borne(o.t / 0.16)), f = borne(1 - (o.t - 0.3) / 0.35); if (f <= 0) { return; }
-    c.save(); c.translate(o.x, o.y); c.lineJoin = 'round'; c.globalAlpha *= f;
+    var k = vif(borne(o.t / 0.16)), v = borne(1 - (o.t - 0.3) / 0.35); if (v <= 0) { return; }
+    c.save(); c.translate(o.x, o.y); c.scale(o.g || 1, o.g || 1); c.lineJoin = 'round'; c.globalAlpha *= v;
     for (var i = 0; i < 18; i += 1) {
       var an = i / 18 * 6.283 + hasard(i) * 0.25, a = 90 * k + 260 * borne(o.t / 0.6), b = a + (120 + 230 * hasard(i + 3)) * k, l = 0.045;
       c.beginPath(); c.moveTo(Math.cos(an - l) * a, Math.sin(an - l) * a); c.lineTo(Math.cos(an) * b, Math.sin(an) * b); c.lineTo(Math.cos(an + l) * a, Math.sin(an + l) * a); c.closePath();
@@ -271,24 +412,25 @@ export var Animation = (function () {
   }
 
   function dessiner(e, T) {
-    var k = toile.width / 1600, f = Math.floor(T * 24), s = e.secousse;
+    var k = toile.width / 1600, n = Math.floor(T * 24), s = e.secousse;
     c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, 1600, 1200);
     c.save();
-    c.translate(800 + (hasard(f) - 0.5) * 2 * s, 600 + (hasard(f + 40) - 0.5) * 2 * s); c.rotate(e.cam.r); c.scale(e.cam.z, e.cam.z); c.translate(-e.cam.x, -e.cam.y);
+    c.translate(800 + (hasard(n) - 0.5) * 2 * s, 600 + (hasard(n + 40) - 0.5) * 2 * s); c.rotate(e.cam.r); c.scale(e.cam.z, e.cam.z); c.translate(-e.cam.x, -e.cam.y);
     decor(T);
     if (e.nuit) { c.fillStyle = 'rgba(0,0,0,' + e.nuit + ')'; c.fillRect(-200, -200, 2000, 1600); }
-    if (e.traine > 0.02) { for (var i = 3; i > 0; i -= 1) { var x = e.s.x; e.s.x = x + i * 85 * e.traine; sorciere(e, null, 0.2 * e.traine); e.s.x = x; } }
-    // Dans le noir, un liseré blanc détache la robe noire.
-    if (e.nuit > 0.3 && !e.s.ombre && !e.s.fonte) {
-      for (var j = 0; j < 8; j += 1) { c.save(); c.translate(Math.cos(j * 0.785) * 6, Math.sin(j * 0.785) * 6); sorciere(e, blanche, borne((e.nuit - 0.3) * 2)); c.restore(); }
+    if (e.traine > 0.02) { for (var i = 3; i > 0; i -= 1) { var x = e.s.x; e.s.x = x + i * 85 * e.traine; creature(e, false, 0.2 * e.traine); e.s.x = x; } }
+    // Dans le noir, un liseré blanc détache la silhouette.
+    if (e.nuit > 0.3 && !e.s.ombre && !e.s.fin) {
+      assembler(e, '#fff');
+      for (var j = 0; j < 8; j += 1) { c.save(); c.translate(Math.cos(j * 0.785) * 6, Math.sin(j * 0.785) * 6); creature(e, true, borne((e.nuit - 0.3) * 2)); c.restore(); }
     }
-    if (e.s.ombre < 1) { sorciere(e, null, 1); }
-    if (e.s.ombre) { sorciere(e, noire, e.s.ombre); yeux(e, e.s.ombre * borne((T0(e) - 0.15) / 0.4)); }
+    if (e.s.ombre < 1) { creature(e, false, 1); }
+    if (e.s.ombre) { assembler(e, '#000'); creature(e, true, e.s.ombre); yeux(e, e.s.ombre * borne((T0(e) - 0.15) / 0.4)); c.save(); placer(e); pieces(c, e, 'feux'); c.restore(); }
     if (e.arc) { arc(e.arc); }
-    if (e.effet) { EFFETS[effet](e.effet); }
-    calque(img.epee, 1100, -500, 1760, 1420, e.p);
+    if (e.effet) { EFFETS[e.effet.nom || effet](e.effet); }
+    calque(communs.epee, 1100, -500, 1760, 1420, e.p);
     if (e.griffes) { griffes(e.griffes); }
-    calque(img.bouclier, -400, 0, 130, 1160, e.b);
+    calque(communs.bouclier, -400, 0, 130, 1160, e.b);
     if (e.eclat) { eclat(e.eclat); }
     c.restore();
     if (e.bord) {
@@ -305,19 +447,15 @@ export var Animation = (function () {
     dessiner(e, T);
   }
 
-  function teindre(i, couleur) {
-    var t = document.createElement('canvas'); t.width = i.width; t.height = i.height; var x = t.getContext('2d');
-    x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = couleur; x.fillRect(0, 0, t.width, t.height); return t;
+  function charger(noms, dossier) {
+    var lot = {};
+    return Promise.all(noms.map(function (n) {
+      return new Promise(function (oui, non) { var i = new Image(); i.onload = function () { lot[n] = i; oui(); }; i.onerror = non; i.src = 'images/' + dossier(n) + '.webp'; });
+    })).then(function () { return lot; });
   }
-  function charger(canvas) {
-    toile = canvas; c = canvas.getContext('2d');
-    return Promise.all(NOMS.map(function (n) {
-      return new Promise(function (oui, non) { var i = new Image(); i.onload = function () { img[n] = i; oui(); }; i.onerror = non; i.src = 'images/macralle/' + n + '.webp'; });
-    })).then(function () { blanche = teindre(img.macralle, '#fff'); noire = teindre(img.macralle, '#000'); });
-  }
-  
+
   // ---- Déroulement -----------------------------------------------------
-  var pret = null, phase = null, debut = 0, actif = false, tours = 0;
+  var pret = null, installee = null, phase = null, debut = 0, actif = false, tours = 0;
   function boucle(h) {
     if (!actif) { return; }
     var moi = tours;
@@ -330,7 +468,22 @@ export var Animation = (function () {
     if (reduit) { setTimeout(function () { if (moi === tours) { requestAnimationFrame(boucle); } }, 200); } else { requestAnimationFrame(boucle); }
   }
   return {
-    installer: function (canvas) { if (!pret) { pret = charger(canvas); } return pret; },
+    // Seuls les calques de la dernière créature sont gardés, pour ménager la mémoire du téléphone.
+    installer: function (canvas, id, fiche) {
+      if (id === installee) { return pret; }
+      var g = {}; Object.keys(PAR_DEFAUT).forEach(function (k) { g[k] = fiche[k] === undefined ? PAR_DEFAUT[k] : fiche[k]; });
+      ['morceaux', 'bonnet', 'masque'].forEach(function (k) { g[k] = fiche[k]; });
+      installee = id;
+      pret = Promise.all([
+        communs.epee ? communs : charger(['epee', 'bouclier'], function (n) { return 'commun/' + n; }),
+        charger(['decor'].concat(g.calques.map(function (q) { return q.nom; })), function (n) { return n === 'decor' ? g.decor : id + '/' + n; })
+      ]).then(function (lots) {
+        if (installee !== id) { return false; }        // une autre créature est arrivée entre-temps
+        toile = canvas; c = canvas.getContext('2d'); communs = lots[0]; img = lots[1]; f = g;
+        return true;
+      }, function (erreur) { if (installee === id) { installee = null; } throw erreur; });
+      return pret;
+    },
     jouer: function (nom) {
       if (nom && !PHASES[nom]) { nom = null; }
       if (nom || !actif) { phase = nom; debut = performance.now(); }
@@ -340,6 +493,7 @@ export var Animation = (function () {
     },
     arreter: function () { actif = false; tours += 1; phase = null; },
     reduire: function (v) { reduit = v; },
+    image: image,      // une image précise, pour les essais : image(phase, seconde, horloge)
     PHASES: PHASES
   };
 })();

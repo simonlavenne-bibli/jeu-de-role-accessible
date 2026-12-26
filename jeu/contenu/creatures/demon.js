@@ -4,6 +4,17 @@ export default {
   actes: [],
   chiffres: { seuil: 5, vie: 4, attaque: 2, degats: 2, fuite: 0 },
   image: '../essais/images/demon.jpg',
+  // Repères du dessin animé, en 1600 x 1200 (voir interface/animation.js).
+  animation: {
+    decor: 'demon/decor', flammes: [[118, 470, 100, 225], [1445, 555, 80, 135]],
+    calques: [
+      { nom: 'aile-gauche', mouvement: 'aile', pivot: [545, 250], sens: 1 }, { nom: 'aile-droite', mouvement: 'aile', pivot: [1060, 250], sens: -1 },
+      { nom: 'corps' }, { nom: 'bras', mouvement: 'bras', pivot: [560, 400] }
+    ],
+    centre: [800, 560], sol: 960, yeux: [[757, 332], [845, 332]], oeil: 13, choc: [800, 600],
+    bras: { leve: [-20, -60, 0.6, 1.15], frappe: [40, -10, -0.12, 1.35], repos: 0.03 },
+    bond: 1.4, esquive: 'ecailles', fin: 'cendres'
+  },
   cri: 'demon',
   signe: { onde: 'sawtooth', base: 65, filtre: 600, volume: 0.40, souffle: true },
   textes: {
