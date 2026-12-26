@@ -1,0 +1,324 @@
+/**
+ * principal.js — Point d'entrée du jeu : menus, partie en cours, carnet, commandes.
+ * Les règles sont dans ../moteur/, les phrases dans ../contenu/, l'affichage dans ecran.js.
+ */
+import { nouvellePartie, agir, faireLePoint } from '../moteur/partie.js';
+import { CREATURES } from '../contenu/creatures/index.js';
+import { HISTOIRE } from '../../essais/combats/interface/histoire.js';
+import { lire, ecrire, lirePartie, garderPartie, effacerPartie, lireCarnet, completerCarnet, compterPartie, FINS } from './memoire.js';
+import { reglage, listeDesReglages, appliquerSons } from './reglages.js';
+import { installerBruits } from './bruits.js';
+import { envoyerAvis } from './avis.js';
+import { Animation } from './animation.js';
+import { afficher, repeter, annoncer, appuyer, debloquer, enAttente, seTaire } from './ecran.js';
+
+var $ = function (id) { return document.getElementById(id); };
+var partie = null;        // la partie en cours, telle que le moteur la rend
+var secondes = 0;         // temps de jeu, sans compter les longues pauses
+var dernierAppui = 0;
+var dernierEcran = null;  // pour revenir au jeu ou au menu après les réglages
+
+installerBruits();
+appliquerSons();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* pas de hors ligne */ }); });
+}
+
+// ---------------------------------------------------------------------
+// COUVERTURE ET FAÇON DE JOUER
+// ---------------------------------------------------------------------
+// La couverture n'a que deux boutons. Toucher ailleurs ou presser une touche vaut « Commencer » :
+// un joueur qui ne voit pas l'écran entend la voix dès son premier geste.
+function commencer(mode) {
+  debloquer();
+  $('couverture').hidden = true;
+  $('ecran').hidden = false;
+  document.removeEventListener('keydown', toucheDeCouverture);
+  if (mode === 'lecteur') { choisirMode('lecteur'); return; }
+  ecrire('jeu-voix', 'oui');
+  appliquerSons();
+  var connu = lire('jeu-mode', '');
+  if (connu === 'voix' || connu === 'vue') { menu(); return; }
+  montrerMenu({
+    titre: 'titre.accueil', lignes: ['mode.question'], deuxAppuis: true,
+    choix: [
+      { texte: 'mode.voix', agir: function () { choisirMode('voix'); } },
+      { texte: 'mode.vue', agir: function () { choisirMode('vue'); } }
+    ]
+  });
+}
+function choisirMode(mode) {
+  ecrire('jeu-mode', mode);
+  ecrire('jeu-voix', mode === 'lecteur' ? 'non' : 'oui');
+  ecrire('jeu-double', mode === 'voix' ? 'oui' : 'non');
+  appliquerSons();
+  menu();
+}
+function toucheDeCouverture(e) {
+  if (e.key === 'Tab' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey) { return; }
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  commencer('');
+}
+$('commencer').addEventListener('click', function (e) { e.stopPropagation(); commencer(''); });
+$('lecteur').addEventListener('click', function (e) { e.stopPropagation(); commencer('lecteur'); });
+$('couverture').addEventListener('click', function () { commencer(''); });
+document.addEventListener('keydown', toucheDeCouverture);
+
+// ---------------------------------------------------------------------
+// MENUS
+// ---------------------------------------------------------------------
+function montrerMenu(e, options) {
+  if (!e.signes) { Sons.ambiance(false); }
+  $('compteurs').hidden = true;
+  $('cadre').hidden = true;
+  $('outils').hidden = true;
+  Animation.arreter();
+  e.direTitre = e.direTitre !== false;
+  afficher(e, options);
+}
+
+function menu() {
+  Musique.arreter();
+  dernierEcran = menu;
+  partie = null;
+  var sauvegarde = lirePartie();
+  var choix = [];
+  if (sauvegarde) { choix.push({ texte: 'menu.reprendre', agir: function () { reprendre(sauvegarde); } }); }
+  choix.push(
+    { texte: 'menu.nouvelle', agir: function () { if (sauvegarde) { confirmer(); } else { nouvelle(); } } },
+    { texte: 'menu.carnet', agir: carnet },
+    { texte: 'menu.histoire', agir: function () { if (reglage('musique')) { Musique.jouer(); } histoire(0); } },
+    { texte: 'menu.regles', agir: function () { regles(menu); } },
+    { texte: 'menu.reglages', agir: reglages }
+  );
+  montrerMenu({ titre: 'titre.accueil', lignes: ['menu.bienvenue'], choix: choix });
+}
+
+function confirmer() {
+  montrerMenu({ titre: 'menu.nouvelle', lignes: ['menu.ecraser'], choix: [
+    { texte: 'menu.confirmer', agir: nouvelle }, { texte: 'choix.retour', agir: menu }
+  ] });
+}
+
+function histoire(i) {
+  var p = HISTOIRE[i], choix = [];
+  if (i + 1 < HISTOIRE.length) { choix.push({ texte: 'choix.suivant', agir: function () { histoire(i + 1); } }); }
+  if (i) { choix.push({ texte: 'choix.retour', agir: function () { histoire(i - 1); } }); }
+  choix.push({ texte: 'choix.menu', agir: menu });
+  montrerMenu({ titre: 'titre.histoire', direTitre: i === 0, choix: choix,
+    lignes: [{ paragraphes: [(i + 1) + '. ' + p.titre].concat(p.texte), voix: '../essais/voix/histoire-' + (i + 1) + '.mp3' }] });
+}
+
+function regles(retour, creature) {
+  var id = creature || 'squelette';
+  montrerMenu({ titre: 'titre.regles',
+    lignes: ['regle.1', { signe: 'bondir', creature: id }, 'apprendre.bondir', { signe: 'proteger', creature: id }, 'apprendre.proteger',
+      { signe: 'tourner', creature: id }, 'apprendre.tourner', 'regle.2', 'regle.3', 'regle.4'],
+    choix: [{ texte: retour === menu ? 'choix.menu' : 'choix.continuer', agir: retour }] });
+}
+
+function carnet() {
+  var c = lireCarnet(), lignes = [];
+  if (!c.infos.length && !c.fins.length) { lignes.push('carnet.vide'); }
+  else {
+    lignes.push('carnet.infos.' + c.infos.length);
+    c.infos.forEach(function (i) { lignes.push('info.' + i + '.titre'); });
+    lignes.push('carnet.fins.' + c.fins.length);
+    c.fins.forEach(function (f) { lignes.push('titre.fin.' + f); });
+    lignes.push(c.infos.length === 12 && c.fins.length === FINS.length ? 'carnet.complet' : 'carnet.autres');
+  }
+  montrerMenu({ titre: 'titre.carnet', lignes: lignes, choix: [{ texte: 'choix.menu', agir: menu }] });
+}
+
+function reglages(focus) {
+  var retour = dernierEcran || menu;
+  var choix = listeDesReglages().map(function (r, i) {
+    return { texte: [r.texte, r.lire()], agir: function () { r.suivant(); if (r.texte === 'reglage.volume-bruitages' || r.texte === 'reglage.volume-indices') { Sons.jouer('parade'); } reglages(i); } };
+  });
+  choix.push({ texte: 'choix.retour', agir: function () { retour(); } });
+  montrerMenu({ titre: 'titre.reglages', lignes: [], choix: choix }, typeof focus === 'number' ? { focus: focus } : {});
+}
+
+// ---------------------------------------------------------------------
+// LA PARTIE
+// ---------------------------------------------------------------------
+function graine() {
+  var g = parseInt(new URLSearchParams(location.search).get('graine'), 10);
+  return isNaN(g) ? Math.floor(Math.random() * 4294967296) : g;
+}
+
+function nouvelle() {
+  var c = lireCarnet();
+  partie = nouvellePartie({ graine: graine(), connus: c.infos, lieuxVus: c.lieux });
+  secondes = 0;
+  dernierAppui = Date.now();
+  compterPartie();
+  garderPartie(partie, secondes);
+  jouer();
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) { navigator.serviceWorker.controller.postMessage('garder-les-voix'); }
+}
+
+function reprendre(s) {
+  partie = s.partie;
+  partie.ecran.evenements = [];
+  secondes = s.secondes || 0;
+  dernierAppui = Date.now();
+  jouer(true);
+}
+
+function choisir(id) {
+  var maintenant = Date.now();
+  secondes += Math.min(120, (maintenant - dernierAppui) / 1000);
+  dernierAppui = maintenant;
+  if (partie.etape === 'fin') { bilan(); return; }
+  partie = agir(partie, id);
+  completerCarnet(partie);
+  // Une partie finie n'est plus à reprendre.
+  if (partie.fin) { effacerPartie(); } else { garderPartie(partie, secondes); }
+  // Premier combat du joueur : les règles d'abord, une seule fois.
+  if (partie.combat && lire('jeu-regles-vues', 'non') === 'non') {
+    ecrire('jeu-regles-vues', 'oui');
+    regles(jouer, partie.combat.creature);
+    return;
+  }
+  jouer();
+}
+
+// PHASES : l'animation qui correspond à chaque événement, et le moment du choc (en secondes).
+var PHASES = { arrivee: ['arrivee', 0], touche: ['touche', 0.3], recu: ['recu', 0.55], parade: ['parade', 0.55], rate: ['rate', 0.3], mort: ['mort', 0.3], 'mort-heros': ['recu', 0.55] };
+var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], 'chance-reussie': [30, 40, 30], decouverte: [30] };
+
+function jouer(sansDes) {
+  dernierEcran = function () { jouer(true); };
+  if (partie.fin || partie.etape === 'antichambre') { Sons.ambiance(false); if (reglage('musique')) { Musique.jouer(); } }
+  else { Musique.arreter(); Sons.ambiance(true); }
+  var e = partie.ecran, k = partie.combat;
+  $('outils').hidden = false;
+  afficher({
+    titre: e.titre,
+    lignes: e.lignes,
+    choix: e.choix.map(function (c) { return { texte: c.texte, agir: function () { choisir(c.id); } }; }),
+    des: sansDes === true ? [] : e.des,
+    evenements: sansDes === true ? [] : e.evenements,
+    signe: e.signe,
+    creature: k ? k.creature : null,
+    direTitre: /^(lieu|titre\.(fin|mort|antichambre|acte2))/.test(e.titre)
+  }, { apresDes: function () { compteurs(); return image(sansDes === true ? [] : e.evenements); } });
+  if (e.des.length && sansDes !== true) { /* les compteurs changent quand les dés s'arrêtent */ } else { compteurs(); }
+}
+
+function compteurs() {
+  if (!partie) { return; }
+  var k = partie.combat, h = partie.heros;
+  $('compteurs').hidden = false;
+  $('compteur-creature').hidden = !k;
+  if (k) {
+    $('nom-creature').textContent = CREATURES[k.creature].textes.nom;
+    $('vie-creature').textContent = k.vie;
+  }
+  $('vie-heros').textContent = h.vie;
+  $('extra-heros').textContent = 'Karma ' + h.karma + ' · Chance ' + h.chance;
+}
+
+function image(evenements) {
+  var id = partie.combat ? partie.combat.creature : (evenements[0] && evenements[0].creature);
+  if (!id || !reglage('illustrations')) { $('cadre').hidden = true; Animation.arreter(); return { retard: 0 }; }
+  var fiche = CREATURES[id], phase = null;
+  evenements.forEach(function (ev) { phase = PHASES[ev.nom] || phase; if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
+  $('cadre').hidden = false;
+  $('toile').hidden = !fiche.animation;
+  $('illustration').hidden = !!fiche.animation;
+  $('cadre').classList.toggle('grand', !!(partie.combat && partie.combat.phase === 'arrivee'));
+  var bouge = reglage('jeu-mouvements') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fiche.animation) {
+    Animation.reduire(!bouge);
+    Animation.installer($('toile')).then(function () { if (partie && !$('cadre').hidden) { Animation.jouer(phase && phase[0]); } }, function () {
+      // Calques illisibles : l'illustration fixe prend le relais.
+      $('toile').hidden = true; $('illustration').hidden = false; $('illustration').src = fiche.image;
+    });
+    return { retard: phase && bouge ? phase[1] : 0 };
+  }
+  Animation.arreter();
+  if ($('illustration').getAttribute('src') !== fiche.image) { $('illustration').src = fiche.image; }
+  $('illustration').className = '';
+  if (phase && bouge) { void $('illustration').offsetWidth; $('illustration').className = 'phase-' + phase[0]; }
+  else if (phase && phase[0] === 'mort') { $('illustration').className = 'phase-mort'; }
+  return { retard: 0 };
+}
+
+function vibrer(motif) { if (navigator.vibrate && reglage('vibrations')) { try { navigator.vibrate(motif); } catch (e) { /* refusé */ } } }
+
+// ---------------------------------------------------------------------
+// FIN DE PARTIE : bilan, carnet, avis
+// ---------------------------------------------------------------------
+function bilan() {
+  var c = lireCarnet(), finie = partie, duree = secondes;
+  Musique.arreter();
+  dernierEcran = menu;
+  function suite(avis) {
+    var choix = [{ texte: 'choix.rejouer', agir: nouvelle }];
+    if (avis) { choix.push({ texte: 'choix.avis', agir: function () { avisFinal(finie, duree); } }); }
+    choix.push({ texte: 'menu.carnet', agir: carnet }, { texte: 'choix.menu', agir: menu });
+    return choix;
+  }
+  montrerMenu({ titre: 'titre.bilan',
+    lignes: ['carnet.infos.' + c.infos.length, 'carnet.fins.' + c.fins.length, c.infos.length === 12 && c.fins.length === FINS.length ? 'carnet.complet' : 'carnet.autres'],
+    choix: suite(true) });
+}
+
+function avisFinal(finie, duree) {
+  var choix = [1, 2, 3, 4, 5].map(function (n) {
+    return { texte: 'avis.note.' + n, agir: function () {
+      envoyerAvis(n, finie, duree).then(function (ok) {
+        montrerMenu({ titre: 'titre.avis', direTitre: false, lignes: [ok ? 'avis.merci' : 'avis.echec'],
+          choix: [{ texte: 'choix.rejouer', agir: nouvelle }, { texte: 'choix.menu', agir: menu }] });
+      });
+    } };
+  });
+  choix.push({ texte: 'avis.non', agir: menu });
+  montrerMenu({ titre: 'titre.avis', lignes: ['avis.question'], choix: choix });
+}
+
+// ---------------------------------------------------------------------
+// COMMANDES TOUJOURS DISPONIBLES
+// ---------------------------------------------------------------------
+function revenir() { jouer(true); }
+function point() {
+  if (!partie) { return; }
+  montrerMenu({ titre: 'titre.point', signes: true, lignes: faireLePoint(partie), choix: [{ texte: 'choix.continuer', agir: revenir }] });
+}
+function reglesEnJeu() { if (partie) { regles(revenir, partie.combat ? partie.combat.creature : null); } }
+
+[['repeter', 'outil.repeter', repeter], ['faire-le-point', 'outil.point', point], ['voir-regles', 'outil.regles', reglesEnJeu], ['voir-menu', 'outil.menu', menu]]
+  .forEach(function (x) { $(x[0]).addEventListener('click', function (ev) { appuyer($(x[0]), x[1], x[2], ev.detail === 0); }); });
+
+function boutons() {
+  return Array.prototype.filter.call(document.querySelectorAll('#ecran button'), function (b) { return b.offsetParent !== null; });
+}
+
+document.addEventListener('keydown', function (e) {
+  if ($('ecran').hidden || enAttente() || e.ctrlKey || e.metaKey || e.altKey) { return; }
+  var touche = e.key.toLowerCase();
+  if (touche === 'r') { e.preventDefault(); repeter(); return; }
+  if (touche === 'p' && partie && !$('outils').hidden) { e.preventDefault(); point(); return; }
+  if (touche === 'o') { e.preventDefault(); reglages(); return; }
+  if (touche === 'escape') { e.preventDefault(); seTaire(); return; }
+  if (/^[1-9]$/.test(e.key)) {
+    var b = $('choix').querySelectorAll('button')[parseInt(e.key, 10) - 1];
+    if (b) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].indexOf(e.key) < 0) { return; }
+  var liste = boutons(), sens = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+  if (!liste.length) { return; }
+  e.preventDefault();
+  var i = liste.indexOf(document.activeElement);
+  var suivant = i < 0 ? (sens > 0 ? 0 : liste.length - 1) : (i + sens + liste.length) % liste.length;
+  liste[suivant].focus();
+  if (liste[suivant].dataset.dire) { annoncer(liste[suivant].dataset.dire.split(',')); }
+});
+
+// La page passe en arrière-plan : la voix se tait.
+document.addEventListener('visibilitychange', function () { if (document.hidden) { seTaire(); } });

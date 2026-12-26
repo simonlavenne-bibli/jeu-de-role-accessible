@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier de la page : un test le vérifie (npm test).
  */
-var CACHE = 'combats-v2';
+var CACHE = 'combats-v3';
 var FICHIERS = [
   './combats.html',
   './des.html',
@@ -33,6 +33,7 @@ var FICHIERS = [
   './combats/interface/combat.js',
   './combats/interface/diagnostic.js',
   './combats/interface/collecte.js',
+  './combats/interface/adresse-collecte.js',
   './combats/interface/histoire.js',
   './combats/interface/reglages.js',
   './combats/interface/signes-sonores.js',
@@ -59,7 +60,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (noms) {
-    return Promise.all(noms.filter(function (n) { return n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+    return Promise.all(noms.filter(function (n) { return n.indexOf('combats-') === 0 && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
   }).then(function () { return self.clients.claim(); }));
 });
 

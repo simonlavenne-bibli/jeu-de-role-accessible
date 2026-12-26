@@ -1,0 +1,16 @@
+{
+  "name": "Les catacombes de Legia",
+  "short_name": "Legia",
+  "description": "Un jeu de rôle court, jouable à l'oreille ou à l'écran.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "../essais/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../essais/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../essais/icones/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

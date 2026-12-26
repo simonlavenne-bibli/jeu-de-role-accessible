@@ -1,0 +1,140 @@
+/**
+ * Tests du jeu, sans navigateur : « npm test ».
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { jouerPartie } from './robot-jeu.js';
+import { nouvellePartie, agir, faireLePoint, compter } from '../jeu/moteur/partie.js';
+import { VIE_MAX, KARMA_MAX } from '../jeu/moteur/outils.js';
+import { TEXTES, texte } from '../jeu/contenu/textes.js';
+import { CREATURES } from '../jeu/contenu/creatures/index.js';
+import { LIEUX } from '../jeu/contenu/lieux/index.js';
+import { INFORMATIONS } from '../jeu/contenu/informations.js';
+
+var N = 1000;
+var parties = [];
+for (var g = 1; g <= N; g += 1) { parties.push(jouerPartie({ graine: g, choisir: g % 2 ? 'joueur' : 'hasard', garder: true })); }
+
+test('1 000 parties se terminent, et chaque écran a ses phrases et ses choix', function () {
+  parties.forEach(function (r, i) {
+    r.parties.forEach(function (p) {
+      var e = p.ecran, cas = 'graine ' + (i + 1) + ', ' + e.titre;
+      texte(e.titre);
+      assert.ok(e.lignes.length, cas);
+      e.lignes.forEach(function (l) { if (typeof l === 'string') { texte(l); } else { assert.ok(l.son || l.signe, cas); } });
+      assert.ok(e.choix.length >= 1 && e.choix.length <= 4, cas + ' : ' + e.choix.length + ' choix');
+      e.choix.forEach(function (c) { texte(c.texte); });
+      faireLePoint(p).forEach(texte);
+      assert.ok(p.heros.vie >= 0 && p.heros.vie <= VIE_MAX, cas);
+      assert.ok(p.heros.karma >= 0 && p.heros.karma <= KARMA_MAX, cas);
+      assert.ok(p.heros.chance >= 0, cas);
+    });
+    assert.equal(r.partie.lieux.length, 4);
+    assert.equal(new Set(r.partie.infos).size, r.partie.infos.length);
+  });
+});
+
+test('chaque lieu, chaque créature, chaque information et chaque fin se rencontrent', function () {
+  var vus = { lieux: {}, creatures: {}, infos: {}, fins: {}, etapes: {} };
+  parties.forEach(function (r) {
+    r.partie.lieux.forEach(function (x) { vus.lieux[x] = 1; });
+    r.partie.infos.forEach(function (x) { vus.infos[x] = 1; });
+    vus.fins[r.partie.fin] = 1;
+    r.parties.forEach(function (p) { vus.etapes[p.etape] = 1; if (p.combat) { vus.creatures[p.combat.creature] = 1; } });
+  });
+  assert.deepEqual(Object.keys(vus.lieux).sort(), Object.keys(LIEUX).sort());
+  assert.deepEqual(Object.keys(vus.creatures).sort(), Object.keys(CREATURES).sort());
+  assert.deepEqual(Object.keys(vus.infos).sort(), Object.keys(INFORMATIONS).sort());
+  assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'marche', 'sans-preuve', 'verite']);
+  assert.ok(vus.etapes['choix-fin'], 'le dernier choix, preuves ou compagnon');
+});
+
+test('la fin correspond aux informations réunies', function () {
+  parties.forEach(function (r) {
+    if (r.partie.fin === 'verite') { assert.ok(compter(r.partie, 'preuve') >= 2); }
+    if (r.partie.fin === 'compagnon') { assert.ok(compter(r.partie, 'trace') >= 2); }
+    if (r.partie.fin === 'sans-preuve') { assert.ok(compter(r.partie, 'preuve') < 2 && compter(r.partie, 'trace') < 2); }
+  });
+});
+
+test('une partie enregistrée puis reprise continue à l\'identique', function () {
+  parties.slice(0, 40).forEach(function (r) {
+    var milieu = Math.floor(r.actions.length / 2);
+    var p = JSON.parse(JSON.stringify(r.parties[milieu]));
+    r.actions.slice(milieu).forEach(function (a) { p = agir(p, a); });
+    assert.deepEqual(p, r.partie);
+  });
+});
+
+test('après une mort, on se relève au dernier lieu, avec toute sa vie', function () {
+  var vues = 0;
+  parties.forEach(function (r) {
+    r.actions.forEach(function (a, i) {
+      if (a !== 'relever') { return; }
+      vues += 1;
+      var p = r.parties[i + 1];
+      assert.ok(['porte', 'gardien', 'antichambre'].includes(p.etape), p.etape);
+      assert.equal(p.heros.vie, VIE_MAX);
+      assert.equal(p.combat, null);
+    });
+  });
+  assert.ok(vues > 50, vues + ' morts');
+});
+
+test('une nouvelle partie propose d\'abord un lieu jamais visité', function () {
+  for (var g = 1; g <= 100; g += 1) {
+    var p = agir(nouvellePartie({ graine: g, lieuxVus: ['ossuaire', 'puits', 'dortoir'] }), 'continuer');
+    assert.ok(p.portes.includes('chapelle'), p.portes.join());
+  }
+});
+
+test('le bouton d\'une épreuve annonce le bon dé, et ses effets existent', function () {
+  Object.keys(LIEUX).forEach(function (id) {
+    LIEUX[id].choix.forEach(function (c) {
+      var annonce = c.texte.match(/Il faut (\d) ou plus/);
+      assert.equal(annonce ? parseInt(annonce[1], 10) : undefined, c.epreuve, id + ' ' + c.id);
+      assert.equal(!!c.epreuve, !!c.echec, id + ' ' + c.id);
+      if (c.si) { assert.ok(INFORMATIONS[c.si], c.si); }
+      [c.reussite, c.echec].filter(Boolean).forEach(function (x) {
+        x.effets.forEach(function (e) {
+          assert.match(e, /^(info:[a-z-]+|vie:(-1|1|2)|karma:[12]|chance:1)$/);
+          if (e.startsWith('info:')) { assert.ok(INFORMATIONS[e.slice(5)], e); }
+        });
+      });
+    });
+  });
+});
+
+test('chaque phrase a son fichier de voix, à jour avec le texte', function () {
+  var notes = JSON.parse(readFileSync('jeu/voix/textes.json', 'utf8'));
+  Object.keys(TEXTES).forEach(function (id) {
+    assert.ok(existsSync('jeu/voix/' + id + '.mp3'), 'voix absente : ' + id + ' (voir docs/voix.md)');
+    assert.equal(notes[id], TEXTES[id], 'le texte a changé depuis l\'enregistrement : ' + id);
+  });
+  readdirSync('jeu/voix').filter(function (f) { return f.endsWith('.mp3'); }).forEach(function (f) { assert.ok(f.slice(0, -4) in TEXTES, 'voix inutile : ' + f); });
+});
+
+test('le moteur du jeu ne touche ni à la page ni au son, et ne contient aucune phrase', function () {
+  readdirSync('jeu/moteur').forEach(function (f) {
+    var code = readFileSync('jeu/moteur/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    assert.ok(!/\b(document|window|localStorage|AudioContext|Sons|Voix|Math\.random)\b/.test(code), f);
+    var phrase = code.match(/'[^'\n]*[a-zéèàù]{2,} [a-zéèàù]{2,}[^'\n]*'/i);
+    assert.ok(!phrase || /impossible|inconnu/.test(phrase[0]), f + ' : ' + (phrase && phrase[0]));
+  });
+});
+
+test('hors ligne : chaque fichier du jeu est gardé par son service worker, et existe', function () {
+  var listes = readFileSync('jeu/sw.js', 'utf8').match(/^ {2}'[^']+'/gm).map(function (f) { return f.trim().slice(1, -1); });
+  listes.forEach(function (f) { assert.ok(existsSync('jeu/' + f), 'fichier introuvable : ' + f); });
+  function parcourir(dossier) {
+    return readdirSync(dossier, { withFileTypes: true }).flatMap(function (e) { return e.isDirectory() ? parcourir(dossier + e.name + '/') : [dossier + e.name]; });
+  }
+  parcourir('jeu/').filter(function (f) { return !f.startsWith('jeu/voix/') && f !== 'jeu/sw.js'; })
+    .forEach(function (f) { assert.ok(listes.includes('./' + f.slice(4)), f + ' manque dans jeu/sw.js'); });
+  // Et tout ce que la page et ses modules empruntent à essais/.
+  var code = parcourir('jeu/interface/').concat('jeu/index.html').map(function (f) { return readFileSync(f, 'utf8'); }).join('\n');
+  (code.match(/(?:\.\.\/)+essais\/[a-z0-9/-]+\.js/g) || []).forEach(function (f) {
+    assert.ok(listes.includes('../essais/' + f.split('essais/')[1]), f + ' manque dans jeu/sw.js');
+  });
+});

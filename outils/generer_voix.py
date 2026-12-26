@@ -9,7 +9,8 @@ fichier MP3 par identifiant, tous ramenés au même niveau sonore.
 lenteur : 1 = vitesse normale, 1.1 = un peu plus lent (récit). 1 par défaut.
 
 Voix utilisée pour l'essai : Siwis (française, féminine), licence CC-BY 4.0.
-Modèle : https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-fr-siwis-medium.tar.gz
+Modèle : https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fr_FR-siwis-medium.tar.bz2
+(L'ancien modèle, piper v0.0.2, ne connaît pas les sons « an », « on », « in » : ne plus l'utiliser.)
 Nécessite : pip install piper-tts numpy, et ffmpeg.
 """
 import io
@@ -58,7 +59,7 @@ def ecrire_mp3(son, cadence, chemin):
     brut = (np.clip(son, -1, 1) * 32767).astype(np.int16).tobytes()
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(cadence),
-         "-ac", "1", "-i", "pipe:0", "-b:a", "56k", chemin],
+         "-ac", "1", "-i", "pipe:0", "-b:a", "48k", chemin],
         input=brut, check=True,
     )
 

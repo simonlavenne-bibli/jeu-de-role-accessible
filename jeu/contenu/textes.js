@@ -1,0 +1,273 @@
+/**
+ * textes.js — Toutes les phrases du jeu, chacune avec un identifiant.
+ *
+ * L'identifiant est aussi le nom du fichier de voix : la phrase « combat.ecoute »
+ * se lit dans jeu/voix/combat.ecoute.mp3. Pour remplacer la voix provisoire par une
+ * voix enregistrée, il suffit de déposer un fichier du même nom. Voir docs/voix.md.
+ *
+ * Chaque phrase est entière : aucun nombre ni nom n'est collé au milieu.
+ * Tutoiement, et aucun accord qui donnerait un genre au héros.
+ */
+import { CREATURES } from './creatures/index.js';
+import { LIEUX } from './lieux/index.js';
+import { INFORMATIONS } from './informations.js';
+
+export var TEXTES = {
+  // --- Accueil et menus -------------------------------------------------
+  'titre.accueil': 'Les catacombes de Legia',
+  'mode.question': 'Comment veux-tu jouer ? Ici, touche une fois un bouton pour l\'entendre, et une deuxième fois pour le choisir. Au clavier, les flèches et la touche Entrée suffisent.',
+  'mode.voix': 'À l\'oreille : toucher une fois pour entendre, deux fois pour choisir',
+  'mode.vue': 'Avec l\'écran et la voix : toucher une fois pour choisir',
+  'menu.bienvenue': 'Tu te réveilles sous la cathédrale de Legia. Une partie dure environ quinze minutes, et aucune ne ressemble à la précédente.',
+  'menu.nouvelle': 'Nouvelle partie',
+  'menu.reprendre': 'Reprendre ma partie',
+  'menu.carnet': 'Mon carnet',
+  'menu.histoire': 'Écouter toute l\'histoire',
+  'menu.regles': 'Règles et sons du combat',
+  'menu.reglages': 'Réglages',
+  'menu.ecraser': 'Une partie est en cours. En commencer une nouvelle l\'effacera.',
+  'menu.confirmer': 'Commencer quand même',
+  'titre.menu': 'Menu',
+  'titre.histoire': 'L\'histoire',
+  'titre.reglages': 'Réglages',
+  'titre.regles': 'Règles',
+  'titre.carnet': 'Mon carnet',
+  'titre.point': 'Où j\'en suis',
+  'titre.avis': 'Ton avis',
+
+  // --- Choix communs ----------------------------------------------------
+  'choix.continuer': 'Continuer',
+  'choix.suivant': 'Suivant',
+  'choix.retour': 'Retour',
+  'choix.menu': 'Menu principal',
+  'choix.gauche': 'La porte de gauche',
+  'choix.droite': 'La porte de droite',
+  'choix.reecouter-portes': 'Réécouter les deux portes',
+  'choix.accepter': 'Laisser faire',
+  'choix.chance': 'Lancer un dé de chance',
+  'choix.combattre': 'Combattre',
+  'choix.sons': 'Écouter ses trois sons',
+  'choix.attaquer': 'Attaquer',
+  'choix.esquiver': 'Esquiver',
+  'choix.parer': 'Parer',
+  'choix.fuir': 'Fuir',
+  'choix.reecouter': 'Réécouter le son',
+  'choix.monstre': 'À son tour',
+  'choix.bouclier': 'Lever ton bouclier',
+  'choix.refuser': 'Refuser, et tirer ton épée',
+  'choix.marche': 'Accepter son marché',
+  'choix.sauver': 'Sauver Isaure',
+  'choix.temoigner': 'Sauver les preuves',
+  'choix.relever': 'Te relever',
+  'choix.rejouer': 'Jouer une autre partie',
+  'choix.avis': 'Donner mon avis',
+
+  // --- Départ, portes, actes --------------------------------------------
+  'titre.depart': 'Les catacombes',
+  'depart.1': 'Vous étiez quatre à enquêter sur les pèlerins disparus de Legia : Bertrand, Isaure, Gilles, et toi. On vous a repérés. La voûte s\'est effondrée derrière vous.',
+  'depart.2': 'Tu reprends conscience. La torche brûle encore. Bertrand, Isaure et Gilles ne répondent pas. Derrière toi, un mur de roche. Devant toi, l\'obscurité.',
+  'titre.portes': 'Deux portes',
+  'portes.ecoute': 'Deux portes. Tu tends l\'oreille.',
+  'portes.gauche': 'À gauche.',
+  'portes.droite': 'À droite.',
+  'titre.gardiens': 'Le passage est gardé',
+  'gardiens.1': 'Pour descendre, il n\'y a que deux passages. Derrière chacun, quelque chose attend.',
+  'gardiens.2': 'Pour atteindre le cœur de la cathédrale, il reste deux passages. Aucun n\'est vide.',
+  'titre.acte2': 'Sous la cathédrale',
+  'acte2.debut': 'L\'escalier débouche sous la cathédrale. La pierre est plus lisse, l\'air sent la cire et l\'encens. Au-dessus de toi, on prie. On ne sait rien.',
+  'titre.resultat': 'Ton action',
+
+  // --- Rattraper un dé --------------------------------------------------
+  'rattrapage.karma': 'Ton karma peut corriger le dé.',
+  'rattrapage.chance': 'Un dé de chance peut encore te sauver. Il faut 4 ou plus.',
+  'rattrapage.mortel': 'Ce coup est mortel.',
+  'chance.reussie': 'La chance est avec toi.',
+  'chance.ratee': 'La chance te tourne le dos.',
+  'karma.corrige': 'Ton karma fait basculer le dé.',
+
+  // --- Effets -----------------------------------------------------------
+  'effet.vie.1': 'Tu regagnes 1 point de vie.',
+  'effet.vie.2': 'Tu regagnes tes points de vie.',
+  'effet.vie.pleine': 'Tes points de vie étaient déjà au complet.',
+  'effet.vie.-1': 'Tu perds 1 point de vie.',
+  'effet.vie.tenue': 'Le choc est rude, mais tu tiens debout.',
+  'effet.karma.1': 'Tu gagnes 1 point de karma.',
+  'effet.karma.2': 'Tu gagnes 2 points de karma.',
+  'effet.chance.1': 'Tu gagnes 1 dé de chance.',
+  'famille.preuve': 'C\'est une preuve contre le frère hospitalier.',
+  'famille.trace': 'C\'est une trace de tes compagnons.',
+  'famille.faiblesse': 'C\'est une faiblesse du démon.',
+  'info.deja': 'Tu le savais déjà, mais cette confirmation te donne du courage.',
+
+  // --- Combat -----------------------------------------------------------
+  'titre.combat': 'Combat',
+  'titre.apprendre': 'Ses trois sons',
+  'combat.ecoute': 'Écoute.',
+  'combat.bondir.juste': 'Bien entendu ! Elle allait bondir. Tu gagnes 1 point de karma.',
+  'combat.proteger.juste': 'Bien entendu ! Elle se protégeait. Tu gagnes 1 point de karma.',
+  'combat.tourner.juste': 'Bien entendu ! Elle cherchait une faille. Tu gagnes 1 point de karma.',
+  'combat.bondir.faux': 'Mauvaise réponse. Elle allait bondir : il fallait esquiver.',
+  'combat.proteger.faux': 'Mauvaise réponse. Elle se protégeait : il fallait attaquer.',
+  'combat.tourner.faux': 'Mauvaise réponse. Elle cherchait une faille : il fallait parer.',
+  'combat.plein.bondir': 'Bien entendu ! Elle allait bondir. Ton karma est au maximum.',
+  'combat.plein.proteger': 'Bien entendu ! Elle se protégeait. Ton karma est au maximum.',
+  'combat.plein.tourner': 'Bien entendu ! Elle cherchait une faille. Ton karma est au maximum.',
+  'combat.critique': 'Un 6 ! Ton coup compte double.',
+  'combat.leve-bouclier': 'Lève ton bouclier. Il faut 4 ou plus.',
+  'combat.fuite-reussie': 'Tu lui échappes par une brèche. Derrière toi, elle frappe la pierre de rage.',
+  'combat.fuite-ratee': 'Elle te barre le passage.',
+  'combat.victoire': 'Victoire ! Tu souffles, et tu regagnes 1 point de vie.',
+  'combat.butin': 'Là où elle est tombée, tu trouves autre chose.',
+  'combat.rien': 'Elle ne gardait rien. Tu connais déjà tous ses secrets.',
+  'apprendre.bondir': 'Un son qui monte : elle va bondir. Esquive.',
+  'apprendre.proteger': 'Deux sons sourds : elle se protège. Attaque.',
+  'apprendre.tourner': 'Trois sons qui tournent autour de toi : elle cherche une faille. Pare.',
+
+  // --- Règles -----------------------------------------------------------
+  'regle.1': 'Avant chaque assaut, la créature fait entendre un son. Choisis la bonne réponse : tu gagnes 1 point de karma.',
+  'regle.2': 'Ensuite, un seul dé décide si tu touches. S\'il te manque un ou plusieurs points, ton karma peut les payer.',
+  'regle.3': 'Puis la créature attaque, et ton bouclier te protège sur 4 ou plus. Là aussi, le karma peut corriger le dé.',
+  'regle.4': 'Contre un coup mortel, une fuite ratée ou un piège, il te reste tes dés de chance.',
+
+  // --- Antichambre et fins ----------------------------------------------
+  'titre.antichambre': 'L\'antichambre',
+  'antichambre.1': 'Une dernière salle, et une chaleur de forge. Tu reprends ton souffle contre le mur.',
+  'antichambre.2': 'Une voix te parle, sans bouche et sans écho. « Tu cherches tes amis. Je peux te les rendre. Il suffit que tu remontes, et que tu te taises. »',
+  'antichambre.refus': '« Non. » Le mot résonne sous la voûte.',
+  'antichambre.faiblesses': 'Tu te souviens de ce que tu as appris sur le démon. Ton karma grandit.',
+  'titre.choix-fin': 'Le dernier choix',
+  'choix-fin.1': 'La voûte se fend. D\'un côté, la voix d\'Isaure t\'appelle derrière un éboulis. De l\'autre, les preuves glissent vers le gouffre. Tu ne pourras pas faire les deux.',
+  'titre.fin.sans-preuve': 'Sans preuve',
+  'fin.sans-preuve.1': 'Le démon n\'est plus que cendres. Tu remontes vers le jour, les mains vides.',
+  'fin.sans-preuve.2': 'Le mayeur t\'écoute sans te regarder. « Je ne vous connais pas », dit-il. À l\'hospice, le frère hospitalier accueille déjà d\'autres pauvres.',
+  'fin.sans-preuve.3': 'Avec deux preuves, on t\'aurait cru. Avec deux traces, tu aurais retrouvé quelqu\'un.',
+  'titre.fin.verite': 'La vérité',
+  'fin.verite.1': 'Tu remontes au milieu de la messe et tu poses les preuves sur l\'autel, une par une. Le silence tombe sur la cathédrale.',
+  'fin.verite.2': 'Le frère hospitalier recule, mais la foule a refermé les portes. Ce soir-là, Legia prononce enfin les noms de ses disparus.',
+  'fin.verite.3': 'Tes compagnons, eux, manquent toujours. Quelqu\'un frappait peut-être derrière un mur.',
+  'titre.fin.compagnon': 'La voix derrière le mur',
+  'fin.compagnon.1': 'Tu suis les traces jusqu\'à un éboulis. Tu creuses avec les mains. Une main, enfin, serre la tienne.',
+  'fin.compagnon.2': 'Isaure vit. Vous remontez ensemble, sans un mot, et l\'aube sur Legia n\'a jamais été aussi belle.',
+  'fin.compagnon.3': 'Le frère hospitalier, lui, dort encore tranquille. Personne n\'a apporté de quoi l\'accuser.',
+  'titre.fin.marche': 'Le marché',
+  'fin.marche.1': '« Bien », dit la voix. La roche s\'écarte. Tu remontes vers la lumière, et tes trois compagnons marchent à côté de toi.',
+  'fin.marche.2': 'Ils sourient. Ils ne parlent pas. Ils ne clignent jamais des yeux. Au matin, un pauvre frappe à la porte de l\'hospice, et tu ne dis rien.',
+  'titre.mort': 'Tu tombes',
+  'mort.1': 'Le noir, puis une lueur, minuscule. Ce n\'est pas encore la fin.',
+  'mort.2': 'Tu peux te relever au dernier lieu traversé, avec tous tes points de vie.',
+
+  // --- Bilan et carnet --------------------------------------------------
+  'titre.bilan': 'Ton carnet se remplit',
+  'carnet.vide': 'Ton carnet est encore vide. Chaque partie y laissera des traces.',
+  'carnet.autres': 'D\'autres portes, d\'autres créatures et d\'autres fins t\'attendent.',
+  'carnet.complet': 'Tu connais tous les secrets et toutes les fins de Legia.',
+  'avis.question': 'Cette partie t\'a plu ? Réponds de 1 à 5. Ta note et le résumé de ta partie seront envoyés à l\'équipe de La Lumière.',
+  'avis.note.1': 'Pas du tout',
+  'avis.note.2': 'Un peu',
+  'avis.note.3': 'Moyennement',
+  'avis.note.4': 'Bien',
+  'avis.note.5': 'Beaucoup',
+  'avis.non': 'Ne rien envoyer',
+  'avis.merci': 'Merci, ton avis est envoyé.',
+  'avis.echec': 'L\'envoi n\'a pas marché. Tu peux réessayer avec une connexion.',
+
+  // --- Outils et réglages -----------------------------------------------
+  'outil.repeter': 'Répéter',
+  'outil.point': 'Où j\'en suis',
+  'outil.regles': 'Règles',
+  'outil.menu': 'Menu',
+  'point.sauvegarde': 'Ta partie est enregistrée à chaque instant sur cet appareil.',
+  'etat.oui': 'Oui',
+  'etat.non': 'Non',
+  'reglage.voix': 'Voix du jeu',
+  'reglage.double': 'Toucher deux fois pour choisir',
+  'reglage.musique': 'Musique',
+  'reglage.bruitages': 'Bruitages et ambiance',
+  'reglage.des': 'Dés animés',
+  'reglage.images': 'Illustrations',
+  'reglage.mouvements': 'Animations des combats',
+  'reglage.vibrations': 'Vibrations',
+  'reglage.volume-voix': 'Volume de la voix',
+  'reglage.volume-bruitages': 'Volume des bruitages',
+  'reglage.volume-ambiance': 'Volume de l\'ambiance',
+  'reglage.volume-indices': 'Volume des sons à écouter',
+  'reglage.couleurs': 'Couleurs',
+  'reglage.taille': 'Taille du texte',
+  'couleur.blanc-sur-noir': 'Blanc sur noir',
+  'couleur.noir-sur-blanc': 'Noir sur blanc',
+  'couleur.jaune-sur-noir': 'Jaune sur noir',
+  'couleur.orange-sur-noir': 'Orange sur noir',
+  'taille.100': 'Normale',
+  'taille.125': 'Grande',
+  'taille.150': 'Très grande',
+  'taille.175': 'Immense'
+};
+
+// --- Phrases avec un nombre : une phrase entière par nombre --------------
+function points(n, mot) { return n + (n > 1 ? ' points de ' : ' point de ') + mot; }
+var n;
+for (n = 1; n <= 6; n += 1) {
+  TEXTES['de.heros.' + n] = 'Ton dé donne ' + n + '.';
+  TEXTES['de.creature.' + n] = 'Son dé donne ' + n + '.';
+  TEXTES['de.bouclier.' + n] = 'Ton bouclier donne ' + n + '.';
+  TEXTES['de.chance.' + n] = 'Le dé de chance donne ' + n + '.';
+}
+for (n = 1; n <= 5; n += 1) {
+  TEXTES['numero.' + n] = String(n);
+  TEXTES['manque.' + n] = 'Il te manque ' + n + (n > 1 ? ' points.' : ' point.');
+  TEXTES['choix.karma.' + n] = 'Dépenser ' + points(n, 'karma');
+}
+for (n = 6; n <= 12; n += 1) { TEXTES['numero.' + n] = String(n); }
+for (n = 3; n <= 6; n += 1) {
+  TEXTES['seuil.' + n] = n === 6 ? 'Pour la toucher, il faut un 6.' : 'Pour la toucher, il faut ' + n + ' ou plus.';
+  TEXTES['seuil-fuite.' + n] = n === 6 ? 'Pour fuir, il faut un 6.' : 'Pour fuir, il faut ' + n + ' ou plus.';
+}
+TEXTES['seuil-fuite.0'] = 'Cette fois, aucune fuite n\'est possible.';
+for (n = 1; n <= 2; n += 1) { TEXTES['perte.' + n] = 'Tu perds ' + points(n, 'vie') + '.'; }
+for (n = 1; n <= 4; n += 1) { TEXTES['creature.reste.' + n] = 'Il lui reste ' + points(n, 'vie') + '.'; }
+for (n = 1; n <= 3; n += 1) { TEXTES['heros.vie.' + n] = 'Tu as ' + points(n, 'vie') + ' sur 3.'; }
+for (n = 0; n <= 5; n += 1) {
+  TEXTES['heros.karma.' + n] = n ? 'Tu as ' + points(n, 'karma') + '.' : 'Tu n\'as pas de karma.';
+  TEXTES['heros.chance.' + n] = n ? 'Il te reste ' + n + (n > 1 ? ' dés de chance.' : ' dé de chance.') : 'Tu n\'as plus de dé de chance.';
+}
+for (n = 0; n <= 12; n += 1) {
+  TEXTES['carnet.infos.' + n] = n ? 'Tu connais ' + n + (n > 1 ? ' secrets' : ' secret') + ' sur 12.' : 'Tu ne connais encore aucun secret.';
+}
+for (n = 0; n <= 4; n += 1) {
+  TEXTES['carnet.fins.' + n] = n ? 'Tu as vu ' + n + (n > 1 ? ' fins' : ' fin') + ' sur 4.' : 'Tu n\'as encore vu aucune fin.';
+  TEXTES['point.preuves.' + n] = n ? 'Tu tiens ' + n + (n > 1 ? ' preuves.' : ' preuve.') : 'Tu n\'as aucune preuve.';
+  TEXTES['point.traces.' + n] = n ? 'Tu suis ' + n + (n > 1 ? ' traces de tes compagnons.' : ' trace de tes compagnons.') : 'Tu n\'as aucune trace de tes compagnons.';
+  TEXTES['point.faiblesses.' + n] = n ? 'Tu connais ' + n + (n > 1 ? ' faiblesses du démon.' : ' faiblesse du démon.') : 'Tu ne connais aucune faiblesse du démon.';
+}
+for (n = 25; n <= 100; n += 25) { TEXTES['volume.' + n] = n + ' pour cent'; }
+TEXTES['volume.0'] = 'Coupé';
+
+// --- Phrases rangées dans les fiches --------------------------------------
+Object.keys(CREATURES).forEach(function (id) {
+  var t = CREATURES[id].textes;
+  Object.keys(t).forEach(function (cle) {
+    if (Array.isArray(t[cle])) { t[cle].forEach(function (phrase, i) { TEXTES['creature.' + id + '.' + cle + '.' + (i + 1)] = phrase; }); return; }
+    TEXTES['creature.' + id + '.' + cle] = t[cle];
+  });
+});
+Object.keys(LIEUX).forEach(function (id) {
+  var l = LIEUX[id];
+  TEXTES['lieu.' + id + '.titre'] = l.titre;
+  TEXTES['lieu.' + id + '.porte'] = l.porte;
+  TEXTES['lieu.' + id + '.entree'] = l.entree;
+  l.choix.forEach(function (c) {
+    TEXTES['lieu.' + id + '.' + c.id] = c.texte;
+    TEXTES['lieu.' + id + '.' + c.id + '.reussite'] = c.reussite.texte;
+    if (c.echec) { TEXTES['lieu.' + id + '.' + c.id + '.echec'] = c.echec.texte; }
+  });
+});
+Object.keys(INFORMATIONS).forEach(function (id) {
+  TEXTES['info.' + id] = INFORMATIONS[id].texte;
+  TEXTES['info.' + id + '.titre'] = INFORMATIONS[id].titre;
+});
+
+// La phrase d'un identifiant. Une phrase absente est une erreur, jamais un blanc.
+export function texte(id) {
+  if (!(id in TEXTES)) { throw new Error('Phrase inconnue : ' + id); }
+  return TEXTES[id];
+}

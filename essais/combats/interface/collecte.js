@@ -4,9 +4,7 @@
 import { pluriel } from '../contenu/textes.js';
 import { lireRadio } from './reglages.js';
 
-// Adresse de l'application Google Apps Script qui reçoit les résultats.
-// Vide : rien n'est envoyé, la page fonctionne quand même.
-var ADRESSE_COLLECTE = 'https://script.google.com/macros/s/AKfycbx_CFACJU8mEMSn4EN4Av9NlxnyiaAG6_RHD_8398IT-qRFKaCvu7gu0v-XdRjCMIzsNA/exec';
+import { ADRESSE_COLLECTE } from './adresse-collecte.js';
 
 var SYSTEMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 

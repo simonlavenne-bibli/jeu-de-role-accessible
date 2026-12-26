@@ -1,0 +1,206 @@
+/**
+ * ecran.js — Affiche un écran, le fait entendre et attend un choix. Tout le jeu passe par ici :
+ * menus, réglages, lieux et combats ont la même forme, donc la même accessibilité.
+ *
+ *   afficher({
+ *     titre: 'menu…',                  identifiant de phrase
+ *     lignes: ['depart.1', { son, cote }, { signe, creature }, { paragraphes, voix }],
+ *     choix: [{ texte: 'choix.x' ou ['reglage.voix', 'etat.oui'], agir: function }],
+ *     des: [4], evenements: […], signe: 'bondir', creature: 'macralle'
+ *   })
+ *
+ * Deux façons d'écouter : la voix du jeu (jeu/voix/), ou le lecteur d'écran du joueur
+ * quand la voix du jeu est coupée. Jamais les deux.
+ */
+import { texte } from '../contenu/textes.js';
+import { jouerSigne, tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
+import { jouerBruit, jouerEvenement } from './bruits.js';
+import { reglage } from './reglages.js';
+
+var DELAI_LECTEUR = 1300;   // laisse le lecteur d'écran dire « Écoute » avant le son
+var LECTURES_DES_CHOIX = 2; // les mêmes choix ne sont lus d'office que deux fois
+
+var el = {};
+['ecran', 'titre', 'recit', 'choix', 'tapis', 'roule'].forEach(function (id) { el[id] = document.getElementById(id); });
+
+var actuel = null;       // l'écran affiché
+var numero = 0;          // change à chaque écran : ce qui parlait encore se tait
+var visee = null;        // bouton déjà touché une fois (toucher deux fois pour choisir)
+var dejaLus = {};
+var variante = null;     // le son de la créature, identique à la réécoute
+var occupe = false;      // les dés roulent
+
+function phrase(t) { return Array.isArray(t) ? t.map(texte).join(' : ') : texte(t); }
+function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function fichier(id) { return 'voix/' + id + '.mp3'; }
+function avecVoix() { return reglage('jeu-voix'); }
+
+// À appeler pendant un appui : iPhone n'autorise le son qu'à ce moment-là.
+export function debloquer() { Voix.preparer(); Sons.preparer(); }
+
+// Dit une suite de phrases ; s'arrête dès que l'écran change ou qu'une autre lecture commence.
+async function dire(ids, moi) {
+  for (var i = 0; i < ids.length; i += 1) {
+    if (moi !== numero) { return; }
+    if (i + 1 < ids.length) { Voix.precharger(fichier(ids[i + 1])); }
+    await Voix.dire(fichier(ids[i]));
+  }
+}
+
+async function direLignes(e, moi) {
+  for (var i = 0; i < e.lignes.length; i += 1) {
+    if (moi !== numero) { return; }
+    var l = e.lignes[i], suivante = e.lignes[i + 1];
+    if (typeof suivante === 'string') { Voix.precharger(fichier(suivante)); }
+    if (typeof l === 'string') { await Voix.dire(fichier(l)); }
+    else if (l.voix) { await Voix.dire(l.voix); }
+    else { jouerLigneSonore(l); await attendre(l.signe ? 1300 : 1500); }
+  }
+}
+function jouerLigneSonore(l) {
+  if (l.signe) { jouerSigne(l.creature, l.signe, tirerVariante()); } else { jouerBruit(l.son, l.cote); }
+}
+
+async function lireChoix(e, moi, forcer) {
+  var cle = e.choix.map(function (c) { return phrase(c.texte); }).join('|');
+  if (!forcer && (dejaLus[cle] || 0) >= LECTURES_DES_CHOIX) { return; }
+  dejaLus[cle] = (dejaLus[cle] || 0) + 1;
+  var ids = [];
+  e.choix.forEach(function (c, i) {
+    if (e.choix.length > 1 && e.choix.length <= 12) { ids.push('numero.' + (i + 1)); }
+    ids = ids.concat(c.texte);
+  });
+  await dire(ids, moi);
+}
+
+function sonDeLaCreature() { if (actuel && actuel.signe) { jouerSigne(actuel.creature, actuel.signe, variante); } }
+
+// Tout ce qui s'entend, dans l'ordre : événements, titre, récit, son à écouter, choix.
+async function faireEntendre(e, moi, attente, forcer) {
+  if (attente) { await attendre(attente); }
+  if (moi !== numero) { return; }
+  if (!avecVoix()) {
+    if (e.signe) { await attendre(DELAI_LECTEUR); if (moi === numero) { sonDeLaCreature(); } }
+    return;
+  }
+  if (e.direTitre) { await dire([].concat(e.titre), moi); }
+  await direLignes(e, moi);
+  if (moi !== numero) { return; }
+  if (e.signe) { await attendre(150); if (moi !== numero) { return; } sonDeLaCreature(); await attendre(1400); }
+  if (moi === numero) { await lireChoix(e, moi, forcer); }
+}
+
+function ecrireLignes(e) {
+  el.recit.textContent = '';
+  e.lignes.forEach(function (l) {
+    var phrases = typeof l === 'string' ? [texte(l)] : (l.paragraphes || []);
+    phrases.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; el.recit.appendChild(p); });
+  });
+}
+
+function bouton(libelle, agir, ids) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = libelle;
+  if (ids) { b.dataset.dire = [].concat(ids).join(','); }   // ce que la voix dit quand on parcourt les boutons
+  b.addEventListener('click', function (ev) { appuyer(b, ids, agir, ev.detail === 0); });
+  return b;
+}
+
+// Un appui : au toucher, si le joueur l'a demandé, le premier fait entendre et le second choisit.
+// Au clavier, le choix est déjà annoncé quand on le parcourt : Entrée suffit.
+export function appuyer(b, ids, agir, clavier) {
+  if (occupe) { return; }
+  debloquer();
+  var deux = !clavier && avecVoix() && (reglage('jeu-double', 'non') || (actuel && actuel.deuxAppuis));
+  if (deux && visee !== b && ids) { visee = b; b.focus(); annoncer(ids); return; }
+  visee = null;
+  agir();
+}
+
+// Dit un choix qu'on parcourt. Ce qui parlait se tait : le joueur garde la main.
+export function annoncer(ids) {
+  if (!avecVoix()) { return; }
+  numero += 1;
+  dire([].concat(ids), numero);
+}
+
+function ecrireChoix(e) {
+  el.choix.textContent = '';
+  e.choix.forEach(function (c, i) { el.choix.appendChild(bouton((i + 1) + '. ' + phrase(c.texte), c.agir, c.texte)); });
+  if (e.signe) { el.choix.appendChild(bouton((e.choix.length + 1) + '. ' + texte('choix.reecouter'), function () { numero += 1; Voix.taire(); sonDeLaCreature(); }, 'choix.reecouter')); }
+  // Avec un lecteur d'écran, les sons d'un récit ont chacun leur bouton : ils ne couvrent pas la lecture.
+  if (!avecVoix()) {
+    e.lignes.forEach(function (l, i) {
+      if (typeof l === 'string' || l.voix) { return; }
+      var avant = e.lignes[i - 1], repere = l.son && typeof avant === 'string' ? avant : e.lignes[i + 1];
+      el.choix.appendChild(bouton('Écouter : ' + texte(repere), function () { jouerLigneSonore(l); }, null));
+    });
+  }
+}
+
+/**
+ * options.apresDes()      appelé quand les dés sont arrêtés (compteurs, image) ; rend { retard, muets }
+ * options.focus           rang du bouton qui garde le focus (réglages) ; seul lui est relu
+ */
+export function afficher(e, options) {
+  var o = options || {};
+  numero += 1;
+  var moi = numero;
+  Voix.taire();
+  visee = null;
+  actuel = e;
+  e.des = e.des || [];
+  e.evenements = e.evenements || [];
+  if (e.signe) { variante = tirerVariante(); }
+  el.titre.textContent = phrase(e.titre);
+  document.title = phrase(e.titre) + ' — Les catacombes de Legia';
+  ecrireLignes(e);
+  ecrireChoix(e);
+
+  function montrer() {
+    occupe = false;
+    el.ecran.classList.remove('roule');
+    el.roule.hidden = true;
+    var suite = o.apresDes ? o.apresDes() : null;
+    var attente = 0;
+    e.evenements.forEach(function (ev) { attente = Math.max(attente, jouerEvenement(ev, suite ? suite.retard : 0)); });
+    if (o.focus !== undefined) {
+      var b = el.choix.querySelectorAll('button')[o.focus];
+      if (b) { b.focus({ preventScroll: true }); }
+      annoncer(e.choix[o.focus].texte);
+      return;
+    }
+    window.scrollTo(0, 0);
+    el.recit.focus({ preventScroll: true });
+    if (window.Sons && avecVoix() && e.signe) { Sons.attenuer(4000); }
+    faireEntendre(e, moi, attente, false);
+  }
+
+  if (e.des.length && reglage('des')) {
+    // Les dés roulent d'abord ; le récit et les choix n'apparaissent qu'ensuite.
+    occupe = true;
+    el.tapis.hidden = false;
+    el.ecran.classList.add('roule');
+    el.roule.hidden = false;
+    el.roule.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    Des3D.lancer(el.tapis, e.des).then(function () { if (moi === numero) { montrer(); } else { occupe = false; } });
+    return;
+  }
+  el.tapis.hidden = true;
+  montrer();
+}
+
+// Redit tout l'écran, choix compris.
+export function repeter() {
+  if (!actuel || occupe) { return; }
+  numero += 1;
+  Voix.taire();
+  if (!avecVoix()) { document.getElementById('repeter').focus(); setTimeout(function () { el.recit.focus(); }, 50); }
+  else { el.recit.focus({ preventScroll: true }); }
+  faireEntendre(actuel, numero, 0, true);
+}
+
+export function enAttente() { return occupe; }
+export function seTaire() { numero += 1; Voix.taire(); }

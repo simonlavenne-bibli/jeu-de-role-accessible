@@ -19,6 +19,9 @@
   var ambianceNoeuds = [];
   var minuteurGouttes = null;
   var actif = true;
+  var coteDuSon = 0;         // -1 à gauche, 1 à droite : pour le son en cours de fabrication
+  // Dossier de ce fichier : les sons enregistrés se trouvent aussi depuis une autre page (jeu/).
+  var DOSSIER = document.currentScript ? new URL('.', document.currentScript.src).href : '';
   var VOLUME_AMBIANCE = 0.05;
 
   function entre(a, b) { return a + Math.random() * (b - a); }
@@ -39,7 +42,7 @@
     if (chargementLance || !window.fetch) { return; }
     chargementLance = true;
     Object.keys(FICHIERS).forEach(function (nom) {
-      fetch(FICHIERS[nom])
+      fetch(DOSSIER + FICHIERS[nom])
         .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.arrayBuffer(); })
         .then(function (donnees) {
           // Forme à rappels : acceptée aussi par les anciens Safari.
@@ -92,6 +95,7 @@
   // ---------------------------------------------------------------------
   // Sortie avec placement gauche-droite si le navigateur le permet.
   function sortie(noeud, pan, vers) {
+    pan = (pan || 0) * (coteDuSon ? 0.2 : 1) + coteDuSon;
     if (pan && audio.createStereoPanner) {
       var p = audio.createStereoPanner();
       p.pan.value = Math.max(-1, Math.min(1, pan));
@@ -354,7 +358,7 @@
   /**
    * Joue un bruitage. Pour les sons propres à un monstre, donner sa clé :
    * Sons.jouer('apparition', 'demon'), Sons.jouer('douleur', 'squelette'), Sons.jouer('mort', 'loup-garou').
-   * Options : { delai: secondes avant le son, fureur: 0 à 1 (cris de rage) }.
+   * Options : { delai: secondes avant le son, fureur: 0 à 1 (cris de rage), cote: -1 (gauche) à 1 (droite) }.
    */
   function jouer(nom, monstre, options) {
     if (!actif || !preparer()) { return; }
@@ -362,7 +366,19 @@
     var cle = monstre ? nom + '-' + monstre : nom;
     var bruitage = BRUITAGES[cle];
     var fureur = Math.max(0, Math.min(1, options.fureur || 0));
-    if (bruitage) { bruitage(audio.currentTime + 0.03 + (options.delai || 0), fureur, Math.floor(Math.random() * 3)); }
+    if (bruitage) {
+      coteDuSon = options.cote || 0;
+      bruitage(audio.currentTime + 0.03 + (options.delai || 0), fureur, Math.floor(Math.random() * 3));
+      coteDuSon = 0;
+    }
+  }
+
+  // Ajoute un bruitage depuis un autre fichier (voir jeu/interface/bruits.js).
+  // recette(t, outils, fureur, variante) fabrique le son à l'instant t.
+  function definir(cle, recette) {
+    BRUITAGES[cle] = function (t, f, v) {
+      recette(t, { note: note, souffle: souffle, clic: clic, sourd: sourd, enregistrement: enregistrement, entre: entre, lame: BRUITAGES.lame }, f, v);
+    };
   }
 
   // ---------------------------------------------------------------------
@@ -450,5 +466,5 @@
     return { douleur: 0.6, 'victoire-monstre': 1.3 }[nom] || 0;
   }
 
-  window.Sons = { preparer: preparer, jouer: jouer, duree: duree, ambiance: ambiance, attenuer: attenuer, activer: activer };
+  window.Sons = { preparer: preparer, jouer: jouer, duree: duree, ambiance: ambiance, attenuer: attenuer, activer: activer, definir: definir };
 })();
