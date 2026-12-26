@@ -219,7 +219,7 @@ function compteurs() {
     $('vie-creature').textContent = k.vie;
   }
   $('vie-heros').textContent = h.vie;
-  $('extra-heros').textContent = 'Karma ' + h.karma + ' · Chance ' + h.chance;
+  $('extra-heros').textContent = 'Karma ' + h.karma + '\nChance ' + h.chance;
 }
 
 function image(evenements) {

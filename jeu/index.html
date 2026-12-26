@@ -48,6 +48,7 @@
   .compteur { border: 3px solid var(--encre); padding: 0.3rem 0.7rem; flex: 1 1 50%; min-width: 0; }
   #compteur-heros { text-align: right; }
   .compteur span { display: block; font-size: 0.95rem; }
+  #extra-heros { white-space: pre-line; }
   .compteur .valeur { font-size: 2.2rem; font-weight: bold; line-height: 1.1; }
   /* Traits clairs sur fond noir : « multiply » les teinte ; en noir sur blanc, l'image est inversée. */
   #cadre { background: var(--teinte); border: 3px solid var(--encre); margin-bottom: 0.7rem; line-height: 0; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; }
@@ -84,7 +85,7 @@
 <section id="ecran" hidden aria-labelledby="titre">
   <div id="compteurs" hidden>
     <div id="compteur-creature" class="compteur"><span id="nom-creature"></span><span class="valeur" id="vie-creature"></span><span>points de vie</span></div>
-    <div id="compteur-heros" class="compteur"><span>Toi</span><span class="valeur" id="vie-heros"></span><span id="extra-heros"></span></div>
+    <div id="compteur-heros" class="compteur"><span>Toi</span><span class="valeur" id="vie-heros"></span><span>points de vie</span><span id="extra-heros"></span></div>
   </div>
   <!-- Décoratif : le récit dit déjà tout, le lecteur d'écran l'ignore. -->
   <div id="cadre" aria-hidden="true" hidden><img id="illustration" alt=""><canvas id="toile" width="1200" height="900" hidden></canvas></div>
