@@ -10,7 +10,7 @@ export default {
     calques: [{ nom: 'corps' }, { nom: 'ecu' }, { nom: 'bras', mouvement: 'bras', pivot: [712, 410] }],
     yeux: [[775, 338], [817, 338]], oeil: 9, choc: [785, 480],
     bras: { leve: [-10, -30, -0.4, 1.1], frappe: [90, 60, 1.75, 1.3], repos: 0.03 },
-    marque: 'lame', fin: 'os',
+    effet: 'esquilles', marque: 'lame', fin: 'os',
     // zone du dessin (x, y, largeur, hauteur), point de chute et rotation finale
     morceaux: [
       { calque: 'corps', zone: [600, 692, 200, 290], x: 640, y: 1040, r: -1.3 },

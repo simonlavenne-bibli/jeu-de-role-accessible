@@ -12,9 +12,10 @@
  *   Animation.arreter();
  *   Animation.reduire(true);       // une image fixe par phase, sans mouvement
  */
-// Effet montré quand la créature est touchée : 'fumee', 'etincelles' ou 'entaille'.
-// C'est la seule ligne à changer pour en choisir un autre, ou ajouter le sien dans EFFETS.
-var EFFET_DU_COUP = 'fumee';
+// Effet montré quand la créature est touchée : 'sang', 'fumee', 'etincelles', 'entaille' ou 'esquilles'.
+// C'est la seule ligne à changer pour toutes les créatures ; le champ « animation.effet » d'une fiche
+// en choisit un pour elle seule (le squelette perd des éclats d'os).
+var EFFET_DU_COUP = 'sang';
 
 export var Animation = (function () {
   'use strict';
@@ -28,6 +29,7 @@ export var Animation = (function () {
     choc: [735, 590],                         // là où porte le coup
     bras: { leve: [-40, -190, 0.7, 1.25], frappe: [60, 40, -0.45, 1.6], repos: 0.05 },   // x, y, rotation, échelle
     bond: 1.62,                               // taille au plus près du joueur
+    effet: EFFET_DU_COUP,                     // ce qui jaillit d'elle quand elle est touchée
     marque: 'griffes',                        // 'griffes', 'lame' ou 'coup'
     esquive: 'pas',                           // 'pas', 'cabriole' ou 'ecailles'
     fin: 'encre'                              // 'encre', 'os', 'fumee', 'robe', 'cendres' ou 'chute'
@@ -36,7 +38,6 @@ export var Animation = (function () {
   var atelier = null, a2 = null;              // toile de travail : la créature assemblée, avec une marge
   var MARGE = 200;
   var reduit = false;
-  var effet = EFFET_DU_COUP;
 
   // ---- Outils de temps -------------------------------------------------
   function borne(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -328,6 +329,71 @@ export var Animation = (function () {
   // Le temps ralentit pendant l'arrêt sur image du choc.
   function tempsEffet(t) { return Math.max(0, t < 0.24 ? 0.04 + t * 0.35 : t - 0.116); }
   var EFFETS = {
+    // Gerbe de sang : des jets d'encre noire cernés de blanc jaillissent du côté où passe la lame,
+    // se rompent en gouttes et retombent en taches sur les dalles.
+    sang: function (o) {
+      var t = tempsEffet(o.t) + 0.035, formes = [], taches = [], reflets = [], i, n;
+      // Où en est, à l'âge a, ce qui est parti dans la direction an à la vitesse v.
+      function vol(an, v, a) { var k = (1 - Math.exp(-3 * a)) / 3; return [o.x + Math.cos(an) * v * k, o.y - Math.sin(an) * v * k + 1000 * a * a]; }
+      // Langues : [direction, vitesse, grosseur, durée du jet]. Les plus fortes suivent la lame.
+      [[2.55, 2500, 34, 0.24], [2.95, 1900, 27, 0.2], [2.2, 2100, 25, 0.17], [3.3, 1350, 21, 0.2], [1.78, 1500, 19, 0.13],
+        [2.75, 1300, 24, 0.26], [1.2, 1250, 17, 0.14], [0.6, 1500, 22, 0.17], [0.15, 850, 16, 0.15], [3.75, 750, 17, 0.2]].forEach(function (q) {
+        var gauche = [], droite = [], N = 16, sec = 1 - borne((t - 0.5) / 0.6), pts = [], tete = null;
+        for (n = 0; n <= N; n += 1) { var u = n / N, a = Math.max(0, t - u * q[3]); pts.push(vol(q[0] - 0.12 * u * (q[0] > 1.57 ? 1 : -1), q[1] * (1 - 0.5 * u), a)); }
+        if (pts[0][1] > f.sol - 70) { taches.push([pts[0][0], f.sol - 70 + q[1] * 0.03, q[2] * 1.9]); return; }
+        var lache = borne((t - q[3]) / 0.12);        // 1 quand le jet a quitté la plaie : sa queue s'effile
+        for (n = 0; n <= N; n += 1) {
+          var p = pts[Math.max(0, n - 1)], s = pts[Math.min(N, n + 1)], d = Math.hypot(s[0] - p[0], s[1] - p[1]) || 1, z = n / N;
+          var l = q[2] * (0.42 + 0.4 * Math.exp(-z * z * 14) + 0.75 * z * z * (1 - lache)) * (1 - lache * z) * (0.45 + 0.55 * sec);
+          if (!n) {                                // la pointe : un demi-rond, comme une goutte
+            var cap = Math.atan2(p[1] - s[1], p[0] - s[0]);
+            for (var j = 1; j < 8; j += 1) { var g = cap + 1.57 - j / 8 * 3.14; droite.push([p[0] + Math.cos(g) * l, p[1] + Math.sin(g) * l]); }
+          }
+          gauche.push([pts[n][0] - (s[1] - p[1]) / d * l, pts[n][1] + (s[0] - p[0]) / d * l]);
+          droite.unshift([pts[n][0] + (s[1] - p[1]) / d * l, pts[n][1] - (s[0] - p[0]) / d * l]);
+        }
+        formes.push(gauche.concat(droite)); tete = pts[1];
+        if (q[2] > 20 && sec > 0.3) { reflets.push([tete[0], tete[1], q[2] * 0.5 * (0.45 + 0.55 * sec)]); }
+      });
+      // Gouttes : beaucoup de petites, quelques grosses, en larme dans le sens du mouvement.
+      for (i = 0; i < 58; i += 1) {
+        var an = 2.35 + (hasard(i + 200) - 0.5) * (i % 3 ? 2.1 : 4.6), v = 600 + 3000 * hasard(i + 260), m = vol(an, v, t), b = vol(an, v, t + 0.012);
+        var r = 5 + 21 * Math.pow(hasard(i + 300), 3), sol = f.sol - 130 + 150 * hasard(i + 340);
+        if (m[1] > sol) { taches.push([m[0], sol, r * 1.8]); continue; }
+        var dir = Math.atan2(b[1] - m[1], b[0] - m[0]), long = 1.3 + Math.min(2.2, Math.hypot(b[0] - m[0], b[1] - m[1]) / 9), larme = [];
+        for (n = 0; n <= 12; n += 1) {
+          var w = -1.57 + n / 12 * 3.14, X = Math.cos(w) * r, Y = Math.sin(w) * r;
+          larme.push([m[0] + X * Math.cos(dir) - Y * Math.sin(dir), m[1] + X * Math.sin(dir) + Y * Math.cos(dir)]);
+        }
+        larme.push([m[0] - Math.cos(dir) * r * long, m[1] - Math.sin(dir) * r * long]); formes.push(larme);
+      }
+      c.save(); c.lineJoin = 'round'; c.globalAlpha *= 1 - borne((o.t - 1.2) / 0.5);
+      c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineWidth = 10;
+      [true, false].forEach(function (contour) {
+        if (!contour) { c.fillStyle = '#000'; }
+        c.beginPath();
+        taches.forEach(function (q) { c.moveTo(q[0] + q[2], q[1]); c.ellipse(q[0], q[1], q[2], q[2] * 0.3, 0, 0, 7); });
+        c.fill(); if (contour) { c.stroke(); }
+        formes.forEach(function (q) { c.beginPath(); q.forEach(function (z) { c.lineTo(z[0], z[1]); }); c.closePath(); c.fill(); if (contour) { c.stroke(); } });
+      });
+      // Un reflet clair sur les plus grosses, pour l'aspect liquide.
+      c.lineCap = 'round'; c.lineWidth = 5;
+      reflets.forEach(function (q) { c.beginPath(); c.arc(q[0], q[1], q[2], 3.5, 4.9); c.stroke(); });
+      c.restore();
+    },
+    // Esquilles : le squelette n'a pas de sang, il perd des éclats d'os.
+    esquilles: function (o) {
+      var t = tempsEffet(o.t); c.save(); c.lineJoin = 'round'; c.strokeStyle = '#000'; c.fillStyle = '#fff'; c.lineWidth = 9;
+      c.globalAlpha *= 1 - borne((o.t - 1.15) / 0.5);
+      for (var i = 0; i < 34; i += 1) {
+        var an = 2.1 + (hasard(i) - 0.5) * 3.4, v = 450 + 1500 * hasard(i + 60), k = (1 - Math.exp(-1.8 * t)) / 1.8;
+        var sol = f.sol - 120 + 140 * hasard(i + 90), y = o.y - Math.sin(an) * v * k + 1100 * t * t, pose = y > sol;
+        var l = 14 + 34 * hasard(i + 120), e = 6 + 9 * hasard(i + 150);
+        c.save(); c.translate(o.x + Math.cos(an) * v * k, pose ? sol : y); c.rotate(pose ? hasard(i) * 0.6 : hasard(i) * 6 + t * (8 + 14 * hasard(i + 180)));
+        c.beginPath(); c.moveTo(-l, -e); c.lineTo(l * 0.4, -e * 0.7); c.lineTo(l, 0); c.lineTo(l * 0.5, e * 0.5); c.lineTo(-l * 0.8, e); c.lineTo(-l * 0.55, 0); c.closePath(); c.stroke(); c.fill(); c.restore();
+      }
+      c.restore();
+    },
     // Volutes d'encre : tout le contour blanc d'abord, tout le noir ensuite, pour un seul nuage.
     fumee: function (o) {
       var t = tempsEffet(o.t), ronds = [], i;
@@ -427,7 +493,7 @@ export var Animation = (function () {
     if (e.s.ombre < 1) { creature(e, false, 1); }
     if (e.s.ombre) { assembler(e, '#000'); creature(e, true, e.s.ombre); yeux(e, e.s.ombre * borne((T0(e) - 0.15) / 0.4)); c.save(); placer(e); pieces(c, e, 'feux'); c.restore(); }
     if (e.arc) { arc(e.arc); }
-    if (e.effet) { EFFETS[e.effet.nom || effet](e.effet); }
+    if (e.effet) { EFFETS[e.effet.nom || f.effet](e.effet); }
     calque(communs.epee, 1100, -500, 1760, 1420, e.p);
     if (e.griffes) { griffes(e.griffes); }
     calque(communs.bouclier, -400, 0, 130, 1160, e.b);
