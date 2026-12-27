@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 27/12/2026 | Régler son accessibilité est le premier pas du joueur, avant le menu. Les questions dépendent de sa réponse à « Comment veux-tu jouer ? », et un résumé propose à tous la taille du texte, les couleurs et les autres options. Deux tailles de plus : 200 % et 250 %. |
 | 26/12/2026 | L'introduction de l'histoire est accessible depuis le menu du jeu. |
 | 26/12/2026 | Toutes les créatures du jeu sont animées en combat, dans le style de l'essai de la macralle, que Simon a validé. |
 | 26/12/2026 | Combat du jeu : mélange du karma (système D) et de l'écoute (système C). |

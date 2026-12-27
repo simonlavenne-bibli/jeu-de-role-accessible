@@ -5,6 +5,16 @@
  */
 import { lire, ecrire } from './memoire.js';
 
+export var COULEURS = ['blanc-sur-noir', 'noir-sur-blanc', 'jaune-sur-noir', 'orange-sur-noir'];
+export var TAILLES = ['100', '125', '150', '175', '200', '250'];
+var ATTRIBUTS = { couleurs: 'data-couleurs', taille: 'data-taille' };
+
+// Change les couleurs ou la taille du texte : l'écran suit aussitôt.
+export function mettre(cle, valeur) {
+  ecrire(cle, valeur);
+  document.documentElement.setAttribute(ATTRIBUTS[cle], valeur);
+}
+
 function ouiNon(cle, texte, defaut, appliquer) {
   return {
     texte: texte,
@@ -16,18 +26,18 @@ function volume(couche, texte) {
   return {
     texte: texte,
     lire: function () { return 'volume.' + Math.round(Mixeur.lireVolume(couche) * 4) * 25; },
-    suivant: function () { var v = Math.round(Mixeur.lireVolume(couche) * 4) - 1; Mixeur.volume(couche, (v < 0 ? 4 : v) / 4); }
+    suivant: function () { var v = Math.round(Mixeur.lireVolume(couche) * 4) - 1; Mixeur.volume(couche, (v < 0 ? 4 : v) / 4); },
+    // Un son au nouveau volume, pour juger.
+    essai: couche === 'bruitages' || couche === 'indices' ? function () { Sons.jouer('parade'); } : null
   };
 }
-function liste(cle, attribut, texte, prefixe, valeurs) {
+function liste(cle, texte, prefixe, valeurs) {
   function actuel() { var v = lire(cle, valeurs[0]); return valeurs.indexOf(v) < 0 ? valeurs[0] : v; }
   return {
     texte: texte,
     lire: function () { return prefixe + actuel(); },
     suivant: function () {
-      var v = valeurs[(valeurs.indexOf(actuel()) + 1) % valeurs.length];
-      ecrire(cle, v);
-      document.documentElement.setAttribute(attribut, v);
+      mettre(cle, valeurs[(valeurs.indexOf(actuel()) + 1) % valeurs.length]);
     }
   };
 }
@@ -41,6 +51,14 @@ export function appliquerSons() {
   if (!reglage('musique')) { Musique.arreter(); }
 }
 
+// Remet tout au départ, pour un nouveau joueur sur le même appareil.
+export function reglagesDeDepart() {
+  ['sons', 'musique', 'des', 'illustrations', 'jeu-mouvements', 'vibrations'].forEach(function (cle) { ecrire(cle, null); });
+  Mixeur.COUCHES.forEach(function (couche) { Mixeur.volume(couche, 1); });
+  mettre('couleurs', COULEURS[0]);
+  mettre('taille', TAILLES[0]);
+}
+
 export function listeDesReglages() {
   var r = [
     ouiNon('jeu-voix', 'reglage.voix', 'oui', appliquerSons),
@@ -51,8 +69,8 @@ export function listeDesReglages() {
     volume('ambiance', 'reglage.volume-ambiance'),
     ouiNon('sons', 'reglage.bruitages', 'oui', appliquerSons),
     ouiNon('musique', 'reglage.musique', 'oui', appliquerSons),
-    liste('couleurs', 'data-couleurs', 'reglage.couleurs', 'couleur.', ['blanc-sur-noir', 'noir-sur-blanc', 'jaune-sur-noir', 'orange-sur-noir']),
-    liste('taille', 'data-taille', 'reglage.taille', 'taille.', ['100', '125', '150', '175']),
+    liste('couleurs', 'reglage.couleurs', 'couleur.', COULEURS),
+    liste('taille', 'reglage.taille', 'taille.', TAILLES),
     ouiNon('des', 'reglage.des', 'oui'),
     ouiNon('illustrations', 'reglage.images', 'oui'),
     ouiNon('jeu-mouvements', 'reglage.mouvements', 'oui')

@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 26 décembre 2026.
+Mis à jour le 27 décembre 2026.
 
 **En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
@@ -83,14 +83,25 @@ Mis à jour le 26 décembre 2026.
 - **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
 - **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
 - **Animation** : les six créatures sont animées en six phases (arrivée, coup porté, coup reçu, parade, coup dans le vide, fin), chacune avec ses gestes et sa fin : les os du squelette tombent en tas, le farfadet disparaît et laisse son bonnet, le loup-garou s'écroule, la macralle fond en encre, la robe du Blanc Moussi s'affaisse et son masque roule, le démon part en cendres. « Réduire les mouvements » montre des images fixes. Les réglages de chaque créature sont dans sa fiche (`animation`), le découpage des dessins dans `outils/decouper_creatures.py`. Vérifié dans Chromium au format iPhone pour les 36 combinaisons, pas encore sur un vrai iPhone. Quand un monstre est touché, une gerbe de sang à l'encre noire jaillit ; le squelette, qui n'a pas de sang, perd des éclats d'os. Effet changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
-- **Voix** : 465 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
+- **Voix** : 499 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
 - **Introduction** (26 décembre) : les cinq parties du prologue se lisent et s'écoutent depuis le menu, juste après « Nouvelle partie ». À la fin, un bouton lance la partie.
-- **Trois façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
+- **Façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
 - **Avis** : note de 1 à 5 à la fin, envoyée seulement si le joueur le choisit, dans l'onglet Avis de la feuille existante.
 - **Vérifié** : 1 000 parties jouées par un robot à chaque `npm test` ; une partie entière dans Chromium au format iPhone. Durée calculée d'après les voix, avec le temps de choisir estimé : environ 13 minutes, de 11 à 16 selon les parties. Sur 3 000 parties simulées par type de joueur, 73 % se terminent sans mourir en répondant au hasard aux sons, 90 % en reconnaissant trois sons sur quatre (`outils/simulation-jeu.js`).
 - **Pas vérifié** : le jeu sur un vrai iPhone, avec VoiceOver, et à l'oreille par une personne.
 
+### Réglages dès l'entrée du jeu (27 décembre, branche `reglages-a-l-entree`, à tester par Simon)
+
+- **Parcours** (`jeu/interface/entree.js`), une question par écran, au premier lancement : « Comment veux-tu jouer ? » (à l'oreille, je vois mal l'écran, je vois bien l'écran, lecteur d'écran), puis seulement les questions utiles : essai du geste et volume de la voix à l'oreille ; taille, couleurs et voix pour qui voit mal ; voix pour qui voit bien.
+- **On juge sur pièce** : chaque taille est écrite à sa taille, chaque jeu de couleurs est montré dans ses couleurs, et l'écran change dès le choix. Deux tailles de plus, 200 % et 250 %, aussi dans l'essai des combats, qui partage ce réglage.
+- **Résumé** : valider, changer la taille ou les couleurs, découvrir les autres options une par une avec leur explication, ou recommencer.
+- **Fois suivantes** : rien n'est redemandé. La couverture propose « Refaire mes réglages » (utile sur un appareil partagé) et, si la voix est coupée, « Commencer sans la voix ». Toucher ailleurs lance toujours la voix. Aussi dans Réglages : « Refaire mes réglages pas à pas ».
+- **Vérifié** dans Chrome au format iPhone (390 et 320 points de large) : les quatre parcours, au toucher et au clavier, et 45 écrans de jeu à 250 % sans texte qui dépasse. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
+- **Suite prévue**, une étape à la fois : bouton « Réglages » pendant la partie et explications dans les réglages ; puis vitesse de la voix.
+
 ## En cours
+
+- Test par Simon du parcours de réglages sur iPhone, avec et sans VoiceOver.
 
 - Test par Simon des animations des six créatures sur iPhone.
 - Test du jeu par Simon sur iPhone : compréhension des sons, durée, difficulté, confort des voix.
