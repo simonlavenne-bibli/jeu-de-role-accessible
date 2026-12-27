@@ -30,7 +30,7 @@ test('1 000 parties se terminent, et chaque écran a ses phrases et ses choix', 
       assert.ok(p.heros.karma >= 0 && p.heros.karma <= KARMA_MAX, cas);
       assert.ok(p.heros.chance >= 0, cas);
     });
-    assert.equal(r.partie.lieux.length, 4);
+    if (r.partie.fin !== 'mort') { assert.equal(r.partie.lieux.length, 4); }
     assert.equal(new Set(r.partie.infos).size, r.partie.infos.length);
   });
 });
@@ -46,7 +46,7 @@ test('chaque lieu, chaque créature, chaque information et chaque fin se rencont
   assert.deepEqual(Object.keys(vus.lieux).sort(), Object.keys(LIEUX).sort());
   assert.deepEqual(Object.keys(vus.creatures).sort(), Object.keys(CREATURES).sort());
   assert.deepEqual(Object.keys(vus.infos).sort(), Object.keys(INFORMATIONS).sort());
-  assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'marche', 'sans-preuve', 'verite']);
+  assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'marche', 'mort', 'sans-preuve', 'verite']);
   assert.ok(vus.etapes['choix-fin'], 'le dernier choix, preuves ou compagnon');
 });
 
@@ -67,19 +67,27 @@ test('une partie enregistrée puis reprise continue à l\'identique', function (
   });
 });
 
-test('après une mort, on se relève au dernier lieu, avec toute sa vie', function () {
-  var vues = 0;
+test('la mort termine la partie, et elle seule laisse le héros sans vie', function () {
+  parties.forEach(function (r) { assert.equal(r.partie.fin === 'mort', r.partie.heros.vie === 0); });
+});
+
+test('difficulté : 5 à 6 parties gagnées sur 10 pour un joueur qui écoute bien', function () {
+  var gagnees = 0, n = 2000;
+  for (var g = 1; g <= n; g += 1) { if (jouerPartie({ graine: g * 7, choisir: 'joueur', ecoute: 0.8 }).partie.fin !== 'mort') { gagnees += 1; } }
+  assert.ok(gagnees / n > 0.5 && gagnees / n < 0.65, Math.round(100 * gagnees / n) + ' % (voir npm run simulation-jeu)');
+});
+
+test('une mauvaise réponse laisse la créature surprendre le héros, une bonne jamais', function () {
+  var REPONSES = { bondir: 'esquiver', proteger: 'attaquer', tourner: 'parer' }, vues = 0;
   parties.forEach(function (r) {
+    var fausse = false;
     r.actions.forEach(function (a, i) {
-      if (a !== 'relever') { return; }
-      vues += 1;
-      var p = r.parties[i + 1];
-      assert.ok(['porte', 'gardien', 'antichambre'].includes(p.etape), p.etape);
-      assert.equal(p.heros.vie, VIE_MAX);
-      assert.equal(p.combat, null);
+      var avant = r.parties[i], apres = r.parties[i + 1];
+      if (avant.ecran.signe) { fausse = a !== 'fuir' && a !== REPONSES[avant.ecran.signe]; }
+      if (a === 'creature') { assert.equal(apres.ecran.lignes.includes('combat.surprise'), fausse); vues += fausse ? 1 : 0; }
     });
   });
-  assert.ok(vues > 50, vues + ' morts');
+  assert.ok(vues > 100);
 });
 
 test('une nouvelle partie propose d\'abord un lieu jamais visité', function () {

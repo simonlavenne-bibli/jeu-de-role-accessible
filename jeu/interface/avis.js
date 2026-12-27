@@ -15,7 +15,7 @@ export function envoyerAvis(note, partie, secondes) {
   var resume = [
     profil ? 'Profil : ' + profil : '', 'Jeu', 'Note ' + note + '/5', 'fin ' + partie.fin, Math.max(1, Math.round(secondes / 60)) + ' min',
     'mode ' + lire('jeu-mode', '?'), 'lieux ' + partie.lieux.join(', '), 'combats gagnés ' + s.victoires, 'fuites ' + s.fuites,
-    'bonnes écoutes ' + s.justes + '/' + s.lectures, 'karma dépensé ' + s.karmaDepense, 'reprises ' + s.reprises
+    'bonnes écoutes ' + s.justes + '/' + s.lectures, 'karma dépensé ' + s.karmaDepense
   ].filter(Boolean).join(' · ');
   return fetch(ADRESSE_COLLECTE, {
     method: 'POST',

@@ -5,7 +5,7 @@
 import { tirer, de, auHasard } from './hasard.js';
 
 export var VIE_MAX = 3;
-export var KARMA_MAX = 5;
+export var KARMA_MAX = 3;
 export var CHANCE_MAX = 5;
 export var SEUIL_CHANCE = 4;
 

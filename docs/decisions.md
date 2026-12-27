@@ -4,6 +4,9 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 27/12/2026 | Difficulté visée : 5 ou 6 parties gagnées sur 10. |
+| 27/12/2026 | Quand le héros meurt, la partie est finie : on recommence du début, le carnet garde les découvertes. Remplace « la partie reprend à la dernière sauvegarde ». Quitter et reprendre plus tard reste possible. |
+| 27/12/2026 | Pour atteindre cette difficulté : une mauvaise réponse à un son rend l'attaque de la créature certaine (le bouclier peut l'arrêter), plus de soin après une victoire ni avant le démon, karma de 3 au maximum, 2 dés de chance au départ, démon à 6 points de vie. |
 | 26/12/2026 | L'introduction de l'histoire est accessible depuis le menu du jeu. |
 | 26/12/2026 | Toutes les créatures du jeu sont animées en combat, dans le style de l'essai de la macralle, que Simon a validé. |
 | 26/12/2026 | Combat du jeu : mélange du karma (système D) et de l'écoute (système C). |
