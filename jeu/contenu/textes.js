@@ -15,9 +15,12 @@ import { INFORMATIONS } from './informations.js';
 export var TEXTES = {
   // --- Accueil et menus -------------------------------------------------
   'titre.accueil': 'Les catacombes de Legia',
+  'titre.entree': 'Réglons le jeu à ta façon',
   'mode.question': 'Comment veux-tu jouer ? Ici, touche une fois un bouton pour l\'entendre, et une deuxième fois pour le choisir. Au clavier, les flèches et la touche Entrée suffisent.',
-  'mode.voix': 'À l\'oreille : toucher une fois pour entendre, deux fois pour choisir',
-  'mode.vue': 'Avec l\'écran et la voix : toucher une fois pour choisir',
+  'mode.voix': 'Je joue à l\'oreille',
+  'mode.agrandi': 'Je vois mal l\'écran',
+  'mode.vue': 'Je vois bien l\'écran',
+  'mode.lecteur': 'J\'utilise un lecteur d\'écran',
   'menu.bienvenue': 'Tu te réveilles sous la cathédrale de Legia. Une partie dure environ quinze minutes, et aucune ne ressemble à la précédente.',
   'menu.nouvelle': 'Nouvelle partie',
   'menu.reprendre': 'Reprendre ma partie',
@@ -201,7 +204,40 @@ export var TEXTES = {
   'taille.100': 'Normale',
   'taille.125': 'Grande',
   'taille.150': 'Très grande',
-  'taille.175': 'Immense'
+  'taille.175': 'Immense',
+  'taille.200': 'Géante',
+  'taille.250': 'Maximale',
+  'etat.actuel': 'réglage actuel',
+  'reglage.refaire': 'Refaire mes réglages pas à pas',
+
+  // --- Le parcours de réglages, à l'entrée du jeu -------------------------
+  'titre.geste': 'Essaie le geste',
+  'entree.geste': 'Dans ce jeu, touche un bouton une fois pour l\'entendre, et une deuxième fois pour le choisir. Il y a un seul bouton sur cet écran. Au clavier, appuie sur Entrée.',
+  'entree.geste.bouton': 'Continuer : touche-moi deux fois',
+  'entree.volume': 'Tu m\'entends bien ? Règle d\'abord le son de ton appareil. Tu peux ensuite baisser ma voix ici, sans baisser les autres sons.',
+  'entree.taille': 'Chaque bouton est écrit à la taille qu\'il propose. L\'écran change dès que tu choisis : compare, puis continue.',
+  'entree.couleurs': 'Chaque bouton montre ses couleurs. L\'écran change dès que tu choisis : compare, puis continue.',
+  'entree.voix': 'Veux-tu que la voix du jeu te lise les textes ? Ils sont toujours écrits à l\'écran.',
+  'entree.voix.oui': 'Oui, avec la voix',
+  'entree.voix.non': 'Non, je lis sans la voix',
+  'titre.resume': 'Tes réglages',
+  'entree.lecteur': 'Ton lecteur d\'écran lit tout, et la voix du jeu se tait.',
+  'entree.resume': 'Tu peux tout changer plus tard, dans les réglages du menu principal.',
+  'entree.valider': 'C\'est bon pour moi',
+  'entree.affichage': 'Changer la taille du texte ou les couleurs',
+  'entree.autres': 'Découvrir les autres options',
+  'entree.recommencer': 'Recommencer les réglages',
+  'entree.option-suivante': 'Option suivante',
+  'entree.revenir': 'Revenir à mes réglages',
+  'titre.volumes': 'Volumes',
+  'explique.images': 'Un dessin de chaque créature s\'affiche pendant les combats. Sans lui, le texte a plus de place, et tu ne perds aucune information.',
+  'explique.mouvements': 'Les créatures bougent à chaque coup. Coupe les animations si les mouvements te gênent : les dessins restent fixes.',
+  'explique.des': 'Les dés roulent à l\'écran avec leur bruit avant chaque résultat. Sans eux, le résultat arrive tout de suite.',
+  'explique.vibrations': 'Ton appareil vibre quand un coup porte ou quand tu perds de la vie.',
+  'explique.double': 'Le premier toucher fait entendre le bouton, le deuxième le choisit. C\'est utile pour ne rien choisir par erreur.',
+  'explique.bruitages': 'Les coups, les cris et le fond sonore des catacombes. Les sons à reconnaître en combat restent toujours audibles.',
+  'explique.musique': 'Une musique sombre accompagne l\'introduction et les moments importants.',
+  'explique.volumes': 'Chaque sorte de son a son propre volume. Les sons à écouter sont ceux qui annoncent ce que la créature va faire.'
 };
 
 // --- Phrases avec un nombre : une phrase entière par nombre --------------

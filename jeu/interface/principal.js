@@ -7,6 +7,7 @@ import { CREATURES } from '../contenu/creatures/index.js';
 import { HISTOIRE } from '../../essais/combats/interface/histoire.js';
 import { lire, ecrire, lirePartie, garderPartie, effacerPartie, lireCarnet, completerCarnet, compterPartie, FINS } from './memoire.js';
 import { reglage, listeDesReglages, appliquerSons } from './reglages.js';
+import { parcours, parcoursEnCours, dejaRegle } from './entree.js';
 import { installerBruits } from './bruits.js';
 import { envoyerAvis } from './avis.js';
 import { Animation } from './animation.js';
@@ -27,32 +28,30 @@ if ('serviceWorker' in navigator) {
 // ---------------------------------------------------------------------
 // COUVERTURE ET FAÇON DE JOUER
 // ---------------------------------------------------------------------
-// La couverture n'a que deux boutons. Toucher ailleurs ou presser une touche vaut « Commencer » :
-// un joueur qui ne voit pas l'écran entend la voix dès son premier geste.
+// Toucher la couverture ailleurs que sur un bouton, ou presser une touche, vaut « Commencer
+// avec la voix » : un joueur qui ne voit pas l'écran entend la voix dès son premier geste.
+//   ''         avec la voix ; la première fois, ou après un lecteur d'écran, le parcours de réglages
+//   'lecteur'  sans la voix du jeu, le lecteur d'écran lit tout
+//   'muet'     sans la voix, pour qui l'a coupée la fois d'avant
+//   'refaire'  le parcours de réglages, depuis le début
 function commencer(mode) {
   debloquer();
   $('couverture').hidden = true;
   $('ecran').hidden = false;
   document.removeEventListener('keydown', toucheDeCouverture);
-  if (mode === 'lecteur') { choisirMode('lecteur'); return; }
-  ecrire('jeu-voix', 'oui');
-  appliquerSons();
-  var connu = lire('jeu-mode', '');
-  if (connu === 'voix' || connu === 'vue') { menu(); return; }
-  montrerMenu({
-    titre: 'titre.accueil', lignes: ['mode.question'], deuxAppuis: true,
-    choix: [
-      { texte: 'mode.voix', agir: function () { choisirMode('voix'); } },
-      { texte: 'mode.vue', agir: function () { choisirMode('vue'); } }
-    ]
-  });
-}
-function choisirMode(mode) {
-  ecrire('jeu-mode', mode);
-  ecrire('jeu-voix', mode === 'lecteur' ? 'non' : 'oui');
-  ecrire('jeu-double', mode === 'voix' ? 'oui' : 'non');
-  appliquerSons();
-  menu();
+  var connu = dejaRegle() ? lire('jeu-mode', '') : '';
+  if (mode === 'lecteur') {
+    if (connu === 'lecteur') { menu(); } else { parcours(montrerMenu, menu, { mode: 'lecteur' }); }
+    return;
+  }
+  if (mode === 'muet') { menu(); return; }
+  // Avec un lecteur d'écran, « Refaire » garde la voix coupée : jamais deux voix à la fois.
+  if (mode !== 'refaire' || connu !== 'lecteur') {
+    ecrire('jeu-voix', 'oui');
+    if (!Mixeur.lireVolume('voix')) { Mixeur.volume('voix', 1); }
+    appliquerSons();
+  }
+  if (mode === 'refaire' || !connu || connu === 'lecteur') { parcours(montrerMenu, menu); } else { menu(); }
 }
 function toucheDeCouverture(e) {
   if (e.key === 'Tab' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey) { return; }
@@ -63,6 +62,10 @@ function toucheDeCouverture(e) {
 }
 $('commencer').addEventListener('click', function (e) { e.stopPropagation(); commencer(''); });
 $('lecteur').addEventListener('click', function (e) { e.stopPropagation(); commencer('lecteur'); });
+$('muet').addEventListener('click', function (e) { e.stopPropagation(); commencer('muet'); });
+$('refaire').addEventListener('click', function (e) { e.stopPropagation(); commencer('refaire'); });
+$('refaire').hidden = !dejaRegle();
+$('muet').hidden = !(dejaRegle() && !reglage('jeu-voix') && lire('jeu-mode', '') !== 'lecteur');
 $('couverture').addEventListener('click', function () { commencer(''); });
 document.addEventListener('keydown', toucheDeCouverture);
 
@@ -139,8 +142,9 @@ function carnet() {
 function reglages(focus) {
   var retour = dernierEcran || menu;
   var choix = listeDesReglages().map(function (r, i) {
-    return { texte: [r.texte, r.lire()], agir: function () { r.suivant(); if (r.texte === 'reglage.volume-bruitages' || r.texte === 'reglage.volume-indices') { Sons.jouer('parade'); } reglages(i); } };
+    return { texte: [r.texte, r.lire()], agir: function () { r.suivant(); if (r.essai) { r.essai(); } reglages(i); } };
   });
+  choix.push({ texte: 'reglage.refaire', agir: function () { parcours(montrerMenu, function () { retour(); }); } });
   choix.push({ texte: 'choix.retour', agir: function () { retour(); } });
   montrerMenu({ titre: 'titre.reglages', lignes: [], choix: choix }, typeof focus === 'number' ? { focus: focus } : {});
 }
@@ -308,7 +312,7 @@ document.addEventListener('keydown', function (e) {
   var touche = e.key.toLowerCase();
   if (touche === 'r') { e.preventDefault(); repeter(); return; }
   if (touche === 'p' && partie && !$('outils').hidden) { e.preventDefault(); point(); return; }
-  if (touche === 'o') { e.preventDefault(); reglages(); return; }
+  if (touche === 'o' && !parcoursEnCours()) { e.preventDefault(); reglages(); return; }
   if (touche === 'escape') { e.preventDefault(); seTaire(); return; }
   if (/^[1-9]$/.test(e.key)) {
     var b = $('choix').querySelectorAll('button')[parseInt(e.key, 10) - 1];

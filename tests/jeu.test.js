@@ -123,6 +123,23 @@ test('chaque phrase a son fichier de voix, à jour avec le texte', function () {
   readdirSync('jeu/voix').filter(function (f) { return f.endsWith('.mp3'); }).forEach(function (f) { assert.ok(f.slice(0, -4) in TEXTES, 'voix inutile : ' + f); });
 });
 
+test('chaque taille et chaque jeu de couleurs proposés existent dans la page et ont leur phrase', async function () {
+  var r = await import('../jeu/interface/reglages.js');
+  var page = readFileSync('jeu/index.html', 'utf8'), essai = readFileSync('essais/combats.html', 'utf8');
+  r.TAILLES.forEach(function (t) {
+    texte('taille.' + t);
+    if (t !== '100') { [page, essai].forEach(function (p) { assert.ok(p.includes(':root[data-taille="' + t + '"] { font-size: ' + t + '%; }'), t); }); }
+  });
+  r.COULEURS.forEach(function (c) { texte('couleur.' + c); assert.ok(page.includes('[data-couleurs="' + c + '"]'), c); });
+});
+
+test('chaque phrase demandée par le parcours de réglages existe', function () {
+  var code = readFileSync('jeu/interface/entree.js', 'utf8');
+  (code.match(/'(titre|entree|reglage|choix|etat)\.[a-z.-]*[a-z]'/g) || []).forEach(function (t) { texte(t.slice(1, -1)); });
+  ['voix', 'agrandi', 'vue', 'lecteur'].forEach(function (m) { texte('mode.' + m); });
+  ['images', 'mouvements', 'des', 'vibrations', 'double', 'bruitages', 'musique'].forEach(function (o) { texte('reglage.' + o); texte('explique.' + o); });
+});
+
 test('le moteur du jeu ne touche ni à la page ni au son, et ne contient aucune phrase', function () {
   readdirSync('jeu/moteur').forEach(function (f) {
     var code = readFileSync('jeu/moteur/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');

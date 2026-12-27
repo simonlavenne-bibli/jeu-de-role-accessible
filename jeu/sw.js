@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v2';
+var CACHE = 'jeu-v4';
 var FICHIERS = [
   './',
   './index.html',
@@ -52,6 +52,7 @@ var FICHIERS = [
   './interface/avis.js',
   './interface/bruits.js',
   './interface/ecran.js',
+  './interface/entree.js',
   './interface/memoire.js',
   './interface/principal.js',
   './interface/reglages.js',

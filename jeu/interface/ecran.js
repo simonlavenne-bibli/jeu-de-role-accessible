@@ -4,8 +4,9 @@
  *
  *   afficher({
  *     titre: 'menu…',                  identifiant de phrase
- *     lignes: ['depart.1', { son, cote }, { signe, creature }, { paragraphes, voix }],
- *     choix: [{ texte: 'choix.x' ou ['reglage.voix', 'etat.oui'], agir: function }],
+ *     lignes: ['depart.1', ['reglage.voix', 'etat.oui'], { son, cote }, { signe, creature }, { paragraphes, voix }],
+ *     choix: [{ texte: 'choix.x' ou ['reglage.voix', 'etat.oui'], agir: function,
+ *               apercu: { taille: '150' } ou { couleurs: 'jaune-sur-noir' } }],   bouton montré tel qu'il sera
  *     des: [4], evenements: […], signe: 'bondir', creature: 'macralle'
  *   })
  *
@@ -30,7 +31,8 @@ var dejaLus = {};
 var variante = null;     // le son de la créature, identique à la réécoute
 var occupe = false;      // les dés roulent
 
-function phrase(t) { return Array.isArray(t) ? t.map(texte).join(' : ') : texte(t); }
+function estTexte(l) { return typeof l === 'string' || Array.isArray(l); }
+function phrase(t) { return Array.isArray(t) ? t.map(texte).join('\u00a0: ') : texte(t); }
 function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function fichier(id) { return 'voix/' + id + '.mp3'; }
 function avecVoix() { return reglage('jeu-voix'); }
@@ -51,8 +53,8 @@ async function direLignes(e, moi) {
   for (var i = 0; i < e.lignes.length; i += 1) {
     if (moi !== numero) { return; }
     var l = e.lignes[i], suivante = e.lignes[i + 1];
-    if (typeof suivante === 'string') { Voix.precharger(fichier(suivante)); }
-    if (typeof l === 'string') { await Voix.dire(fichier(l)); }
+    if (estTexte(suivante)) { Voix.precharger(fichier([].concat(suivante)[0])); }
+    if (estTexte(l)) { await dire([].concat(l), moi); }
     else if (l.voix) { await Voix.dire(l.voix); }
     else { jouerLigneSonore(l); await attendre(l.signe ? 1300 : 1500); }
   }
@@ -93,7 +95,7 @@ async function faireEntendre(e, moi, attente, forcer) {
 function ecrireLignes(e) {
   el.recit.textContent = '';
   e.lignes.forEach(function (l) {
-    var phrases = typeof l === 'string' ? [texte(l)] : (l.paragraphes || []);
+    var phrases = estTexte(l) ? [phrase(l)] : (l.paragraphes || []);
     phrases.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; el.recit.appendChild(p); });
   });
 }
@@ -125,14 +127,27 @@ export function annoncer(ids) {
   dire([].concat(ids), numero);
 }
 
+// Un bouton écrit à la taille, ou dans les couleurs, qu'il propose.
+function montrerApercu(b, apercu) {
+  if (apercu.couleurs) { b.setAttribute('data-couleurs', apercu.couleurs); }
+  if (apercu.taille) {
+    var actuelle = parseInt(document.documentElement.getAttribute('data-taille'), 10) || 100;
+    b.style.fontSize = (1.2 * parseInt(apercu.taille, 10) / actuelle).toFixed(3) + 'rem';
+  }
+}
+
 function ecrireChoix(e) {
   el.choix.textContent = '';
-  e.choix.forEach(function (c, i) { el.choix.appendChild(bouton((i + 1) + '. ' + phrase(c.texte), c.agir, c.texte)); });
+  e.choix.forEach(function (c, i) { 
+    var b = bouton((i + 1) + '. ' + phrase(c.texte), c.agir, c.texte);
+    if (c.apercu) { montrerApercu(b, c.apercu); }
+    el.choix.appendChild(b);
+  });
   if (e.signe) { el.choix.appendChild(bouton((e.choix.length + 1) + '. ' + texte('choix.reecouter'), function () { numero += 1; Voix.taire(); sonDeLaCreature(); }, 'choix.reecouter')); }
   // Avec un lecteur d'écran, les sons d'un récit ont chacun leur bouton : ils ne couvrent pas la lecture.
   if (!avecVoix()) {
     e.lignes.forEach(function (l, i) {
-      if (typeof l === 'string' || l.voix) { return; }
+      if (estTexte(l) || l.voix) { return; }
       var avant = e.lignes[i - 1], repere = l.son && typeof avant === 'string' ? avant : e.lignes[i + 1];
       el.choix.appendChild(bouton('Écouter : ' + texte(repere), function () { jouerLigneSonore(l); }, null));
     });
@@ -142,6 +157,7 @@ function ecrireChoix(e) {
 /**
  * options.apresDes()      appelé quand les dés sont arrêtés (compteurs, image) ; rend { retard, muets }
  * options.focus           rang du bouton qui garde le focus (réglages) ; seul lui est relu
+ * options.voirLaFin       avec focus : garder aussi le dernier bouton à l'écran, s'il y a la place
  */
 export function afficher(e, options) {
   var o = options || {};
@@ -167,7 +183,8 @@ export function afficher(e, options) {
     e.evenements.forEach(function (ev) { attente = Math.max(attente, jouerEvenement(ev, suite ? suite.retard : 0)); });
     if (o.focus !== undefined) {
       var b = el.choix.querySelectorAll('button')[o.focus];
-      if (b) { b.focus({ preventScroll: true }); }
+      if (o.voirLaFin) { el.choix.lastElementChild.scrollIntoView({ block: 'nearest' }); }
+      if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
       annoncer(e.choix[o.focus].texte);
       return;
     }
