@@ -61,7 +61,6 @@ export var TEXTES = {
   'choix.marche': 'Accepter son marché',
   'choix.sauver': 'Sauver Isaure',
   'choix.temoigner': 'Sauver les preuves',
-  'choix.relever': 'Te relever',
   'choix.rejouer': 'Jouer une autre partie',
   'choix.avis': 'Donner mon avis',
 
@@ -112,6 +111,7 @@ export var TEXTES = {
   'combat.bondir.faux': 'Mauvaise réponse. Elle allait bondir : il fallait esquiver.',
   'combat.proteger.faux': 'Mauvaise réponse. Elle se protégeait : il fallait attaquer.',
   'combat.tourner.faux': 'Mauvaise réponse. Elle cherchait une faille : il fallait parer.',
+  'combat.surprise': 'Elle te surprend ! Son attaque part à coup sûr.',
   'combat.plein.bondir': 'Bien entendu ! Elle allait bondir. Ton karma est au maximum.',
   'combat.plein.proteger': 'Bien entendu ! Elle se protégeait. Ton karma est au maximum.',
   'combat.plein.tourner': 'Bien entendu ! Elle cherchait une faille. Ton karma est au maximum.',
@@ -119,7 +119,7 @@ export var TEXTES = {
   'combat.leve-bouclier': 'Lève ton bouclier. Il faut 4 ou plus.',
   'combat.fuite-reussie': 'Tu lui échappes par une brèche. Derrière toi, elle frappe la pierre de rage.',
   'combat.fuite-ratee': 'Elle te barre le passage.',
-  'combat.victoire': 'Victoire ! Tu souffles, et tu regagnes 1 point de vie.',
+  'combat.victoire': 'Victoire ! La créature ne se relèvera pas.',
   'combat.butin': 'Là où elle est tombée, tu trouves autre chose.',
   'combat.rien': 'Elle ne gardait rien. Tu connais déjà tous ses secrets.',
   'apprendre.bondir': 'Un son qui monte : elle va bondir. Esquive.',
@@ -127,10 +127,11 @@ export var TEXTES = {
   'apprendre.tourner': 'Trois sons qui tournent autour de toi : elle cherche une faille. Pare.',
 
   // --- Règles -----------------------------------------------------------
-  'regle.1': 'Avant chaque assaut, la créature fait entendre un son. Choisis la bonne réponse : tu gagnes 1 point de karma.',
+  'regle.1': 'Avant chaque assaut, la créature fait entendre un son. Choisis la bonne réponse : tu gagnes 1 point de karma. Avec une mauvaise réponse, elle te surprend, et son attaque part à coup sûr.',
   'regle.2': 'Ensuite, un seul dé décide si tu touches. S\'il te manque un ou plusieurs points, ton karma peut les payer.',
   'regle.3': 'Puis la créature attaque, et ton bouclier te protège sur 4 ou plus. Là aussi, le karma peut corriger le dé.',
   'regle.4': 'Contre un coup mortel, une fuite ratée ou un piège, il te reste tes dés de chance.',
+  'regle.5': 'Si tu n\'as plus de points de vie, la partie est finie. Tes blessures ne guérissent que dans certains lieux.',
 
   // --- Antichambre et fins ----------------------------------------------
   'titre.antichambre': 'L\'antichambre',
@@ -156,8 +157,8 @@ export var TEXTES = {
   'fin.marche.1': '« Bien », dit la voix. La roche s\'écarte. Tu remontes vers la lumière, et tes trois compagnons marchent à côté de toi.',
   'fin.marche.2': 'Ils sourient. Ils ne parlent pas. Ils ne clignent jamais des yeux. Au matin, un pauvre frappe à la porte de l\'hospice, et tu ne dis rien.',
   'titre.mort': 'Tu tombes',
-  'mort.1': 'Le noir, puis une lueur, minuscule. Ce n\'est pas encore la fin.',
-  'mort.2': 'Tu peux te relever au dernier lieu traversé, avec tous tes points de vie.',
+  'mort.1': 'Le noir se referme. Ton épée tinte sur la pierre, et plus rien ne bouge.',
+  'mort.2': 'Ta partie s\'arrête ici. Ton carnet garde tout ce que tu as découvert.',
 
   // --- Bilan et carnet --------------------------------------------------
   'titre.bilan': 'Ton carnet se remplit',
@@ -251,8 +252,8 @@ for (n = 1; n <= 6; n += 1) {
 for (n = 1; n <= 5; n += 1) {
   TEXTES['numero.' + n] = String(n);
   TEXTES['manque.' + n] = 'Il te manque ' + n + (n > 1 ? ' points.' : ' point.');
-  TEXTES['choix.karma.' + n] = 'Dépenser ' + points(n, 'karma');
 }
+for (n = 1; n <= 3; n += 1) { TEXTES['choix.karma.' + n] = 'Dépenser ' + points(n, 'karma'); }
 for (n = 6; n <= 12; n += 1) { TEXTES['numero.' + n] = String(n); }
 for (n = 3; n <= 6; n += 1) {
   TEXTES['seuil.' + n] = n === 6 ? 'Pour la toucher, il faut un 6.' : 'Pour la toucher, il faut ' + n + ' ou plus.';
@@ -260,10 +261,10 @@ for (n = 3; n <= 6; n += 1) {
 }
 TEXTES['seuil-fuite.0'] = 'Cette fois, aucune fuite n\'est possible.';
 for (n = 1; n <= 2; n += 1) { TEXTES['perte.' + n] = 'Tu perds ' + points(n, 'vie') + '.'; }
-for (n = 1; n <= 4; n += 1) { TEXTES['creature.reste.' + n] = 'Il lui reste ' + points(n, 'vie') + '.'; }
+for (n = 1; n <= 6; n += 1) { TEXTES['creature.reste.' + n] = 'Il lui reste ' + points(n, 'vie') + '.'; }
 for (n = 1; n <= 3; n += 1) { TEXTES['heros.vie.' + n] = 'Tu as ' + points(n, 'vie') + ' sur 3.'; }
+for (n = 0; n <= 3; n += 1) { TEXTES['heros.karma.' + n] = n ? 'Tu as ' + points(n, 'karma') + '.' : 'Tu n\'as pas de karma.'; }
 for (n = 0; n <= 5; n += 1) {
-  TEXTES['heros.karma.' + n] = n ? 'Tu as ' + points(n, 'karma') + '.' : 'Tu n\'as pas de karma.';
   TEXTES['heros.chance.' + n] = n ? 'Il te reste ' + n + (n > 1 ? ' dés de chance.' : ' dé de chance.') : 'Tu n\'as plus de dé de chance.';
 }
 for (n = 0; n <= 12; n += 1) {

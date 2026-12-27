@@ -122,7 +122,7 @@ function regles(retour, creature) {
   var id = creature || 'squelette';
   montrerMenu({ titre: 'titre.regles',
     lignes: ['regle.1', { signe: 'bondir', creature: id }, 'apprendre.bondir', { signe: 'proteger', creature: id }, 'apprendre.proteger',
-      { signe: 'tourner', creature: id }, 'apprendre.tourner', 'regle.2', 'regle.3', 'regle.4'],
+      { signe: 'tourner', creature: id }, 'apprendre.tourner', 'regle.2', 'regle.3', 'regle.4', 'regle.5'],
     choix: [{ texte: retour === menu ? 'choix.menu' : 'choix.continuer', agir: retour }] });
 }
 
@@ -185,9 +185,9 @@ function choisir(id) {
   completerCarnet(partie);
   // Une partie finie n'est plus à reprendre.
   if (partie.fin) { effacerPartie(); } else { garderPartie(partie, secondes); }
-  // Premier combat du joueur : les règles d'abord, une seule fois.
-  if (partie.combat && lire('jeu-regles-vues', 'non') === 'non') {
-    ecrire('jeu-regles-vues', 'oui');
+  // Premier combat du joueur : les règles d'abord, une seule fois (et de nouveau quand elles changent).
+  if (partie.combat && lire('jeu-regles-vues-2', 'non') === 'non') {
+    ecrire('jeu-regles-vues-2', 'oui');
     regles(jouer, partie.combat.creature);
     return;
   }

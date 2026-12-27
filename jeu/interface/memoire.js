@@ -46,7 +46,9 @@ export function completerCarnet(partie) {
   function ajouter(liste, nouveaux) { nouveaux.forEach(function (x) { if (liste.indexOf(x) < 0) { liste.push(x); } }); }
   ajouter(c.infos, partie.infos);
   ajouter(c.lieux, partie.lieux);
-  if (partie.fin) { ajouter(c.fins, [partie.fin]); }
+  if (FINS.indexOf(partie.fin) >= 0) {   // la mort n'est pas une fin de l'histoire
+    ajouter(c.fins, [partie.fin]);
+  }
   ecrire('jeu-carnet', JSON.stringify(c));
   return c;
 }

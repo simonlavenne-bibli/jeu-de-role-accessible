@@ -60,7 +60,7 @@ Au premier lancement, le jeu pose à voix haute quelques questions simples et r�
 - Les règles restent assez simples pour être jouées sur table, sans calcul caché.
 - Le joueur peut tenter de fuir : la fuite réussit sur un jet de dés.
 - En situation critique, le joueur peut tenter de s'en sortir en lançant un dé de chance.
-- Si le personnage meurt, la partie reprend à la dernière sauvegarde.
+- Si le personnage meurt, la partie est finie (décision du 27 décembre 2026). Une partie quittée en cours se reprend là où elle en était.
 
 ### Butin
 

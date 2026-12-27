@@ -10,7 +10,7 @@
  *
  * Un assaut : la créature annonce son intention par un son, le héros répond
  * (bonne réponse : 1 karma), lance un dé pour toucher, puis la créature attaque
- * et le bouclier répond.
+ * et le bouclier répond. Mauvaise réponse : elle surprend le héros, son attaque part à coup sûr.
  */
 import { CREATURES } from '../contenu/creatures/index.js';
 import { KARMA_MAX } from './outils.js';
@@ -27,7 +27,7 @@ function variante(c, cle) {
 }
 
 export function commencer(c, creature) {
-  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie, tour: 0, intention: null, phase: 'arrivee', issue: null };
+  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie, tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
   arrivee(c, true);
 }
 
@@ -54,6 +54,7 @@ function assaut(c) {
   k.tour += 1;
   c.p.stats.tours += 1;
   k.phase = 'ecoute';
+  k.surprise = false;
   k.intention = c.auHasard(INTENTIONS);
   c.titre(phrase(c, 'nom'));
   c.dire('combat.ecoute');
@@ -72,6 +73,7 @@ function repondre(c, reponse) {
     c.dire(c.h.karma >= KARMA_MAX ? 'combat.plein.' + k.intention : 'combat.' + k.intention + '.juste');
     if (c.h.karma < KARMA_MAX) { c.karma(1); }
   } else {
+    k.surprise = true;
     c.dire('combat.' + k.intention + '.faux');
   }
   var d = c.de(), seuil = chiffres(c).seuil;
@@ -108,14 +110,18 @@ function auTourDeLaCreature(c) {
 }
 
 function attaquer(c) {
-  var r = chiffres(c), d = c.de();
   c.titre(phrase(c, 'nom'));
-  c.dire('de.creature.' + d);
-  if (d < r.attaque) {
-    c.evenement('manque', c.p.combat.creature);
-    c.dire(phrase(c, 'manque'));
-    finAssaut(c);
-    return;
+  if (c.p.combat.surprise) {
+    c.dire('combat.surprise');
+  } else {
+    var d = c.de();
+    c.dire('de.creature.' + d);
+    if (d < chiffres(c).attaque) {
+      c.evenement('manque', c.p.combat.creature);
+      c.dire(phrase(c, 'manque'));
+      finAssaut(c);
+      return;
+    }
   }
   c.evenement('attaque', c.p.combat.creature);
   c.dire(phrase(c, 'attaque'), 'combat.leve-bouclier');

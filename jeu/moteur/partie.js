@@ -17,7 +17,7 @@ import { INFORMATIONS, PREUVES_UTILES, TRACES_UTILES } from '../contenu/informat
 import { creerOutils, VIE_MAX, KARMA_MAX, CHANCE_MAX, SEUIL_CHANCE } from './outils.js';
 import * as combat from './combat.js';
 
-export var VERSION = 1;
+export var VERSION = 2;
 var LIEUX_PAR_ACTE = 2;
 
 function copier(o) { return JSON.parse(JSON.stringify(o)); }
@@ -37,12 +37,11 @@ export function nouvellePartie(options) {
     rencontres: [],
     infos: [],
     portes: null,
-    heros: { vie: VIE_MAX, karma: 1, chance: 3 },
+    heros: { vie: VIE_MAX, karma: 1, chance: 2 },
     essai: null,
     combat: null,
     fin: null,
-    repere: null,                 // dernière sauvegarde, pour se relever après une mort
-    stats: { tours: 0, lectures: 0, justes: 0, karmaGagne: 0, karmaDepense: 0, victoires: 0, fuites: 0, reprises: 0 }
+    stats: { tours: 0, lectures: 0, justes: 0, karmaGagne: 0, karmaDepense: 0, victoires: 0, fuites: 0 }
   };
   var c = creerOutils(p);
   c.titre('titre.depart');
@@ -81,7 +80,6 @@ function portes(c) {
   c.titre('titre.portes');
   c.dire('portes.ecoute');
   deuxPortes(c, p.portes.map(function (id) { return 'porte-' + LIEUX[id].sonPorte; }), p.portes.map(function (id) { return 'lieu.' + id + '.porte'; }));
-  sauver(p);
 }
 
 function gardiens(c) {
@@ -92,7 +90,6 @@ function gardiens(c) {
   c.titre('titre.gardiens');
   c.dire('gardiens.' + p.acte);
   deuxPortes(c, p.portes.map(function (id) { return 'creature-' + id; }), p.portes.map(function (id) { return 'creature.' + id + '.porte'; }));
-  sauver(p);
 }
 
 function choisie(p, choix) { return p.portes[choix === 'gauche' ? 0 : 1]; }
@@ -170,13 +167,12 @@ function apprendre(c, id) {
 function apresCombat(c) {
   var p = c.p, k = p.combat;
   if (!k || !k.issue) { return; }
-  if (k.issue === 'mort') { c.continuer('mort'); return; }
+  if (k.issue === 'mort') { p.combat = null; c.continuer('mort'); return; }
   p.rencontres.push(k.creature);
   if (k.issue === 'fuite') { p.stats.fuites += 1; p.combat = null; c.continuer('acte-suivant'); return; }
   p.stats.victoires += 1;
   p.combat = null;
   if (k.creature === BOSS) { c.continuer('denouement'); return; }
-  c.vie(1);
   c.dire('combat.victoire');
   c.continuer('butin');
 }
@@ -208,10 +204,8 @@ function antichambre(c) {
   c.titre('titre.antichambre');
   c.evenement('antichambre');
   c.dire('antichambre.1');
-  appliquer(c, 'vie:1');
   c.dire('antichambre.2');
   c.proposer([['refuser', 'choix.refuser'], ['marche', 'choix.marche']]);
-  sauver(c.p);
 }
 
 function refuser(c) {
@@ -248,30 +242,14 @@ function finir(c, fin) {
 }
 
 // ---------------------------------------------------------------------
-// MORT ET SAUVEGARDE
+// LA MORT : la partie s'arrête, le carnet garde ce qui a été appris
 // ---------------------------------------------------------------------
-function sauver(p) {
-  var repere = copier(p);
-  repere.repere = null;
-  p.repere = repere;
-}
-
 function mourir(c) {
-  c.p.etape = 'tombe';
+  c.p.fin = 'mort';
+  c.p.etape = 'fin';
   c.titre('titre.mort');
   c.dire('mort.1', 'mort.2');
-  c.proposer([['relever', 'choix.relever']]);
-}
-
-function relever(p) {
-  var neuf = copier(p.repere);
-  neuf.repere = copier(p.repere);
-  neuf.stats = copier(p.stats);
-  neuf.stats.reprises += 1;
-  neuf.heros.vie = VIE_MAX;
-  neuf.alea = (p.alea ^ 0x5bd1e995) >>> 0;   // les dés ne se répètent pas
-  neuf.ecran.evenements = [];
-  return neuf;
+  c.proposer([['bilan', 'choix.continuer']]);
 }
 
 // ---------------------------------------------------------------------
@@ -279,7 +257,6 @@ function relever(p) {
 // ---------------------------------------------------------------------
 export function agir(avant, choix) {
   if (!avant.ecran.choix.some(function (x) { return x.id === choix; })) { throw new Error('Choix impossible : ' + choix); }
-  if (avant.etape === 'tombe') { return relever(avant); }
   if (avant.etape === 'fin') { return avant; }   // la suite appartient à l'interface : bilan et carnet
   var p = copier(avant), etape = p.etape, c = creerOutils(p);
   switch (etape) {
