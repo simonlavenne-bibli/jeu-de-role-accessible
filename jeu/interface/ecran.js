@@ -14,7 +14,8 @@
  * quand la voix du jeu est coupée. Jamais les deux.
  */
 import { texte } from '../contenu/textes.js';
-import { jouerSigne, tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
+import { tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
+import { jouerSigne, chargerSons } from './sons-creatures.js';
 import { jouerBruit, jouerEvenement } from './bruits.js';
 import { reglage } from './reglages.js';
 
@@ -38,7 +39,7 @@ function fichier(id) { return 'voix/' + id + '.mp3'; }
 function avecVoix() { return reglage('jeu-voix'); }
 
 // À appeler pendant un appui : iPhone n'autorise le son qu'à ce moment-là.
-export function debloquer() { Voix.preparer(); Sons.preparer(); }
+export function debloquer() { Voix.preparer(); Sons.preparer(); chargerSons(); }
 
 // Dit une suite de phrases ; s'arrête dès que l'écran change ou qu'une autre lecture commence.
 async function dire(ids, moi) {

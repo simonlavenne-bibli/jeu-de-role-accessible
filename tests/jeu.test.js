@@ -163,3 +163,12 @@ test('hors ligne : chaque fichier du jeu est gardé par son service worker, et e
     assert.ok(listes.includes('../essais/' + f.split('essais/')[1]), f + ' manque dans jeu/sw.js');
   });
 });
+
+test('les sons propres à une créature ont chacun leur fichier', function () {
+  Object.keys(CREATURES).forEach(function (id) {
+    (CREATURES[id].sons || []).forEach(function (nom) {
+      assert.ok(['tourner', 'bondir', 'proteger', 'attaque'].includes(nom), id + ' : son inconnu, ' + nom);
+      assert.ok(existsSync('jeu/sons/' + id + '/' + nom + '.mp3'), 'son manquant : ' + id + '/' + nom);
+    });
+  });
+});

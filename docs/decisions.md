@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 28/12/2026 | Chaque créature a ses propres bruits en combat, plus immersifs, à partir d'enregistrements libres de droits : grattement quand elle cherche une faille, souffle avant de bondir, coups sourds quand elle se protège, cri quand elle attaque. La forme sonore reste la même pour toutes, et les règles ne changent pas. Le loup-garou d'abord, puis les cinq autres après son test. |
 | 27/12/2026 | Difficulté visée : 5 ou 6 parties gagnées sur 10. |
 | 27/12/2026 | Quand le héros meurt, la partie est finie : on recommence du début, le carnet garde les découvertes. Remplace « la partie reprend à la dernière sauvegarde ». Quitter et reprendre plus tard reste possible. |
 | 27/12/2026 | Pour atteindre cette difficulté : une mauvaise réponse à un son rend l'attaque de la créature certaine (le bouclier peut l'arrêter), plus de soin après une victoire ni avant le démon, karma de 3 au maximum, 2 dés de chance au départ, démon à 6 points de vie. |

@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 27 décembre 2026.
+Mis à jour le 28 décembre 2026.
 
 **En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
@@ -100,7 +100,15 @@ Mis à jour le 27 décembre 2026.
 - **Vérifié** dans Chrome au format iPhone (390 et 320 points de large) : les quatre parcours, au toucher et au clavier, et 45 écrans de jeu à 250 % sans texte qui dépasse. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 - **Suite prévue**, une étape à la fois : bouton « Réglages » pendant la partie et explications dans les réglages ; puis vitesse de la voix.
 
+### Sons propres à chaque créature (28 décembre, branche `sons-loup-garou`, à tester par Simon)
+
+- **Loup-garou** : griffes sur la pierre, souffle rauque qui monte, deux grognements sourds, cri d'attaque. Enregistrements libres de droits (CC0) montés par programme (`docs/sons.md`). Les explications et les voix ne changent pas.
+- **Les cinq autres créatures** gardent les sons fabriqués, en attendant l'accord de Simon sur le loup-garou.
+- **Vérifié** dans Chromium : chargement, durée, passage d'une oreille à l'autre, volume proche de celui de la voix. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
+
 ## En cours
+
+- Écoute par Simon des sons du loup-garou.
 
 - Test par Simon du parcours de réglages sur iPhone, avec et sans VoiceOver.
 
