@@ -267,8 +267,7 @@ function attendreLeLancer(e, moi, rouler) {
   // Sur un téléphone tenu droit, le dé attend en bas de l'écran, sous le pouce, et traverse tout l'écran.
   var grand = matchMedia('(max-aspect-ratio: 1/1)').matches;
   el.tapis.classList.toggle('grand', grand);
-  attente = Des3D.attendre(el.tapis, e.des.length, grand ?
-    { cible: hauteurImage(), libre: b.getBoundingClientRect().bottom - el.tapis.getBoundingClientRect().top } : null);
+  attente = Des3D.attendre(el.tapis, e.des.length, { cible: grand ? hauteurImage() : 0, bouton: b });
   b.onclick = function () { debloquer(); attente.lancer(); };
   b.focus({ preventScroll: true });
   if (avecVoix() && (dejaLus['choix.lancer'] || 0) < LECTURES_DES_CHOIX) {

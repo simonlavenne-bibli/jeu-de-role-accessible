@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Sur téléphone tenu droit, le bouton « Lancer le dé » est sous le dé, jamais entre le dé et l'image : il ne barre pas le lancer. |
 | 29/12/2026 | Le dé ne s'arrête jamais sur le visage de la créature : lancé vers le haut, il rebondit et redescend en roulant jusqu'à ses pieds, en bas de l'image. |
 | 29/12/2026 | Sur téléphone, le dé se lance depuis le bas de l'écran, au milieu, sous le pouce, pour un geste plus long. |
 | 29/12/2026 | Le lancer respecte la physique : lancé vers la droite, le dé va vers la droite, et de même pour chaque direction. |
