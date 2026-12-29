@@ -116,12 +116,13 @@ Mis à jour le 29 décembre 2026.
 - **Où** : classe `scene` dans `jeu/index.html`, posée par `miseEnScene` dans `jeu/interface/principal.js`. Sans illustrations, l'ancienne présentation reste.
 - **Vérifié** dans Chrome (390 × 664, 375 × 553, 750 × 342, 1366 × 650) : six créatures, quatre jeux de couleurs, parcours au clavier. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver.
 - **Simon l'a essayé** sur iPhone le 29 décembre : la disposition et le dé contre le bord lui conviennent.
-- **« Ses trois sons »** (branche `trois-sons-boutons`, à tester par Simon) : voix coupée, chaque phrase est le bouton qui joue son son, au lieu d'être écrite deux fois. Tout tient sans défiler à la taille normale sur un écran de 390 × 675.
-- **Suite prévue**, une étape à la fois : le dé par-dessus l'image dans les épreuves sans combat ; puis lancer le dé au doigt, en gardant le lancer par bouton.
+- **« Ses trois sons »** (en ligne, à tester par Simon) : voix coupée, chaque phrase est le bouton qui joue son son, au lieu d'être écrite deux fois. Tout tient sans défiler à la taille normale sur un écran de 390 × 675.
+- **Épreuves sans combat** (branche `epreuves-de-sur-image`, à tester par Simon) : même présentation dans les lieux. Le dé roule sur le décor des catacombes, sans créature (`DECOR` dans `jeu/interface/principal.js`), en attendant un dessin par lieu. À partir de 150 %, le décor défile avec le texte. Vérifié dans Chrome pour les 22 actions des lieux : à la taille normale, tout tient sans défiler sur 390 × 675, sauf un écran de 16 points.
+- **Suite prévue** : lancer le dé au doigt, en gardant le lancer par bouton.
 
 ## En cours
 
-- Test par Simon de l'écran « Ses trois sons », voix coupée.
+- Test par Simon de l'écran « Ses trois sons », voix coupée, et du dé dans les épreuves.
 
 - Essai par Simon des sons des créatures sur iPhone.
 
