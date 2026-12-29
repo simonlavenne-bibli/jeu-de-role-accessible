@@ -229,15 +229,18 @@ export function afficher(e, options) {
   montrer();
 
   function rouler(geste) {
+    var grand = el.tapis.classList.contains('grand');
     el.ecran.classList.add('roule');
     el.roule.textContent = 'Les dés roulent…';
     el.roule.hidden = false;
     el.roule.focus({ preventScroll: true });
     // Sur une image, le dé s'arrête contre un bord, pour la laisser voir.
-    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene'), geste: geste, obstacles: compteursSurLImage() })
-      .then(function () { if (actuel === e) { montrer(); } });
+    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene'), geste: geste, cible: grand ? hauteurImage() : 0, obstacles: compteursSurLImage() })
+      .then(function () { el.tapis.classList.remove('grand'); if (actuel === e) { montrer(); } });
   }
 }
+
+function hauteurImage() { return document.getElementById('cadre').offsetHeight; }
 
 // La place des compteurs dans l'image : le dé s'arrête contre eux au lieu de passer dessous.
 function compteursSurLImage() {
@@ -256,11 +259,16 @@ function deLanceParLeJoueur(e) {
 
 // Le dé attend sur l'image. Le résultat reste caché, y compris pour un lecteur d'écran.
 function attendreLeLancer(e, moi, rouler) {
-  var attente = Des3D.attendre(el.tapis, e.des.length), b = el['lancer-de'];
+  var b = el['lancer-de'], attente;
   el.ecran.classList.add('attend-de');
   el.roule.textContent = 'Fais glisser le dé, ou appuie dessus.';
   el.roule.hidden = false;
   b.hidden = false;
+  // Sur un téléphone tenu droit, le dé attend en bas de l'écran, sous le pouce, et traverse tout l'écran.
+  var grand = matchMedia('(max-aspect-ratio: 1/1)').matches;
+  el.tapis.classList.toggle('grand', grand);
+  attente = Des3D.attendre(el.tapis, e.des.length, grand ?
+    { cible: hauteurImage(), libre: b.getBoundingClientRect().bottom - el.tapis.getBoundingClientRect().top } : null);
   b.onclick = function () { debloquer(); attente.lancer(); };
   b.focus({ preventScroll: true });
   if (avecVoix() && (dejaLus['choix.lancer'] || 0) < LECTURES_DES_CHOIX) {
