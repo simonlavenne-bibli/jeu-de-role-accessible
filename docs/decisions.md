@@ -4,11 +4,12 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Le lancer respecte la physique : lancé vers la droite, le dé va vers la droite, et de même pour chaque direction. |
 | 29/12/2026 | Voix du jeu coupée : sur l'écran « Ses trois sons » et dans les règles, chaque phrase est elle-même le bouton qui joue son son. |
 | 29/12/2026 | Le dé s'affiche aussi par-dessus l'image dans les épreuves sans combat, comme remonter la corde du puits. En attendant un dessin par lieu, tous montrent le décor des catacombes, sans créature. |
 | 29/12/2026 | Le son « se protège » s'entend comme un seul coup : la phrase devient « Un son sourd : elle se protège. Attaque. » |
 | 29/12/2026 | Écran de combat : l'animation, le dé et les boutons restent visibles ensemble. Points de vie et dé posés sur l'animation, boutons côte à côte ; sur ordinateur, animation à gauche, texte et boutons à droite. Le dé finit sa course contre un bord de l'image. |
-| 29/12/2026 | Le joueur pourra aussi lancer le dé en appuyant dessus et en le faisant glisser (étape suivante). |
+| 29/12/2026 | Qui joue avec l'écran lance lui-même le dé du héros : en le faisant glisser, en appuyant dessus, ou avec le bouton « Lancer le dé ». À l'oreille ou avec un lecteur d'écran, le dé part tout seul. Le geste ne change pas le résultat, tiré au hasard. |
 | 29/12/2026 | Chaque son de combat est joué une seule fois : on reconnaît l'action au bruit lui-même, plus au nombre de sons. « Cherche une faille » : un seul raclement, accéléré, pour une action précipitée. |
 | 29/12/2026 | Les sons de combat fournis par Simon (recherche d'une faille, saut, protection, mort) servent aux six créatures, plus graves ou plus aigus selon chacune. La phrase du saut devient « Un élan vif et bref : elle va bondir. Esquive. » |
 | 28/12/2026 | En combat, des bruits plus immersifs et propres à chaque créature. Les règles ne changent pas. |

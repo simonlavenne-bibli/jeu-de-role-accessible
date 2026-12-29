@@ -18,12 +18,13 @@ import { tirerVariante } from '../../essais/combats/interface/signes-sonores.js'
 import { jouerSigne, taireSigne, chargerSons } from './sons-creatures.js';
 import { jouerBruit, jouerEvenement } from './bruits.js';
 import { reglage } from './reglages.js';
+import { lire } from './memoire.js';
 
 var DELAI_LECTEUR = 1300;   // laisse le lecteur d'écran dire « Écoute » avant le son
 var LECTURES_DES_CHOIX = 2; // les mêmes choix ne sont lus d'office que deux fois
 
 var el = {};
-['ecran', 'titre', 'recit', 'choix', 'tapis', 'roule'].forEach(function (id) { el[id] = document.getElementById(id); });
+['ecran', 'titre', 'recit', 'choix', 'tapis', 'roule', 'lancer-de', 'compteurs'].forEach(function (id) { el[id] = document.getElementById(id); });
 
 var actuel = null;       // l'écran affiché
 var numero = 0;          // change à chaque écran : ce qui parlait encore se tait
@@ -196,6 +197,8 @@ export function afficher(e, options) {
 
   function montrer() {
     occupe = false;
+    numero += 1;   // la page a pu se taire pendant que le dé attendait (téléphone verrouillé)
+    moi = numero;
     el.ecran.classList.remove('roule');
     el.roule.hidden = true;
     var suite = o.apresDes ? o.apresDes() : null;
@@ -218,16 +221,59 @@ export function afficher(e, options) {
     // Les dés roulent d'abord ; le récit et les choix n'apparaissent qu'ensuite.
     occupe = true;
     el.tapis.hidden = false;
-    el.ecran.classList.add('roule');
-    el.roule.hidden = false;
-    el.roule.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    // En combat, le dé roule sur l'animation et s'arrête contre le bord, pour laisser voir le coup.
-    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene') }).then(function () { if (moi === numero) { montrer(); } else { occupe = false; } });
+    if (deLanceParLeJoueur(e)) { attendreLeLancer(e, moi, rouler); } else { rouler(); }
     return;
   }
   el.tapis.hidden = true;
   montrer();
+
+  function rouler(geste) {
+    el.ecran.classList.add('roule');
+    el.roule.textContent = 'Les dés roulent…';
+    el.roule.hidden = false;
+    el.roule.focus({ preventScroll: true });
+    // Sur une image, le dé s'arrête contre un bord, pour la laisser voir.
+    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene'), geste: geste, obstacles: compteursSurLImage() })
+      .then(function () { if (actuel === e) { montrer(); } });
+  }
+}
+
+// La place des compteurs dans l'image : le dé s'arrête contre eux au lieu de passer dessous.
+function compteursSurLImage() {
+  var t = el.tapis.getBoundingClientRect();
+  return Array.prototype.map.call(el.compteurs.children, function (c) { return c.getBoundingClientRect(); })
+    .filter(function (r) { return r.width; })
+    .map(function (r) { return { gauche: r.left - t.left, droite: r.right - t.left, bas: r.bottom - t.top }; });
+}
+
+// Qui joue avec l'écran lance lui-même les dés du héros. À l'oreille ou avec un lecteur d'écran, ils
+// partent tout seuls : le glissement d'un doigt y sert déjà à parcourir l'écran.
+function deLanceParLeJoueur(e) {
+  return el.ecran.classList.contains('scene') && ['vue', 'agrandi'].indexOf(lire('jeu-mode', '')) >= 0 && !reglage('jeu-double', 'non') &&
+    !e.lignes.some(function (l) { return typeof l === 'string' && l.indexOf('de.creature.') === 0; });
+}
+
+// Le dé attend sur l'image. Le résultat reste caché, y compris pour un lecteur d'écran.
+function attendreLeLancer(e, moi, rouler) {
+  var attente = Des3D.attendre(el.tapis, e.des.length), b = el['lancer-de'];
+  el.ecran.classList.add('attend-de');
+  el.roule.textContent = 'Fais glisser le dé, ou appuie dessus.';
+  el.roule.hidden = false;
+  b.hidden = false;
+  b.onclick = function () { debloquer(); attente.lancer(); };
+  b.focus({ preventScroll: true });
+  if (avecVoix() && (dejaLus['choix.lancer'] || 0) < LECTURES_DES_CHOIX) {
+    dejaLus['choix.lancer'] = (dejaLus['choix.lancer'] || 0) + 1;
+    dire(['choix.lancer'], moi);
+  }
+  attente.geste.then(function (geste) {
+    numero += 1;
+    Voix.taire();
+    b.hidden = true;
+    el.ecran.classList.remove('attend-de');
+    rouler(geste);
+  });
 }
 
 // Redit tout l'écran, choix compris.
