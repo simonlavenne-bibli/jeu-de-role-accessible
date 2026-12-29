@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v5';
+var CACHE = 'jeu-v6';
 var FICHIERS = [
   './',
   './index.html',
@@ -90,7 +90,7 @@ var FICHIERS = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS.map(function (f) { return new Request(f, { cache: 'no-cache' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 // Seuls les anciens caches du jeu sont effacés : ceux de l'essai des combats ne sont pas à nous.
@@ -100,8 +100,10 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+// « no-cache » : demander au site si le fichier a changé. Sans cela, le navigateur garde l'ancienne
+// version 10 minutes après une mise en ligne (réglage de GitHub Pages).
 function duReseau(requete) {
-  return fetch(requete).then(function (reponse) {
+  return fetch(requete, { cache: 'no-cache' }).then(function (reponse) {
     if (reponse.ok) { var copie = reponse.clone(); caches.open(CACHE).then(function (c) { c.put(requete, copie); }); }
     return reponse;
   });

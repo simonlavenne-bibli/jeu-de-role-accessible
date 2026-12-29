@@ -86,6 +86,7 @@ Mis à jour le 29 décembre 2026.
 - **Voix** : 498 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
 - **Introduction** (26 décembre) : les cinq parties du prologue se lisent et s'écoutent depuis le menu, juste après « Nouvelle partie ». À la fin, un bouton lance la partie.
 - **Façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
+- **Mises à jour** (29 décembre) : le jeu demande toujours la dernière version au site. Avant, le navigateur pouvait garder l'ancienne 10 minutes après une mise en ligne.
 - **Avis** : note de 1 à 5 à la fin, envoyée seulement si le joueur le choisit, dans l'onglet Avis de la feuille existante.
 - **Difficulté** (27 décembre, à tester par Simon) : Simon gagnait toutes ses parties, car le héros se relevait sans limite. La mort termine maintenant la partie, et les combats sont plus durs (`docs/decisions.md`). Sur 3 000 parties jouées par un robot : 53 % gagnées en reconnaissant trois sons sur quatre, 65 % en les reconnaissant tous, 22 % au hasard. Mesure : `npm run simulation-jeu`. Un test signale si l'on sort de l'objectif.
 - **Vérifié** : 1 000 parties jouées par un robot à chaque `npm test` ; une partie entière dans Chromium au format iPhone. Durée calculée d'après les voix, avec le temps de choisir estimé : environ 13 minutes, de 11 à 16 selon les parties.
