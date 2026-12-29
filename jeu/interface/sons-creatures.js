@@ -4,7 +4,7 @@
  * Les sons communs (jeu/sons/commun/) servent à toutes : chaque créature les joue à sa hauteur
  * (« sons.vitesse » dans sa fiche). Son cri d'attaque peut être à elle (« sons.attaque »).
  * Tant qu'un fichier n'est pas chargé, le son fabriqué par le programme le remplace.
- * Chaque son est joué une seule fois, en entier : on reconnaît l'intention au bruit lui-même.
+ * Chaque son est joué une seule fois : on reconnaît l'intention au bruit lui-même.
  */
 import { CREATURES } from '../contenu/creatures/index.js';
 import { jouerSigne as signeFabrique } from '../../essais/combats/interface/signes-sonores.js';
