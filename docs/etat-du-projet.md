@@ -100,16 +100,16 @@ Mis à jour le 29 décembre 2026.
 - **Vérifié** dans Chrome au format iPhone (390 et 320 points de large) : les quatre parcours, au toucher et au clavier, et 45 écrans de jeu à 250 % sans texte qui dépasse. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 - **Suite prévue**, une étape à la fois : bouton « Réglages » pendant la partie et explications dans les réglages ; puis vitesse de la voix.
 
-### Sons des créatures en combat (29 décembre, branche `sons-loup-garou`, à tester par Simon)
+### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)
 
-- **Sons fournis par Simon** pour trois signaux (cherche une faille, saut, se protège) et la mort de la créature, joués par les six créatures, chacune à sa hauteur. Mode d'emploi : `docs/sons.md`.
+- **Sons fournis par Simon** (pris sur Pixabay) pour trois signaux (cherche une faille, saut, se protège) et la mort de la créature, joués par les six créatures, chacune à sa hauteur. Mode d'emploi : `docs/sons.md`.
 - **Adaptations** : la recherche d'une faille est coupée en trois passages d'une oreille à l'autre ; des harmoniques sont ajoutées à la protection, trop grave pour un téléphone. La phrase du saut devient « Un élan vif et bref : elle va bondir. Esquive. », car le son ne monte pas.
 - **Cri d'attaque** : un enregistrement libre de droits pour le loup-garou, les cris fabriqués pour les autres.
 - **Vérifié** dans Chromium : chargement, durées, côtés, volume, son de secours si un fichier manque. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
 
 ## En cours
 
-- Écoute par Simon des sons des créatures.
+- Essai par Simon des sons des créatures sur iPhone.
 
 - Test par Simon du parcours de réglages sur iPhone, avec et sans VoiceOver.
 
@@ -125,7 +125,6 @@ Mis à jour le 29 décembre 2026.
 
 ## Questions ouvertes
 
-- **Licence des quatre sons de combat fournis le 29 décembre :** à confirmer par Simon avant publication.
 - **Voix IA de Canva :** l'audio généré n'appartient pas à l'utilisateur et ne peut pas être diffusé seul (aide Canva, 3 décembre). Des fichiers joués par une page publique sont au mieux une zone grise : à éviter pour la page d'essai.
 - **Licence de la voix B :** l'usage des enregistrements produits avec elle n'est pas clair. À vérifier avant toute diffusion, ou passer à la voix A ou à une voix humaine.
 - **Lecteur d'écran :** que fait le jeu si VoiceOver ou TalkBack est déjà actif ?
