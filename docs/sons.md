@@ -6,7 +6,7 @@ Avant chaque assaut, la créature fait entendre un son : le joueur doit y répon
 |---|---|---|---|
 | `commun/tourner` | elle cherche une faille | un raclement | parer |
 | `commun/bondir` | elle va bondir | un élan vif et bref | esquiver |
-| `commun/proteger` | elle se protège | deux sons sourds | attaquer |
+| `commun/proteger` | elle se protège | un son sourd | attaquer |
 | `<créature>/attaque` | son attaque part, plus tard dans l'assaut | rien à reconnaître | |
 | `commun/mort` | elle meurt | rien à reconnaître | |
 
