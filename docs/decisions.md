@@ -4,7 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
-| 29/12/2026 | Les sons de combat sont ceux que Simon fournit : recherche d'une faille, saut, protection, mort. |
+| 29/12/2026 | Les sons de combat fournis par Simon (recherche d'une faille, saut, protection, mort) servent aux six créatures, plus graves ou plus aigus selon chacune. La phrase du saut devient « Un élan vif et bref : elle va bondir. Esquive. » |
 | 28/12/2026 | En combat, des bruits plus immersifs et propres à chaque créature. Les règles ne changent pas. |
 | 27/12/2026 | Difficulté visée : 5 ou 6 parties gagnées sur 10. |
 | 27/12/2026 | Quand le héros meurt, la partie est finie : on recommence du début, le carnet garde les découvertes. Remplace « la partie reprend à la dernière sauvegarde ». Quitter et reprendre plus tard reste possible. |
