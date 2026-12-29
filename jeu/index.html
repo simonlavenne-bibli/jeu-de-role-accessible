@@ -103,7 +103,7 @@
   /* Bornés par la fenêtre, pour ne pas couvrir l'animation quand le texte est très agrandi. */
   .scene .compteur span:not(.valeur) { font-size: min(0.95rem, 5vmin); }
   :root .scene .compteur .valeur { font-size: min(1.8rem, 9vmin); }
-  .scene .compteur .unite, .scene.sans-titre #titre, .scene #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .scene .compteur .unite, .scene.sans-titre #titre, .scene:not(.attend-de) #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .scene #recit { flex: 1 0 auto; margin-bottom: 0.3rem; font-size: 1.2rem; line-height: 1.4; }
   .scene #recit p { margin-bottom: 0.4rem; }
   .scene #recit .son { min-height: 3rem; margin-bottom: 0.4rem; padding: 0.3rem 0.6rem; }
@@ -114,6 +114,10 @@
   .scene button { scroll-margin-top: calc(var(--haut-scene) + 1rem); }
   /* Le dé roule sur l'animation et s'arrête contre le bord droit (des3d.js). */
   .scene #tapis.tapis-des { position: absolute; z-index: 1; inset: 0; height: auto; margin: 0; border: 0; pointer-events: none; }
+  /* Le dé attend d'être lancé : le doigt le déplace, sans faire défiler la page. */
+  .scene #tapis.attend { pointer-events: auto; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .attend-de #recit, .attend-de #choix, .attend-de #outils { display: none; }
+  .scene #lancer-de { flex: none; width: 100%; }
   .scene #tapis .ombre { background: radial-gradient(closest-side, #000 60%, transparent); }
   @media (max-aspect-ratio: 1/1) {
     /* « Ses trois sons » a plus à montrer : l'image lui laisse un peu de place. */
@@ -132,6 +136,7 @@
     .scene #plateau { grid-column: 1; grid-row: 1 / 5; align-self: start; margin: 0; }
     .scene #titre, .scene #recit, .scene #choix, .scene #outils { grid-column: 2; }
     .scene #titre { grid-row: 1; } .scene #recit { grid-row: 2; } .scene #choix { grid-row: 3; } .scene #outils { grid-row: 4; }
+    .scene.attend-de #roule { grid-column: 2; grid-row: 2; align-self: end; } .scene #lancer-de { grid-column: 2; grid-row: 3; }
     .scene button { scroll-margin-top: 12px; }
     :root[data-taille="100"] .scene, :root[data-taille="125"] .scene { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
     :root[data-taille="200"] .scene, :root[data-taille="250"] .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
@@ -162,6 +167,7 @@
   </div>
   <h1 id="titre"></h1>
   <p id="roule" class="discret" tabindex="-1" hidden>Les dés roulent…</p>
+  <button type="button" id="lancer-de" hidden>Lancer le dé</button>
   <div id="recit" tabindex="-1"></div>
   <div id="choix"></div>
   <div id="outils" hidden>

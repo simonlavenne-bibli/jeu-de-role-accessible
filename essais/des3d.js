@@ -5,6 +5,7 @@
  * la 3D vient du CSS du navigateur, le son est fabriqué avec Web Audio.
  *
  *   Des3D.lancer(tapis, [4, 6]).then(function () { ... });
+ *   Des3D.attendre(tapis, 1)   le dé attend que le joueur le lance, au doigt ou par un bouton (voir plus bas)
  *
  * Les valeurs sont déjà tirées par le jeu : le module ne fait que les montrer.
  * Le tapis est décoratif (aria-hidden) : le jeu écrit toujours le résultat en texte.
@@ -156,15 +157,97 @@
     return Math.sin((phase - k) * Math.PI) * Math.pow(0.45, k);
   }
 
+  function tailleDuDe(tapis, nombre) {
+    var lignes = Math.ceil(nombre / Math.min(nombre, 3));
+    return Math.min(nombre > 3 ? 58 : Math.max(76, Math.min(120, tapis.clientHeight / 4)), tapis.clientWidth / 4.5, tapis.clientHeight / (lignes * 1.6));
+  }
+
+  // Le point du bord vers lequel part le dé. zone : [gauche, haut, droite, bas], pour le centre du dé.
+  // Sans geste : à droite, en bas. Vers le haut, il finit sur un côté : le haut de l'image porte les compteurs.
+  function viserLeBord(geste, zone) {
+    var v = geste.direction, p = geste.depart;
+    if (!v || (!v[0] && !v[1])) { return [zone[2], zone[3]]; }
+    var versX = Math.abs(v[0]) > 0.01 ? ((v[0] > 0 ? zone[2] : zone[0]) - p[0]) / v[0] : Infinity;
+    var versY = v[1] > 0.01 ? (zone[3] - p[1]) / v[1] : Infinity;
+    if (versX === Infinity && versY === Infinity) { return [zone[2], zone[1]]; }
+    var t = Math.max(0, Math.min(versX, versY));
+    return [Math.max(zone[0], Math.min(zone[2], p[0] + v[0] * t)), Math.max(zone[1], Math.min(zone[3], p[1] + v[1] * t))];
+  }
+
+  /**
+   * Pose un ou plusieurs dés sur le tapis, sans montrer leur valeur, et attend que le joueur les lance :
+   * glisser dans une direction, ou un simple appui. L'image entière répond : il ne faut pas viser.
+   * Le geste ne change jamais le résultat, déjà tiré par le jeu.
+   * @returns {{ geste: Promise, lancer: function }}  geste : à passer à lancer() ; lancer : pour un bouton
+   */
+  function attendre(tapis, nombre) {
+    tapis.classList.add('tapis-des', 'attend');
+    tapis.textContent = '';
+    var taille = tailleDuDe(tapis, nombre);
+    var depart = [taille * 0.45, tapis.clientHeight - taille * 1.6], place = depart.slice();
+    tapis.style.perspectiveOrigin = '50% 20%';
+    var des = [];
+    for (var i = 0; i < nombre; i += 1) { des.push(fabriquerDe(tapis, taille)); }
+    function poser() {
+      des.forEach(function (d, i) {
+        var x = place[0] + i * taille * 1.2;
+        d.emplacement.style.transform = 'translate3d(' + x + 'px,' + place[1] + 'px,0) rotateX(-28deg) rotateY(' + (35 + (place[0] - depart[0]) * 0.6) + 'deg)';
+        d.ombre.style.transform = 'translate(' + (x - taille * 0.25) + 'px,' + (place[1] - taille * 0.1) + 'px)';
+      });
+    }
+    poser();
+
+    var finir;
+    var promesse = new Promise(function (r) { finir = r; });
+    var trace = null;   // positions du doigt : [x, y, instant]
+    function point(e) { return [e.clientX, e.clientY, e.timeStamp]; }
+    function appui(e) {
+      if (trace || (e.button !== undefined && e.button > 0)) { return; }
+      e.preventDefault();
+      trace = [point(e)];
+      try { tapis.setPointerCapture(e.pointerId); } catch (x) { /* sans importance */ }
+    }
+    function glisse(e) {
+      if (!trace) { return; }
+      trace.push(point(e));
+      var c = trace[0], d = trace[trace.length - 1];
+      place = [Math.max(0, Math.min(tapis.clientWidth - taille, depart[0] + d[0] - c[0])),
+               Math.max(0, Math.min(tapis.clientHeight - taille, depart[1] + d[1] - c[1]))];
+      poser();
+    }
+    function leve(e) {
+      if (!trace) { return; }
+      trace.push(point(e));
+      var c = trace[0], d = trace[trace.length - 1];
+      if (Math.hypot(d[0] - c[0], d[1] - c[1]) < 12) { lancerDe(null); return; }
+      // La direction des 100 derniers millièmes de seconde ; doigt arrêté avant de lâcher : celle de tout le geste.
+      var recent = trace.filter(function (q) { return d[2] - q[2] <= 100; })[0];
+      if (Math.hypot(d[0] - recent[0], d[1] - recent[1]) < 8) { recent = c; }
+      lancerDe([d[0] - recent[0], d[1] - recent[1]]);
+    }
+    function annule() { trace = null; place = depart.slice(); poser(); }   // geste interrompu par le téléphone
+    var ecoutes = { pointerdown: appui, pointermove: glisse, pointerup: leve, pointercancel: annule };
+    Object.keys(ecoutes).forEach(function (n) { tapis.addEventListener(n, ecoutes[n]); });
+
+    function lancerDe(direction) {
+      Object.keys(ecoutes).forEach(function (n) { tapis.removeEventListener(n, ecoutes[n]); });
+      tapis.classList.remove('attend');
+      finir({ depart: place, direction: direction });
+    }
+    return { geste: promesse, lancer: function () { lancerDe(null); } };
+  }
+
   /**
    * Fait rouler les dés sur le tapis et s'arrêter sur les valeurs données.
    * @param {HTMLElement} tapis  conteneur ; reçoit la classe « tapis-des »
    * @param {number[]} valeurs   résultats déjà tirés par le jeu (1 à 6)
-   * @param {object} [options]   { bord: true } : le dé finit sa course contre le bord droit, en bas
+   * @param {object} [options]   bord: true   le dé finit sa course contre un bord : à droite en bas, ou selon le geste
+   *                             geste        ce que rend attendre() : { depart: [x, y], direction: [dx, dy] }
+   *                             haut         hauteur à laisser libre en haut (compteurs posés sur l'image)
    * @returns {Promise} résolue quand tous les dés sont arrêtés
    */
   function lancer(tapis, valeurs, options) {
-    var bord = !!(options && options.bord);
+    var o = options || {}, bord = !!o.bord, geste = o.geste || {};
     return new Promise(function (fini) {
       preparerSon();
       tapis.classList.add('tapis-des');
@@ -174,17 +257,18 @@
       var haut = tapis.clientHeight;
       var parLigne = Math.min(nombre, 3);
       var lignes = Math.ceil(nombre / parLigne);
-      var taille = Math.min(nombre > 3 ? 58 : Math.max(76, Math.min(120, haut / 4)), largeur / 4.5, haut / (lignes * 1.6));
+      var taille = tailleDuDe(tapis, nombre);
 
       // Arrivée contre le bord, vue presque de face : une seule valeur se lit, sans hésiter avec le dessus.
       // La perspective (700 px, voir les styles) grossit la face avant : on en tient compte pour que le dé
       // touche le bord sans être coupé.
-      var oeil = [largeur * 0.8, haut * 0.6];
-      tapis.style.perspectiveOrigin = bord ? '80% 60%' : '';
       var grossi = 700 / (700 - taille / 2);
+      var demi = taille * 0.57 * grossi + 2;
+      var but = bord ? viserLeBord(geste, [demi, Math.min(haut - demi, (o.haut || 0) + demi), largeur - demi, haut - demi]) : null;
+      var oeil = bord ? [but[0] + (largeur / 2 - but[0]) * 0.4, but[1] + (haut / 2 - but[1]) * 0.4] : null;
+      tapis.style.perspectiveOrigin = bord ? oeil[0] + 'px ' + oeil[1] + 'px' : '';
       function auBord(i) {
-        var demi = taille * 0.57 * grossi + 2;
-        var x = largeur - demi - i * demi * 2.1, y = haut - demi;
+        var x = but[0] + (but[0] > largeur / 2 ? -1 : 1) * i * demi * 2.1, y = but[1];
         return [oeil[0] + (x - oeil[0]) / grossi - taille / 2, oeil[1] + (y - oeil[1]) / grossi - taille / 2];
       }
 
@@ -195,7 +279,7 @@
         var orientation = ORIENTATION[valeur];
         return {
           objet: fabriquerDe(tapis, taille),
-          depart: [-taille * 1.5 - entre(0, 60), entre(-taille, haut * 0.6)],
+          depart: geste.depart ? [geste.depart[0] - i * taille * 1.2, geste.depart[1]] : [-taille * 1.5 - entre(0, 60), entre(-taille, haut * 0.6)],
           fin: bord ? auBord(i) : [largeur * (colonne + 0.5) / parLigne - taille / 2 + entre(-8, 8),
                 haut * (ligne + 0.5) / lignes - taille / 2 + entre(-6, 6)],
           rotX: orientation[0], rotY: orientation[1],
@@ -254,5 +338,5 @@
     });
   }
 
-  window.Des3D = { lancer: lancer, preparerSon: preparerSon, DUREE: DUREE };
+  window.Des3D = { lancer: lancer, attendre: attendre, preparerSon: preparerSon, DUREE: DUREE };
 })();

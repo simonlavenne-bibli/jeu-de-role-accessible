@@ -83,7 +83,7 @@ Mis à jour le 29 décembre 2026.
 - **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
 - **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
 - **Animation** : les six créatures sont animées en six phases (arrivée, coup porté, coup reçu, parade, coup dans le vide, fin), chacune avec ses gestes et sa fin : les os du squelette tombent en tas, le farfadet disparaît et laisse son bonnet, le loup-garou s'écroule, la macralle fond en encre, la robe du Blanc Moussi s'affaisse et son masque roule, le démon part en cendres. « Réduire les mouvements » montre des images fixes. Les réglages de chaque créature sont dans sa fiche (`animation`), le découpage des dessins dans `outils/decouper_creatures.py`. Vérifié dans Chromium au format iPhone pour les 36 combinaisons, pas encore sur un vrai iPhone. Quand un monstre est touché, une gerbe de sang à l'encre noire jaillit ; le squelette, qui n'a pas de sang, perd des éclats d'os. Effet changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
-- **Voix** : 498 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
+- **Voix** : 499 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
 - **Introduction** (26 décembre) : les cinq parties du prologue se lisent et s'écoutent depuis le menu, juste après « Nouvelle partie ». À la fin, un bouton lance la partie.
 - **Façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
 - **Mises à jour** (29 décembre) : le jeu demande toujours la dernière version au site. Avant, le navigateur pouvait garder l'ancienne 10 minutes après une mise en ligne.
@@ -117,12 +117,14 @@ Mis à jour le 29 décembre 2026.
 - **Vérifié** dans Chrome (390 × 664, 375 × 553, 750 × 342, 1366 × 650) : six créatures, quatre jeux de couleurs, parcours au clavier. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver.
 - **Simon l'a essayé** sur iPhone le 29 décembre : la disposition et le dé contre le bord lui conviennent.
 - **« Ses trois sons »** (en ligne, à tester par Simon) : voix coupée, chaque phrase est le bouton qui joue son son, au lieu d'être écrite deux fois. Tout tient sans défiler à la taille normale sur un écran de 390 × 675.
-- **Épreuves sans combat** (branche `epreuves-de-sur-image`, à tester par Simon) : même présentation dans les lieux. Le dé roule sur le décor des catacombes, sans créature (`DECOR` dans `jeu/interface/principal.js`), en attendant un dessin par lieu. À partir de 150 %, le décor défile avec le texte. Vérifié dans Chrome pour les 22 actions des lieux : à la taille normale, tout tient sans défiler sur 390 × 675, sauf un écran de 16 points.
-- **Suite prévue** : lancer le dé au doigt, en gardant le lancer par bouton.
+- **Épreuves sans combat** (en ligne, à tester par Simon) : même présentation dans les lieux. Le dé roule sur le décor des catacombes, sans créature (`DECOR` dans `jeu/interface/principal.js`), en attendant un dessin par lieu. À partir de 150 %, le décor défile avec le texte. Vérifié dans Chrome pour les 22 actions des lieux : à la taille normale, tout tient sans défiler sur 390 × 675, sauf un écran de 16 points.
+- **Lancer le dé au doigt** (branche `de-au-doigt`, à tester par Simon) : en jouant avec l'écran, le dé du héros attend sur l'image. On le fait glisser et il part dans cette direction, jusqu'au bord ; un appui dessus ou le bouton « Lancer le dé » le lance vers la droite. Le dé de la créature part tout seul. À l'oreille, avec un lecteur d'écran, ou sans illustrations, tout part tout seul comme avant. Code : `attendre` dans `essais/des3d.js`, `deLanceParLeJoueur` dans `jeu/interface/ecran.js`. Une voix de plus : `choix.lancer`.
+- **Corrigé au passage** : si le téléphone se verrouillait pendant que le dé roulait, l'écran restait bloqué.
+- **Vérifié** dans Chrome, au toucher simulé et à la souris : quatre directions, appui, bouton, clavier. **Pas vérifié** : le geste sur un vrai iPhone.
 
 ## En cours
 
-- Test par Simon de l'écran « Ses trois sons », voix coupée, et du dé dans les épreuves.
+- Test par Simon de l'écran « Ses trois sons », voix coupée, du dé dans les épreuves, puis du lancer au doigt.
 
 - Essai par Simon des sons des créatures sur iPhone.
 

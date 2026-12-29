@@ -57,6 +57,7 @@ export var TEXTES = {
   'choix.reecouter': 'Réécouter le son',
   'choix.monstre': 'À son tour',
   'choix.bouclier': 'Lever ton bouclier',
+  'choix.lancer': 'Lancer le dé',
   'choix.refuser': 'Refuser, et tirer ton épée',
   'choix.marche': 'Accepter son marché',
   'choix.sauver': 'Sauver Isaure',
