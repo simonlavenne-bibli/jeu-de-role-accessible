@@ -4,6 +4,8 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Voix du jeu coupée : sur l'écran « Ses trois sons » et dans les règles, chaque phrase est elle-même le bouton qui joue son son. |
+| 29/12/2026 | Le dé s'affiche aussi par-dessus l'image dans les épreuves sans combat, comme remonter la corde du puits (à venir). |
 | 29/12/2026 | Le son « se protège » s'entend comme un seul coup : la phrase devient « Un son sourd : elle se protège. Attaque. » |
 | 29/12/2026 | Écran de combat : l'animation, le dé et les boutons restent visibles ensemble. Points de vie et dé posés sur l'animation, boutons côte à côte ; sur ordinateur, animation à gauche, texte et boutons à droite. Le dé finit sa course contre un bord de l'image. |
 | 29/12/2026 | Le joueur pourra aussi lancer le dé en appuyant dessus et en le faisant glisser (étape suivante). |

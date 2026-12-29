@@ -108,18 +108,20 @@ Mis à jour le 29 décembre 2026.
 - **Cri d'attaque** : un enregistrement libre de droits pour le loup-garou, les cris fabriqués pour les autres.
 - **Vérifié** dans Chromium : chargement, durées, nombre de lectures, volume, son de secours si un fichier manque. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
 
-### Écran de combat sans défiler (29 décembre, branche `combat-sans-defiler`, à tester par Simon)
+### Écran de combat sans défiler (en ligne depuis le 29 décembre)
 
 - **Demande de Simon** : les boutons empêchaient de voir l'animation, ou l'inverse. En combat, tout tient maintenant dans la fenêtre : points de vie et dé sur l'animation, boutons côte à côte. Sur un écran plus large que haut, l'animation est à gauche, le texte et les boutons à droite.
 - **Le dé** roule sur l'animation et s'arrête contre le bord droit, en bas (option `bord` de `Des3D.lancer`).
 - **Texte très agrandi** : la page défile, mais l'animation reste fixée en haut. Les points de vie sont alors écrits plus petit que le reste, pour ne pas cacher la créature ; le bouton « Où j'en suis » les donne en grand.
 - **Où** : classe `scene` dans `jeu/index.html`, posée par `miseEnScene` dans `jeu/interface/principal.js`. Sans illustrations, l'ancienne présentation reste.
 - **Vérifié** dans Chrome (390 × 664, 375 × 553, 750 × 342, 1366 × 650) : six créatures, quatre jeux de couleurs, parcours au clavier. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver.
-- **Suite prévue** : lancer le dé au doigt, en gardant le lancer par bouton.
+- **Simon l'a essayé** sur iPhone le 29 décembre : la disposition et le dé contre le bord lui conviennent.
+- **« Ses trois sons »** (branche `trois-sons-boutons`, à tester par Simon) : voix coupée, chaque phrase est le bouton qui joue son son, au lieu d'être écrite deux fois. Tout tient sans défiler à la taille normale sur un écran de 390 × 675.
+- **Suite prévue**, une étape à la fois : le dé par-dessus l'image dans les épreuves sans combat ; puis lancer le dé au doigt, en gardant le lancer par bouton.
 
 ## En cours
 
-- Test par Simon du nouvel écran de combat.
+- Test par Simon de l'écran « Ses trois sons », voix coupée.
 
 - Essai par Simon des sons des créatures sur iPhone.
 
