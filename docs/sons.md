@@ -4,13 +4,14 @@ Avant chaque assaut, la créature fait entendre un son : le joueur doit y répon
 
 | Fichier dans `jeu/sons/` | Moment | Ce que le jeu en dit | Bonne réponse |
 |---|---|---|---|
-| `commun/tourner-1`, `-2`, `-3` | elle cherche une faille | trois sons qui tournent autour de toi | parer |
+| `commun/tourner` | elle cherche une faille | un long grattement | parer |
 | `commun/bondir` | elle va bondir | un élan vif et bref | esquiver |
-| `commun/proteger` (joué deux fois) | elle se protège | deux sons sourds | attaquer |
+| `commun/proteger` | elle se protège | deux sons sourds | attaquer |
 | `<créature>/attaque` | son attaque part, plus tard dans l'assaut | rien à reconnaître | |
 | `commun/mort` | elle meurt | rien à reconnaître | |
 
-- Fichiers mp3 mono, à peu près au niveau de la voix du jeu.
+- Chaque son est joué une seule fois, en entier.
+- Fichiers mp3, à peu près au niveau de la voix du jeu.
 - Dans la fiche de la créature : `sons: { vitesse: 1.3 }` (au-dessus de 1, plus aigu et plus rapide ; en dessous, plus grave et plus lent). `attaque: true` si elle a son propre cri d'attaque ; sinon, elle garde le cri fabriqué par le programme.
 - Remplacer un son : remplacer le fichier du même nom. Nouveau fichier : l'ajouter à la liste de `jeu/sw.js`. Si la nature du son change, vérifier que la phrase `apprendre.…` le décrit encore.
 - Si un fichier ne se charge pas, le son fabriqué prend le relais.

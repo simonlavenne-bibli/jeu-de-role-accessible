@@ -103,9 +103,9 @@ Mis à jour le 29 décembre 2026.
 ### Sons des créatures en combat (29 décembre, branche `sons-loup-garou`, à tester par Simon)
 
 - **Sons fournis par Simon** pour trois signaux (cherche une faille, saut, se protège) et la mort de la créature, joués par les six créatures, chacune à sa hauteur. Mode d'emploi : `docs/sons.md`.
-- **Adaptations** : la recherche d'une faille est coupée en trois passages d'une oreille à l'autre ; des harmoniques sont ajoutées à la protection, trop grave pour un téléphone. La phrase du saut devient « Un élan vif et bref : elle va bondir. Esquive. », car le son ne monte pas.
+- **Chaque son est joué une seule fois, en entier** (décision du 29 décembre). La protection est enrichie d'harmoniques, car elle est trop grave pour un téléphone. Phrases : « Un élan vif et bref : elle va bondir. », « Deux sons sourds : elle se protège. », « Un long grattement : elle cherche une faille. »
 - **Cri d'attaque** : un enregistrement libre de droits pour le loup-garou, les cris fabriqués pour les autres.
-- **Vérifié** dans Chromium : chargement, durées, côtés, volume, son de secours si un fichier manque. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
+- **Vérifié** dans Chromium : chargement, durées, nombre de lectures, volume, son de secours si un fichier manque. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
 
 ## En cours
 

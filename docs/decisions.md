@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Chaque son de combat est joué une seule fois, en entier : on reconnaît l'action au bruit lui-même, plus au nombre de sons. |
 | 29/12/2026 | Les sons de combat fournis par Simon (recherche d'une faille, saut, protection, mort) servent aux six créatures, plus graves ou plus aigus selon chacune. La phrase du saut devient « Un élan vif et bref : elle va bondir. Esquive. » |
 | 28/12/2026 | En combat, des bruits plus immersifs et propres à chaque créature. Les règles ne changent pas. |
 | 27/12/2026 | Difficulté visée : 5 ou 6 parties gagnées sur 10. |

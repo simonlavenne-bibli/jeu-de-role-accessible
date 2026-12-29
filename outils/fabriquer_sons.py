@@ -16,8 +16,10 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, '..', 'jeu', 'sons')
 
 
-def lire(nom, debut=0.0, fin=None):
-    brut = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(sys.argv[1], nom), '-ac', '1', '-ar', str(F), '-f', 'f32le', '-'],
+def lire(nom, debut=0.0, fin=None, cote=None):
+    """cote : 0 pour l'oreille gauche, 1 pour la droite, None pour les deux mélangées."""
+    voie = ['-ac', '1'] if cote is None else ['-af', 'pan=mono|c0=c%d' % cote]
+    brut = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(sys.argv[1], nom)] + voie + [ '-ar', str(F), '-f', 'f32le', '-'],
                           capture_output=True, check=True).stdout
     x = np.frombuffer(brut, np.float32).astype(float)
     return x[int(debut * F):int(fin * F) if fin else None]
@@ -53,21 +55,22 @@ def ajouter(*couches):
 
 
 def ecrire(creature, nom, x, force):
-    """force : niveau moyen de la partie sonore ; les crêtes sont arrondies, jamais coupées net."""
+    """x : un son, ou deux (gauche, droite). force : niveau moyen de la partie sonore.
+    Les crêtes sont arrondies, jamais coupées net."""
+    x = np.atleast_2d(x)
     fort = np.abs(x) > 0.05 * np.abs(x).max()
     x = 0.92 * np.tanh(x * force / np.sqrt(np.mean(x[fort] ** 2)) / 0.92)
     dossier = os.path.join(SORTIE, creature)
     os.makedirs(dossier, exist_ok=True)
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(F), '-ac', '1', '-i', '-', '-b:a', '96k',
-                    os.path.join(dossier, nom + '.mp3')], input=x.astype(np.float32).tobytes(), check=True)
-    print('%s/%s : %.2f s' % (creature, nom, len(x) / F))
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(F), '-ac', str(len(x)), '-i', '-', '-b:a', '%dk' % (64 + 32 * len(x)),
+                    os.path.join(dossier, nom + '.mp3')], input=x.T.astype(np.float32).tobytes(), check=True)
+    print('%s/%s : %.2f s' % (creature, nom, x.shape[1] / F))
 
 
 def communs():
     """Les sons fournis par Simon, pour toutes les créatures ; chacune les joue à sa hauteur."""
-    # Trois morceaux de grattement, un par passage d'une oreille à l'autre.
-    for n, (a, b) in enumerate([(0.18, 0.60), (0.62, 1.04), (2.02, 2.44)], 1):
-        ecrire('commun', 'tourner-%d' % n, bords(lire('cherche-une-faille.mp3', a, b), 0.015, 0.06), 0.15)
+    # Entier, dans ses deux oreilles d'origine, sans les silences du début et de la fin.
+    ecrire('commun', 'tourner', [bords(lire('cherche-une-faille.mp3', 0.16, 2.80, c), 0.015, 0.08) for c in (0, 1)], 0.15)
     # Le saut, sans le silence du début ni celui de la fin.
     ecrire('commun', 'bondir', bords(lire('saut.mp3', 0.20, 1.0), 0.01, 0.1), 0.17)
     # Le coup est presque tout entier sous 300 Hz, muet sur un téléphone : on lui ajoute des harmoniques.

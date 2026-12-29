@@ -4,32 +4,21 @@
  * Les sons communs (jeu/sons/commun/) servent à toutes : chaque créature les joue à sa hauteur
  * (« sons.vitesse » dans sa fiche). Son cri d'attaque peut être à elle (« sons.attaque »).
  * Tant qu'un fichier n'est pas chargé, le son fabriqué par le programme le remplace.
- * La forme suit l'explication donnée au joueur :
- *   tourner   trois grattements qui passent d'une oreille à l'autre
- *   bondir    un seul élan, vif et bref
- *   proteger  deux coups sourds
+ * Chaque son est joué une seule fois, en entier : on reconnaît l'intention au bruit lui-même.
  */
 import { CREATURES } from '../contenu/creatures/index.js';
 import { jouerSigne as signeFabrique } from '../../essais/combats/interface/signes-sonores.js';
 
-// Les sons à enchaîner, et le côté où chacun s'entend (0 : au centre).
-var FORMES = {
-  tourner: [['commun/tourner-1', 1], ['commun/tourner-2', -1], ['commun/tourner-3', 1]],
-  bondir: [['commun/bondir', 0]],
-  proteger: [['commun/proteger', 0], ['commun/proteger', 0]]
-};
-var MORT = 'commun/mort';
-var COTE = 0.9;
-var PAUSE = 0.1;      // entre deux sons d'une même forme, en secondes
+var COMMUNS = ['tourner', 'bondir', 'proteger', 'mort'];
 
 var tampons = {};     // 'commun/bondir' : son décodé
+var signe = null;     // le son à reconnaître en cours
 var demandes = {};    // fichiers demandés ou déjà là ; un échec est redemandé à l'appui suivant
 
 // À appeler pendant un appui : iPhone n'autorise le son qu'à ce moment-là.
 export function chargerSons() {
   if (!window.Mixeur || !window.fetch || !Mixeur.preparer()) { return; }
-  Object.keys(FORMES).forEach(function (i) { FORMES[i].forEach(function (f) { charger(f[0]); }); });
-  charger(MORT);
+  COMMUNS.forEach(function (nom) { charger('commun/' + nom); });
   Object.keys(CREATURES).forEach(function (id) { if (CREATURES[id].sons.attaque) { charger(id + '/attaque'); } });
 }
 
@@ -44,37 +33,35 @@ function charger(cle) {
     .catch(rate);
 }
 
-function lancer(tampon, couche, t, vitesse, cote) {
-  var audio = Mixeur.contexte(), source = audio.createBufferSource(), sortie = Mixeur.couche(couche);
+function lancer(tampon, couche, t, vitesse) {
+  var source = Mixeur.contexte().createBufferSource();
   source.buffer = tampon;
   source.playbackRate.value = vitesse;
-  if (cote && audio.createStereoPanner) {
-    var p = audio.createStereoPanner();
-    p.pan.value = cote;
-    p.connect(sortie);
-    sortie = p;
-  }
-  source.connect(sortie);
+  source.connect(Mixeur.couche(couche));
   source.start(t);
+  return source;
 }
 
-// v : hauteur, durée et côté tirés pour cet assaut (tirerVariante), gardés à la réécoute.
-// Rend la durée totale, en secondes (0 pour un son fabriqué, toujours court).
+// Coupe le son à reconnaître, s'il dure encore : le joueur a déjà choisi, ou le réécoute.
+export function taireSigne() {
+  if (signe) { signe.stop(); signe = null; }
+}
+
+// v : la hauteur tirée pour cet assaut (tirerVariante), gardée à la réécoute.
+// Rend la durée, en secondes (0 pour un son fabriqué, toujours court).
 export function jouerSigne(creature, intention, v) {
-  var forme = FORMES[intention];
-  if (!forme.every(function (f) { return tampons[f[0]]; }) || !Mixeur.preparer()) { signeFabrique(creature, intention, v); return 0; }
-  var vitesse = CREATURES[creature].sons.vitesse * v.h, depart = Mixeur.contexte().currentTime + 0.05, t = 0;
-  forme.forEach(function (f) {
-    lancer(tampons[f[0]], 'indices', depart + t, vitesse, f[1] * v.cote * COTE);
-    t += tampons[f[0]].duration / vitesse + PAUSE * v.d;
-  });
-  if (window.Sons) { Sons.attenuer(Math.max(2500, t * 1000)); }
-  return t;
+  var tampon = tampons['commun/' + intention];
+  taireSigne();
+  if (!tampon || !Mixeur.preparer()) { signeFabrique(creature, intention, v); return 0; }
+  var vitesse = CREATURES[creature].sons.vitesse * v.h, duree = tampon.duration / vitesse;
+  signe = lancer(tampon, 'indices', Mixeur.contexte().currentTime + 0.05, vitesse);
+  if (window.Sons) { Sons.attenuer(Math.max(2500, duree * 1000)); }
+  return duree;
 }
 
 // Joue un son de créature par la couche des bruitages : muet si le joueur les a coupés.
 function bruitage(nom, creature, tampon, vitesse, delai) {
-  Sons.definir(nom + '-' + creature, function (t) { lancer(tampon, 'bruitages', t, vitesse, 0); });
+  Sons.definir(nom + '-' + creature, function (t) { lancer(tampon, 'bruitages', t, vitesse); });
   Sons.jouer(nom, creature, { delai: delai });
   return tampon.duration / vitesse;
 }
@@ -87,7 +74,7 @@ export function attaquer(creature) {
 
 // La mort de la créature, après le coup de lame. Rend sa durée en secondes, ou 0 si le son manque.
 export function mourir(creature, delai) {
-  if (!tampons[MORT]) { return 0; }
+  if (!tampons['commun/mort']) { return 0; }
   Sons.jouer('lame', null, { delai: delai });
-  return bruitage('fin-creature', creature, tampons[MORT], CREATURES[creature].sons.vitesse, delai);
+  return bruitage('fin-creature', creature, tampons['commun/mort'], CREATURES[creature].sons.vitesse, delai);
 }

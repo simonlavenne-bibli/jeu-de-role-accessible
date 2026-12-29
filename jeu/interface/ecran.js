@@ -15,7 +15,7 @@
  */
 import { texte } from '../contenu/textes.js';
 import { tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
-import { jouerSigne, chargerSons } from './sons-creatures.js';
+import { jouerSigne, taireSigne, chargerSons } from './sons-creatures.js';
 import { jouerBruit, jouerEvenement } from './bruits.js';
 import { reglage } from './reglages.js';
 
@@ -171,6 +171,7 @@ export function afficher(e, options) {
   numero += 1;
   var moi = numero;
   Voix.taire();
+  taireSigne();
   visee = null;
   actuel = e;
   e.des = e.des || [];
