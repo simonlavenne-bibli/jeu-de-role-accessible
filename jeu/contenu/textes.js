@@ -124,7 +124,7 @@ export var TEXTES = {
   'combat.rien': 'Elle ne gardait rien. Tu connais déjà tous ses secrets.',
   'apprendre.bondir': 'Un élan vif et bref : elle va bondir. Esquive.',
   'apprendre.proteger': 'Deux sons sourds : elle se protège. Attaque.',
-  'apprendre.tourner': 'Un long grattement : elle cherche une faille. Pare.',
+  'apprendre.tourner': 'Un raclement : elle cherche une faille. Pare.',
 
   // --- Règles -----------------------------------------------------------
   'regle.1': 'Avant chaque assaut, la créature fait entendre un son. Choisis la bonne réponse : tu gagnes 1 point de karma. Avec une mauvaise réponse, elle te surprend, et son attaque part à coup sûr.',

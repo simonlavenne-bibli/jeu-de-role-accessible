@@ -103,7 +103,7 @@ Mis à jour le 29 décembre 2026.
 ### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)
 
 - **Sons fournis par Simon** (pris sur Pixabay) pour trois signaux (cherche une faille, saut, se protège) et la mort de la créature, joués par les six créatures, chacune à sa hauteur. Mode d'emploi : `docs/sons.md`.
-- **Chaque son est joué une seule fois, en entier** (décision du 29 décembre). La protection est enrichie d'harmoniques, car elle est trop grave pour un téléphone. Phrases : « Un élan vif et bref : elle va bondir. », « Deux sons sourds : elle se protège. », « Un long grattement : elle cherche une faille. »
+- **Chaque son est joué une seule fois, en entier** (décision du 29 décembre). La protection est enrichie d'harmoniques, car elle est trop grave pour un téléphone. Phrases : « Un élan vif et bref : elle va bondir. », « Deux sons sourds : elle se protège. », « Un raclement : elle cherche une faille. »
 - **Cri d'attaque** : un enregistrement libre de droits pour le loup-garou, les cris fabriqués pour les autres.
 - **Vérifié** dans Chromium : chargement, durées, nombre de lectures, volume, son de secours si un fichier manque. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
 

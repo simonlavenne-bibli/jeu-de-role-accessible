@@ -4,7 +4,7 @@ Avant chaque assaut, la créature fait entendre un son : le joueur doit y répon
 
 | Fichier dans `jeu/sons/` | Moment | Ce que le jeu en dit | Bonne réponse |
 |---|---|---|---|
-| `commun/tourner` | elle cherche une faille | un long grattement | parer |
+| `commun/tourner` | elle cherche une faille | un raclement | parer |
 | `commun/bondir` | elle va bondir | un élan vif et bref | esquiver |
 | `commun/proteger` | elle se protège | deux sons sourds | attaquer |
 | `<créature>/attaque` | son attaque part, plus tard dans l'assaut | rien à reconnaître | |
