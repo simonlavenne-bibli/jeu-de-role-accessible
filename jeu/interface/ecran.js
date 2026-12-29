@@ -19,7 +19,6 @@ import { jouerSigne, taireSigne, chargerSons } from './sons-creatures.js';
 import { jouerBruit, jouerEvenement } from './bruits.js';
 import { reglage } from './reglages.js';
 
-var PAUSE_DU_DE = 500;      // le dé arrêté reste au milieu de l'animation, le temps de le lire
 var DELAI_LECTEUR = 1300;   // laisse le lecteur d'écran dire « Écoute » avant le son
 var LECTURES_DES_CHOIX = 2; // les mêmes choix ne sont lus d'office que deux fois
 
@@ -182,7 +181,6 @@ export function afficher(e, options) {
   document.title = phrase(e.titre) + ' — Les catacombes de Legia';
   // Le nom de la créature est déjà écrit avec ses points de vie.
   el.ecran.classList.toggle('sans-titre', /^creature\./.test(e.titre));
-  el.tapis.classList.remove('range');
   ecrireLignes(e);
   ecrireChoix(e);
 
@@ -214,10 +212,8 @@ export function afficher(e, options) {
     el.roule.hidden = false;
     el.roule.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    Des3D.lancer(el.tapis, e.des).then(function () {
-      if (!el.ecran.classList.contains('scene')) { return null; }
-      return attendre(PAUSE_DU_DE).then(function () { el.tapis.classList.add('range'); });
-    }).then(function () { if (moi === numero) { montrer(); } else { occupe = false; } });
+    // En combat, le dé roule sur l'animation et s'arrête contre le bord, pour laisser voir le coup.
+    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene') }).then(function () { if (moi === numero) { montrer(); } else { occupe = false; } });
     return;
   }
   el.tapis.hidden = true;

@@ -107,11 +107,9 @@
   .scene #outils { display: flex; flex-flow: row wrap; gap: 0.4rem; }
   .scene #outils button { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.2rem 0.3rem; font-size: 0.95rem; }
   .scene button { scroll-margin-top: calc(var(--haut-scene) + 1rem); }
-  /* Le dé roule sur l'animation, puis se range dans le coin pour laisser voir le coup. */
-  .scene #tapis.tapis-des { position: absolute; z-index: 1; inset: 0; height: auto; margin: 0; border: 0; pointer-events: none; transform-origin: 100% 100%; }
+  /* Le dé roule sur l'animation et s'arrête contre le bord droit (des3d.js). */
+  .scene #tapis.tapis-des { position: absolute; z-index: 1; inset: 0; height: auto; margin: 0; border: 0; pointer-events: none; }
   .scene #tapis .ombre { background: radial-gradient(closest-side, #000 60%, transparent); }
-  .scene #tapis.range { transform: translate(8%, 6%) scale(0.45); transition: transform 0.35s ease-in-out; }
-  @media (prefers-reduced-motion: reduce) { .scene #tapis.range { transition: none; } }
   @media (max-aspect-ratio: 1/1) {
     :root[data-taille] .scene #compteurs { flex-direction: row; }
     :root[data-taille] .scene #compteur-heros { text-align: right; }

@@ -108,7 +108,18 @@ Mis à jour le 29 décembre 2026.
 - **Cri d'attaque** : un enregistrement libre de droits pour le loup-garou, les cris fabriqués pour les autres.
 - **Vérifié** dans Chromium : chargement, durées, nombre de lectures, volume, son de secours si un fichier manque. **Pas vérifié** : à l'oreille, sur un vrai iPhone, et l'effet sur la difficulté.
 
+### Écran de combat sans défiler (29 décembre, branche `combat-sans-defiler`, à tester par Simon)
+
+- **Demande de Simon** : les boutons empêchaient de voir l'animation, ou l'inverse. En combat, tout tient maintenant dans la fenêtre : points de vie et dé sur l'animation, boutons côte à côte. Sur un écran plus large que haut, l'animation est à gauche, le texte et les boutons à droite.
+- **Le dé** roule sur l'animation et s'arrête contre le bord droit, en bas (option `bord` de `Des3D.lancer`).
+- **Texte très agrandi** : la page défile, mais l'animation reste fixée en haut. Les points de vie sont alors écrits plus petit que le reste, pour ne pas cacher la créature ; le bouton « Où j'en suis » les donne en grand.
+- **Où** : classe `scene` dans `jeu/index.html`, posée par `miseEnScene` dans `jeu/interface/principal.js`. Sans illustrations, l'ancienne présentation reste.
+- **Vérifié** dans Chrome (390 × 664, 375 × 553, 750 × 342, 1366 × 650) : six créatures, quatre jeux de couleurs, parcours au clavier. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver.
+- **Suite prévue** : lancer le dé au doigt, en gardant le lancer par bouton.
+
 ## En cours
+
+- Test par Simon du nouvel écran de combat.
 
 - Essai par Simon des sons des créatures sur iPhone.
 

@@ -160,9 +160,11 @@
    * Fait rouler les dés sur le tapis et s'arrêter sur les valeurs données.
    * @param {HTMLElement} tapis  conteneur ; reçoit la classe « tapis-des »
    * @param {number[]} valeurs   résultats déjà tirés par le jeu (1 à 6)
+   * @param {object} [options]   { bord: true } : le dé finit sa course contre le bord droit, en bas
    * @returns {Promise} résolue quand tous les dés sont arrêtés
    */
-  function lancer(tapis, valeurs) {
+  function lancer(tapis, valeurs, options) {
+    var bord = !!(options && options.bord);
     return new Promise(function (fini) {
       preparerSon();
       tapis.classList.add('tapis-des');
@@ -172,7 +174,19 @@
       var haut = tapis.clientHeight;
       var parLigne = Math.min(nombre, 3);
       var lignes = Math.ceil(nombre / parLigne);
-      var taille = Math.min(nombre > 3 ? 58 : Math.max(76, Math.min(150, haut / 4)), largeur / 4.5, haut / (lignes * 1.6));
+      var taille = Math.min(nombre > 3 ? 58 : Math.max(76, Math.min(120, haut / 4)), largeur / 4.5, haut / (lignes * 1.6));
+
+      // Arrivée contre le bord, vue presque de face : une seule valeur se lit, sans hésiter avec le dessus.
+      // La perspective (700 px, voir les styles) grossit la face avant : on en tient compte pour que le dé
+      // touche le bord sans être coupé.
+      var oeil = [largeur * 0.8, haut * 0.6];
+      tapis.style.perspectiveOrigin = bord ? '80% 60%' : '';
+      var grossi = 700 / (700 - taille / 2);
+      function auBord(i) {
+        var demi = taille * 0.57 * grossi + 2;
+        var x = largeur - demi - i * demi * 2.1, y = haut - demi;
+        return [oeil[0] + (x - oeil[0]) / grossi - taille / 2, oeil[1] + (y - oeil[1]) / grossi - taille / 2];
+      }
 
       var des = valeurs.map(function (valeur, i) {
         var colonne = i % parLigne;
@@ -182,12 +196,12 @@
         return {
           objet: fabriquerDe(tapis, taille),
           depart: [-taille * 1.5 - entre(0, 60), entre(-taille, haut * 0.6)],
-          fin: [largeur * (colonne + 0.5) / parLigne - taille / 2 + entre(-8, 8),
+          fin: bord ? auBord(i) : [largeur * (colonne + 0.5) / parLigne - taille / 2 + entre(-8, 8),
                 haut * (ligne + 0.5) / lignes - taille / 2 + entre(-6, 6)],
           rotX: orientation[0], rotY: orientation[1],
           toursX: Math.round(entre(2, 4)) * 360 * (Math.random() < 0.5 ? -1 : 1),
           toursY: Math.round(entre(2, 4)) * 360 * (Math.random() < 0.5 ? -1 : 1),
-          rotZdepart: entre(-180, 180), rotZfin: entre(-18, 18),
+          rotZdepart: entre(-180, 180), rotZfin: bord ? entre(-8, 8) : entre(-18, 18),
           decalage: entre(0, 0.06)
         };
       });
