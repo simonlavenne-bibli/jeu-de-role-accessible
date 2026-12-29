@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Le son « se protège » s'entend comme un seul coup : la phrase devient « Un son sourd : elle se protège. Attaque. » |
 | 29/12/2026 | Écran de combat : l'animation, le dé et les boutons restent visibles ensemble. Points de vie et dé posés sur l'animation, boutons côte à côte ; sur ordinateur, animation à gauche, texte et boutons à droite. Le dé finit sa course contre un bord de l'image. |
 | 29/12/2026 | Le joueur pourra aussi lancer le dé en appuyant dessus et en le faisant glisser (étape suivante). |
 | 29/12/2026 | Chaque son de combat est joué une seule fois : on reconnaît l'action au bruit lui-même, plus au nombre de sons. « Cherche une faille » : un seul raclement, accéléré, pour une action précipitée. |
