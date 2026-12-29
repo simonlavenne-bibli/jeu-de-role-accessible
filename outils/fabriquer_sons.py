@@ -13,6 +13,7 @@ import numpy as np
 
 F = 44100
 ICI = os.path.dirname(os.path.abspath(__file__))
+PRESSE = 3   # combien de fois plus vite que l'enregistrement
 SORTIE = os.path.join(ICI, '..', 'jeu', 'sons')
 
 
@@ -29,6 +30,17 @@ def vitesse(x, v):
     """Plus grave et plus lent si v < 1. v peut varier au fil du son (tableau)."""
     pas = np.full(int(len(x) / v), v) if np.isscalar(v) else v
     return np.interp(np.cumsum(pas) - pas[0], np.arange(len(x)), x, right=0)
+
+
+def presser(oreilles, fois, hauteur=1.0):
+    """Raccourcit un son « fois » fois, les deux oreilles ensemble pour qu'elles restent accordées.
+    hauteur : 1 pour la garder, 1.2 pour un son un peu plus aigu."""
+    reste = (fois / hauteur) ** 0.5   # en deux passes : au-delà de 2, atempo saute des morceaux
+    x = np.array(oreilles, np.float32)
+    y = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(F), '-ac', str(len(x)), '-i', '-',
+                        '-af', 'atempo=%f,atempo=%f' % (reste, reste), '-f', 'f32le', '-'],
+                       input=x.T.tobytes(), capture_output=True, check=True).stdout
+    return [vitesse(c, hauteur) for c in np.frombuffer(y, np.float32).astype(float).reshape(-1, len(x)).T]
 
 
 def filtre(x, bas=0, haut=F):
@@ -69,8 +81,9 @@ def ecrire(creature, nom, x, force):
 
 def communs():
     """Les sons fournis par Simon, pour toutes les créatures ; chacune les joue à sa hauteur."""
-    # Entier, dans ses deux oreilles d'origine, sans les silences du début et de la fin.
-    ecrire('commun', 'tourner', [bords(lire('cherche-une-faille.mp3', 0.16, 2.80, c), 0.015, 0.08) for c in (0, 1)], 0.15)
+    # Le premier des deux raclements du fichier, pressé et un peu plus aigu : une action précipitée.
+    raclement = presser([lire('cherche-une-faille.mp3', 0.18, 1.08, c) for c in (0, 1)], PRESSE, 1.2)
+    ecrire('commun', 'tourner', [bords(x, 0.01, 0.04) for x in raclement], 0.17)
     # Le saut, sans le silence du début ni celui de la fin.
     ecrire('commun', 'bondir', bords(lire('saut.mp3', 0.20, 1.0), 0.01, 0.1), 0.17)
     # Le coup est presque tout entier sous 300 Hz, muet sur un téléphone : on lui ajoute des harmoniques.
