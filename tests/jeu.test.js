@@ -164,11 +164,13 @@ test('hors ligne : chaque fichier du jeu est gardé par son service worker, et e
   });
 });
 
-test('les sons propres à une créature ont chacun leur fichier', function () {
+test('chaque créature a sa hauteur pour les sons communs, et les fichiers existent', function () {
+  ['tourner-1', 'tourner-2', 'tourner-3', 'bondir', 'proteger', 'mort'].forEach(function (nom) {
+    assert.ok(existsSync('jeu/sons/commun/' + nom + '.mp3'), 'son manquant : ' + nom);
+  });
   Object.keys(CREATURES).forEach(function (id) {
-    (CREATURES[id].sons || []).forEach(function (nom) {
-      assert.ok(['tourner', 'bondir', 'proteger', 'attaque'].includes(nom), id + ' : son inconnu, ' + nom);
-      assert.ok(existsSync('jeu/sons/' + id + '/' + nom + '.mp3'), 'son manquant : ' + id + '/' + nom);
-    });
+    var sons = CREATURES[id].sons;
+    assert.ok(sons && sons.vitesse >= 0.7 && sons.vitesse <= 1.4, id + ' : hauteur des sons');
+    assert.equal(existsSync('jeu/sons/' + id + '/attaque.mp3'), !!sons.attaque, id + ' : cri d\'attaque');
   });
 });

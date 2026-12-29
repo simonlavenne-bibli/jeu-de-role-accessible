@@ -122,7 +122,7 @@ export var TEXTES = {
   'combat.victoire': 'Victoire ! La créature ne se relèvera pas.',
   'combat.butin': 'Là où elle est tombée, tu trouves autre chose.',
   'combat.rien': 'Elle ne gardait rien. Tu connais déjà tous ses secrets.',
-  'apprendre.bondir': 'Un son qui monte : elle va bondir. Esquive.',
+  'apprendre.bondir': 'Un élan vif et bref : elle va bondir. Esquive.',
   'apprendre.proteger': 'Deux sons sourds : elle se protège. Attaque.',
   'apprendre.tourner': 'Trois sons qui tournent autour de toi : elle cherche une faille. Pare.',
 

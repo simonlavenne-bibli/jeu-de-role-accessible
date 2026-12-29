@@ -16,6 +16,8 @@ export default {
     masque: { centre: [815, 315], arrivee: [900, 1010], contour: [[700, 385], [690, 350], [712, 300], [738, 243], [780, 219], [830, 217], [872, 229], [900, 262], [960, 231], [975, 238], [968, 262], [908, 332], [895, 370], [860, 425], [820, 415], [780, 400]] }
   },
   cri: 'blanc-moussi',
+  // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
+  sons: { vitesse: 0.92 },
   signe: { onde: 'sine', base: 220, filtre: 1500, volume: 0.45, souffle: true },
   textes: {
     nom: 'Blanc Moussi',

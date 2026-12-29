@@ -16,6 +16,8 @@ export default {
     bond: 1.4, esquive: 'ecailles', fin: 'cendres'
   },
   cri: 'demon',
+  // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
+  sons: { vitesse: 0.78 },
   signe: { onde: 'sawtooth', base: 65, filtre: 600, volume: 0.40, souffle: true },
   textes: {
     nom: 'Démon',

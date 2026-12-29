@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Fabrique les sons des créatures (jeu/sons/) à partir d'enregistrements libres de droits (CC0).
+"""Fabrique les sons des créatures (jeu/sons/) à partir d'enregistrements.
 
     python3 outils/fabriquer_sons.py <dossier des sources>
 
 Demande numpy et ffmpeg. Les sources, à déposer dans un même dossier, sont dans docs/sons.md.
-Chaque créature garde la même forme sonore, pour que le joueur la reconnaisse :
-  tourner   UN grattement, que le jeu fait passer trois fois d'une oreille à l'autre
-  bondir    un souffle qui monte
-  proteger  UN coup sourd, que le jeu joue deux fois
-  attaque   le cri
 """
 import os
 import subprocess
@@ -57,15 +52,6 @@ def ajouter(*couches):
     return y
 
 
-def etirer(x, duree, hasard):
-    """Prolonge une matière bruitée en recollant de petits morceaux pris au hasard."""
-    n, y = int(0.08 * F), np.zeros(int((duree + 0.1) * F))
-    for i in range(0, len(y) - n, n // 4):
-        j = hasard.integers(0, len(x) - n)
-        y[i:i + n] += x[j:j + n] * np.hanning(n)
-    return y[:int(duree * F)]
-
-
 def ecrire(creature, nom, x, force):
     """force : niveau moyen de la partie sonore ; les crêtes sont arrondies, jamais coupées net."""
     fort = np.abs(x) > 0.05 * np.abs(x).max()
@@ -77,31 +63,27 @@ def ecrire(creature, nom, x, force):
     print('%s/%s : %.2f s' % (creature, nom, len(x) / F))
 
 
+def communs():
+    """Les sons fournis par Simon, pour toutes les créatures ; chacune les joue à sa hauteur."""
+    # Trois morceaux de grattement, un par passage d'une oreille à l'autre.
+    for n, (a, b) in enumerate([(0.18, 0.60), (0.62, 1.04), (2.02, 2.44)], 1):
+        ecrire('commun', 'tourner-%d' % n, bords(lire('cherche-une-faille.mp3', a, b), 0.015, 0.06), 0.15)
+    # Le saut, sans le silence du début ni celui de la fin.
+    ecrire('commun', 'bondir', bords(lire('saut.mp3', 0.20, 1.0), 0.01, 0.1), 0.17)
+    # Le coup est presque tout entier sous 300 Hz, muet sur un téléphone : on lui ajoute des harmoniques.
+    coup = lire('se-protege.mp3')
+    coup = coup / np.abs(coup).max()
+    harmoniques = filtre(np.tanh(6 * coup), 250, 1100)
+    ecrire('commun', 'proteger', bords(coup * 0.5 + harmoniques, 0.003, 0.1), 0.17)
+    ecrire('commun', 'mort', bords(lire('mort.mp3'), 0.01, 0.05), 0.13)
+
+
 def loup_garou():
-    # Trois griffes, presque ensemble, sur la pierre.
-    griffe = bords(lire('scrape-7.ogg', 0.50, 0.80), 0.01, 0.12)
-    griffe2 = bords(lire('scrape-5.ogg', 0.74, 1.00), 0.01, 0.12)
-    corps = bords(lire('scrape-1.ogg', 0.35, 0.65), 0.02, 0.15)
-    ecrire('loup-garou', 'tourner', filtre(ajouter((griffe, 0, 1), (griffe2, 0.025, 0.8), (corps, 0, 0.5)), 250), 0.23)
-
-    # Le souffle enfle et monte ; la gorge gronde dessous.
-    h = np.random.default_rng(7)
-    d = 0.95
-    t = np.linspace(0, 1, int(d * F))
-    air = etirer(lire('breath_02.ogg', 0.07, 0.2), 2 * d, h)
-    air = vitesse(air, 0.5 * 3.2 ** t)
-    gorge = vitesse(etirer(lire('grunt.flac', 0.12, 0.42), 2 * d, h), 0.7 * 2 ** t)
-    rale = 0.65 + 0.35 * np.sin(2 * np.pi * np.cumsum(24 + 14 * t) / F)
-    souffle = ajouter((air * rale, 0, 1), (gorge, 0, 0.45)) * (0.12 + 0.88 * t ** 1.4)
-    ecrire('loup-garou', 'bondir', bords(filtre(souffle, 150), 0.03, 0.07), 0.15)
-
-    # Un grognement court, gueule fermée. Rien sous 300 Hz : un téléphone ne le rendrait pas.
-    ecrire('loup-garou', 'proteger', bords(filtre(vitesse(lire('grunt.flac', 0.10, 0.36), 1.0), 300, 1100), 0.01, 0.1), 0.17)
-
-    # Le cri : le loup, et deux aboiements par-dessus.
+    # Le cri d'attaque : le loup, et deux aboiements par-dessus.
     loup = bords(lire('wolf_monster_6.mp3', 0.52, 1.35), 0.02, 0.3)
     aboi = vitesse(lire('barking_01.ogg'), 0.8)
     ecrire('loup-garou', 'attaque', bords(filtre(ajouter((loup, 0, 1), (aboi, 0.0, 0.7), (aboi, 0.33, 0.8)), 90), 0.005, 0.12), 0.23)
 
 
+communs()
 loup_garou()
