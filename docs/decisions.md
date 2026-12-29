@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Le lancer respecte la physique : lancé vers la droite, le dé va vers la droite, et de même pour chaque direction. |
 | 29/12/2026 | Voix du jeu coupée : sur l'écran « Ses trois sons » et dans les règles, chaque phrase est elle-même le bouton qui joue son son. |
 | 29/12/2026 | Le dé s'affiche aussi par-dessus l'image dans les épreuves sans combat, comme remonter la corde du puits. En attendant un dessin par lieu, tous montrent le décor des catacombes, sans créature. |
 | 29/12/2026 | Le son « se protège » s'entend comme un seul coup : la phrase devient « Un son sourd : elle se protège. Attaque. » |

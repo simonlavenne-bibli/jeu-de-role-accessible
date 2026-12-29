@@ -162,17 +162,42 @@
     return Math.min(nombre > 3 ? 58 : Math.max(76, Math.min(120, tapis.clientHeight / 4)), tapis.clientWidth / 4.5, tapis.clientHeight / (lignes * 1.6));
   }
 
-  // Le point du bord vers lequel part le dé. zone : [gauche, haut, droite, bas], pour le centre du dé.
-  // Sans geste : à droite, en bas. Vers le haut, il finit sur un côté : le haut de l'image porte les compteurs.
-  function viserLeBord(geste, zone) {
-    var v = geste.direction, p = geste.depart;
-    if (!v || (!v[0] && !v[1])) { return [zone[2], zone[3]]; }
-    var versX = Math.abs(v[0]) > 0.01 ? ((v[0] > 0 ? zone[2] : zone[0]) - p[0]) / v[0] : Infinity;
-    var versY = v[1] > 0.01 ? (zone[3] - p[1]) / v[1] : Infinity;
-    if (versX === Infinity && versY === Infinity) { return [zone[2], zone[1]]; }
-    var t = Math.max(0, Math.min(versX, versY));
-    return [Math.max(zone[0], Math.min(zone[2], p[0] + v[0] * t)), Math.max(zone[1], Math.min(zone[3], p[1] + v[1] * t))];
+  /**
+   * Le chemin du dé, dans le sens du geste. Lancé vers un côté, il finit contre ce côté, et rebondit au
+   * besoin sur le haut ou le bas en perdant de l'élan. Lancé vers le haut ou le bas, il s'arrête contre ce bord.
+   * Coordonnées du centre du dé ; demi : la moitié de sa largeur. Rend une fonction : part du trajet (0 à 1) -> [x, y].
+   */
+  function tracer(p, v, largeur, haut, demi, obstacles) {
+    var bas = haut - demi;
+    function borne(n, a, b) { return Math.max(a, Math.min(b, n)); }
+    // La plus haute place libre pour un dé centré en x : contre le bord, ou contre le bas d'un compteur.
+    function plafond(x) {
+      return Math.min(bas, (obstacles || []).reduce(function (y, o) { return x + demi > o.gauche && x - demi < o.droite ? Math.max(y, o.bas + demi) : y; }, demi));
+    }
+    var x1, y1;
+    if (Math.abs(v[0]) < Math.abs(v[1]) * 0.5) {          // surtout vers le haut ou le bas
+      x1 = borne(p[0] + v[0] / Math.abs(v[1]) * Math.abs((v[1] > 0 ? bas : demi) - p[1]), demi, largeur - demi);
+      y1 = v[1] > 0 ? bas : plafond(x1);
+      return function (e) { return [p[0] + (x1 - p[0]) * e, p[1] + (y1 - p[1]) * e]; };
+    }
+    x1 = v[0] > 0 ? largeur - demi : demi;
+    var pente = v[1] / Math.abs(v[0]), total = Math.abs(x1 - p[0]), libre = plafond(x1);
+    var sommet = Math.min(p[1], libre);
+    function hauteurA(e) {
+      var reste = total * e, y = p[1], sens = pente;
+      for (var k = 0; k < 4 && Math.abs(sens) > 0.001; k += 1) {
+        var mur = sens > 0 ? bas : sommet, jusque = Math.max(0, (mur - y) / sens);
+        if (jusque >= reste) { return y + sens * reste; }
+        y = mur; reste -= jusque; sens *= -0.4;
+      }
+      return y;
+    }
+    var ecart = Math.max(0, libre - hauteurA(1));   // parti plus haut que la place libre : il s'en écarte en route
+    return function (e) { return [p[0] + (x1 - p[0]) * e, hauteurA(e) + ecart * e]; };
   }
+
+  // Le dé roule dans le sens où il avance : sa face visible part vers l'avant.
+  function rouler(dx, dy, degres) { return Math.hypot(dx, dy) < 0.5 ? '' : 'rotate3d(' + (-dy) + ',' + dx + ',0,' + degres + 'deg) '; }
 
   /**
    * Pose un ou plusieurs dés sur le tapis, sans montrer leur valeur, et attend que le joueur les lance :
@@ -184,14 +209,15 @@
     tapis.classList.add('tapis-des', 'attend');
     tapis.textContent = '';
     var taille = tailleDuDe(tapis, nombre);
-    var depart = [taille * 0.45, tapis.clientHeight - taille * 1.6], place = depart.slice();
+    // Au milieu, devant le joueur : il y a de la place pour lancer de chaque côté.
+    var depart = [(tapis.clientWidth - nombre * taille * 1.2 + taille * 0.2) / 2, tapis.clientHeight - taille * 1.7], place = depart.slice();
     tapis.style.perspectiveOrigin = '50% 20%';
     var des = [];
     for (var i = 0; i < nombre; i += 1) { des.push(fabriquerDe(tapis, taille)); }
     function poser() {
       des.forEach(function (d, i) {
         var x = place[0] + i * taille * 1.2;
-        d.emplacement.style.transform = 'translate3d(' + x + 'px,' + place[1] + 'px,0) rotateX(-28deg) rotateY(' + (35 + (place[0] - depart[0]) * 0.6) + 'deg)';
+        d.emplacement.style.transform = 'translate3d(' + x + 'px,' + place[1] + 'px,0) ' + rouler(place[0] - depart[0], place[1] - depart[1], Math.hypot(place[0] - depart[0], place[1] - depart[1]) / taille * 80) + 'rotateX(-28deg) rotateY(35deg)';
         d.ombre.style.transform = 'translate(' + (x - taille * 0.25) + 'px,' + (place[1] - taille * 0.1) + 'px)';
       });
     }
@@ -211,8 +237,10 @@
       if (!trace) { return; }
       trace.push(point(e));
       var c = trace[0], d = trace[trace.length - 1];
-      place = [Math.max(0, Math.min(tapis.clientWidth - taille, depart[0] + d[0] - c[0])),
-               Math.max(0, Math.min(tapis.clientHeight - taille, depart[1] + d[1] - c[1]))];
+      // Le dé suit le doigt sur une courte distance : il lui reste ensuite du chemin à parcourir.
+      var dx = d[0] - c[0], dy = d[1] - c[1], frein = Math.min(1, taille * 1.2 / (Math.hypot(dx, dy) || 1));
+      place = [Math.max(0, Math.min(tapis.clientWidth - taille, depart[0] + dx * frein)),
+               Math.max(0, Math.min(tapis.clientHeight - taille, depart[1] + dy * frein))];
       poser();
     }
     function leve(e) {
@@ -243,7 +271,7 @@
    * @param {number[]} valeurs   résultats déjà tirés par le jeu (1 à 6)
    * @param {object} [options]   bord: true   le dé finit sa course contre un bord : à droite en bas, ou selon le geste
    *                             geste        ce que rend attendre() : { depart: [x, y], direction: [dx, dy] }
-   *                             haut         hauteur à laisser libre en haut (compteurs posés sur l'image)
+   *                             obstacles    [{ gauche, droite, bas }] : compteurs posés en haut de l'image, à ne pas couvrir
    * @returns {Promise} résolue quand tous les dés sont arrêtés
    */
   function lancer(tapis, valeurs, options) {
@@ -264,13 +292,25 @@
       // touche le bord sans être coupé.
       var grossi = 700 / (700 - taille / 2);
       var demi = taille * 0.57 * grossi + 2;
-      var but = bord ? viserLeBord(geste, [demi, Math.min(haut - demi, (o.haut || 0) + demi), largeur - demi, haut - demi]) : null;
-      var oeil = bord ? [but[0] + (largeur / 2 - but[0]) * 0.4, but[1] + (haut / 2 - but[1]) * 0.4] : null;
-      tapis.style.perspectiveOrigin = bord ? oeil[0] + 'px ' + oeil[1] + 'px' : '';
-      function auBord(i) {
-        var x = but[0] + (but[0] > largeur / 2 ? -1 : 1) * i * demi * 2.1, y = but[1];
-        return [oeil[0] + (x - oeil[0]) / grossi - taille / 2, oeil[1] + (y - oeil[1]) / grossi - taille / 2];
+      var but = null, trajet = null, oeil = null;
+      var depart = geste.depart ? [geste.depart[0] + taille / 2, geste.depart[1] + taille / 2] : [-taille * 1.2, haut * 0.35];
+      if (bord) {
+        // Sans direction (appui, bouton, lancer automatique) : vers la droite, jusqu'en bas.
+        trajet = geste.direction ? tracer(depart, geste.direction, largeur, haut, demi, o.obstacles) :
+          function (e) { return [depart[0] + (largeur - demi - depart[0]) * e, depart[1] + (haut - demi - depart[1]) * e]; };
+        but = trajet(1);
+        oeil = [but[0] + (largeur / 2 - but[0]) * 0.4, but[1] + (haut / 2 - but[1]) * 0.4];
       }
+      tapis.style.perspectiveOrigin = bord ? oeil[0] + 'px ' + oeil[1] + 'px' : '';
+      // Coin du dé i pour une part e du trajet ; la correction de perspective ne compte qu'à l'arrivée.
+      function surLeTrajet(i, e) {
+        var q = trajet(e), cote = but[0] > largeur / 2 ? -1 : 1;
+        var x = q[0] + cote * i * demi * 2.1, y = q[1];
+        return [x + ((oeil[0] - x) * (1 - 1 / grossi)) * e - taille / 2, y + ((oeil[1] - y) * (1 - 1 / grossi)) * e - taille / 2];
+      }
+      // Autant de tours que de chemin, et jamais la face finale au départ.
+      var chemin = bord ? Math.hypot(but[0] - depart[0], but[1] - depart[1]) : 0;
+      var degres = 360 * Math.max(1, Math.round(chemin / (taille * 1.3))) + 140;
 
       var des = valeurs.map(function (valeur, i) {
         var colonne = i % parLigne;
@@ -279,8 +319,9 @@
         var orientation = ORIENTATION[valeur];
         return {
           objet: fabriquerDe(tapis, taille),
-          depart: geste.depart ? [geste.depart[0] - i * taille * 1.2, geste.depart[1]] : [-taille * 1.5 - entre(0, 60), entre(-taille, haut * 0.6)],
-          fin: bord ? auBord(i) : [largeur * (colonne + 0.5) / parLigne - taille / 2 + entre(-8, 8),
+          rang: i,
+          depart: [-taille * 1.5 - entre(0, 60), entre(-taille, haut * 0.6)],
+          fin: bord ? surLeTrajet(i, 1) : [largeur * (colonne + 0.5) / parLigne - taille / 2 + entre(-8, 8),
                 haut * (ligne + 0.5) / lignes - taille / 2 + entre(-6, 6)],
           rotX: orientation[0], rotY: orientation[1],
           toursX: Math.round(entre(2, 4)) * 360 * (Math.random() < 0.5 ? -1 : 1),
@@ -296,6 +337,15 @@
         var y = d.depart[1] + (d.fin[1] - d.depart[1]) * e;
         var h = hauteur(p) * taille * 1.2;
         var reste = 1 - e;
+        if (bord) {
+          // Vu d'en haut : un rebond rapproche le dé de l'œil, sans le dévier de sa route.
+          var q = surLeTrajet(d.rang, e), dx = but[0] - depart[0], dy = but[1] - depart[1];
+          d.objet.emplacement.style.transform = 'translate3d(' + q[0] + 'px,' + q[1] + 'px,' + h + 'px) ' + rouler(dx, dy, -degres * reste) +
+            'rotateZ(' + d.rotZfin + 'deg) rotateX(' + d.rotX + 'deg) rotateY(' + d.rotY + 'deg)';
+          d.objet.ombre.style.transform = 'translate(' + (q[0] - taille * 0.25) + 'px,' + (q[1] - taille * 0.1) + 'px) scale(' + (1 - h / (taille * 3)) + ')';
+          d.objet.ombre.style.opacity = String(1 - h / (taille * 2));
+          return;
+        }
         var rx = d.rotX + d.toursX * reste;
         var ry = d.rotY + d.toursY * reste;
         var rz = d.rotZfin + (d.rotZdepart - d.rotZfin) * reste;
