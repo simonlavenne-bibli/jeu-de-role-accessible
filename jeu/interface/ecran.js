@@ -101,7 +101,15 @@ async function faireEntendre(e, moi, attente, forcer) {
 
 function ecrireLignes(e) {
   el.recit.textContent = '';
-  e.lignes.forEach(function (l) {
+  e.lignes.forEach(function (l, i) {
+    // Voix coupée : la phrase qui explique un son de la créature est elle-même le bouton qui le joue.
+    var son = e.lignes[i - 1];
+    if (!avecVoix() && son && son.signe && estTexte(l)) {
+      var b = bouton(phrase(l), function () { jouerLigneSonore(son); }, null);
+      b.className = 'son';
+      el.recit.appendChild(b);
+      return;
+    }
     var phrases = estTexte(l) ? [phrase(l)] : (l.paragraphes || []);
     phrases.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; el.recit.appendChild(p); });
   });
@@ -145,7 +153,9 @@ function montrerApercu(b, apercu) {
 
 function ecrireChoix(e) {
   el.choix.textContent = '';
-  e.choix.forEach(function (c, i) { 
+  // Voix coupée, sur l'écran des trois sons : chacun a déjà son bouton, « Écouter ses trois sons » ne sert plus.
+  if (!avecVoix() && e.titre === 'titre.apprendre') { e.choix = e.choix.filter(function (c) { return c.texte !== 'choix.sons'; }); }
+  e.choix.forEach(function (c, i) {
     var b = bouton((i + 1) + '. ' + phrase(c.texte), c.agir, c.texte);
     if (c.apercu) { montrerApercu(b, c.apercu); }
     el.choix.appendChild(b);
@@ -154,7 +164,7 @@ function ecrireChoix(e) {
   // Avec un lecteur d'écran, les sons d'un récit ont chacun leur bouton : ils ne couvrent pas la lecture.
   if (!avecVoix()) {
     e.lignes.forEach(function (l, i) {
-      if (estTexte(l) || l.voix) { return; }
+      if (estTexte(l) || l.voix || l.signe) { return; }   // les signes ont leur bouton dans le récit
       var avant = e.lignes[i - 1], repere = l.son && typeof avant === 'string' ? avant : e.lignes[i + 1];
       el.choix.appendChild(bouton('Écouter : ' + texte(repere), function () { jouerLigneSonore(l); }, null));
     });
