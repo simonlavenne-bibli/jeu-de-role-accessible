@@ -207,18 +207,19 @@
    * glisser dans une direction, ou un simple appui. L'image entière répond : il ne faut pas viser.
    * Le geste ne change jamais le résultat, déjà tiré par le jeu.
    * @param {object} [options]  cible : hauteur de l'image, si le tapis descend plus bas qu'elle ; le dé attend alors
-   *                            en bas de l'écran, sous le pouce, plus bas que « libre » (bas du bouton)
+   *                            en bas de l'écran, sous le pouce, juste au-dessus du bouton
+   *                            bouton : le bouton qui lance aussi le dé ; un glissement commencé dessus compte
    * @returns {{ geste: Promise, lancer: function }}  geste : à passer à lancer() ; lancer : pour un bouton
    */
   function attendre(tapis, nombre, options) {
-    var cible = options && options.cible;
+    var cible = options && options.cible, bouton = options && options.bouton;
     tapis.classList.add('tapis-des', 'attend');
     tapis.textContent = '';
     var taille = tailleDuDe(tapis, nombre, cible);
     // Au milieu, devant le joueur : il y a de la place pour lancer de chaque côté.
     var depart = [(tapis.clientWidth - nombre * taille * 1.2 + taille * 0.2) / 2, tapis.clientHeight - taille * 1.7];
-    // Assez loin du bord : tout en bas, l'iPhone prend le glissement pour lui.
-    if (cible) { depart[1] = Math.min(tapis.clientHeight - taille - 12, Math.max(options.libre + taille * 0.3, tapis.clientHeight - taille - 70)); }
+    // Rien entre le dé et l'image : le bouton est dessous, et l'éloigne du bord, où l'iPhone prend le glissement pour lui.
+    if (cible) { depart[1] = bouton.getBoundingClientRect().top - tapis.getBoundingClientRect().top - taille * 1.55; }
     var place = depart.slice();
     tapis.style.perspectiveOrigin = cible ? '50% ' + (depart[1] - taille) + 'px' : '50% 20%';
     var des = [];
@@ -238,10 +239,10 @@
     function point(e) { return [e.clientX, e.clientY, e.timeStamp]; }
     function appui(e) {
       if (trace || (e.button !== undefined && e.button > 0)) { return; }
-      e.preventDefault();
+      if (e.currentTarget === tapis) { e.preventDefault(); }   // un simple appui sur le bouton reste un clic
       trace = [point(e)];
       tapis.classList.add('tenu');
-      try { tapis.setPointerCapture(e.pointerId); } catch (x) { /* sans importance */ }
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { /* sans importance */ }
     }
     function glisse(e) {
       if (!trace) { return; }
@@ -257,7 +258,7 @@
       if (!trace) { return; }
       trace.push(point(e));
       var c = trace[0], d = trace[trace.length - 1];
-      if (Math.hypot(d[0] - c[0], d[1] - c[1]) < 12) { lancerDe(null); return; }
+      if (Math.hypot(d[0] - c[0], d[1] - c[1]) < 12) { if (e.currentTarget === tapis) { lancerDe(null); } else { annule(); } return; }
       // La direction des 100 derniers millièmes de seconde ; doigt arrêté avant de lâcher : celle de tout le geste.
       var recent = trace.filter(function (q) { return d[2] - q[2] <= 100; })[0];
       if (Math.hypot(d[0] - recent[0], d[1] - recent[1]) < 8) { recent = c; }
@@ -265,10 +266,20 @@
     }
     function annule() { trace = null; tapis.classList.remove('tenu'); place = depart.slice(); poser(); }   // geste interrompu par le téléphone
     var ecoutes = { pointerdown: appui, pointermove: glisse, pointerup: leve, pointercancel: annule };
-    Object.keys(ecoutes).forEach(function (n) { tapis.addEventListener(n, ecoutes[n]); });
+    var zones = bouton ? [tapis, bouton] : [tapis];
+    zones.forEach(function (z) { Object.keys(ecoutes).forEach(function (n) { z.addEventListener(n, ecoutes[n]); }); });
+    // Sur iPhone, « touch-action » ne suffit pas toujours : la page glissait à la place du dé. On retient donc
+    // le défilement tant que le dé attend : partout si la page tient dans l'écran, sinon sur le dé et le bouton.
+    function retenir(e) {
+      if (!tapis.classList.contains('attend') || !tapis.clientHeight) { document.removeEventListener('touchmove', retenir); return; }
+      var tient = document.documentElement.scrollHeight <= window.innerHeight + 2;
+      if (e.cancelable && (trace || (tient && e.touches.length === 1))) { e.preventDefault(); }
+    }
+    document.addEventListener('touchmove', retenir, { passive: false });
 
     function lancerDe(direction) {
-      Object.keys(ecoutes).forEach(function (n) { tapis.removeEventListener(n, ecoutes[n]); });
+      zones.forEach(function (z) { Object.keys(ecoutes).forEach(function (n) { z.removeEventListener(n, ecoutes[n]); }); });
+      document.removeEventListener('touchmove', retenir);
       tapis.classList.remove('attend', 'tenu');
       finir({ depart: place, direction: direction });
     }

@@ -119,12 +119,14 @@
   /* « grand » : le tapis descend jusqu'en bas de l'écran. Il commence au même coin que l'image : à la fin du
      lancer, il reprend sa taille sans que le dé bouge. Le bouton reste au-dessus de lui. */
   .scene #tapis.grand { bottom: auto; height: calc(100vh - 1rem); height: calc(100svh - 1rem); overflow: visible; }
-  .scene.attend-de #lancer-de { position: relative; z-index: 3; }
+  .scene.attend-de #lancer-de { position: relative; z-index: 3; touch-action: none; }
   .scene #plateau:has(#tapis.tenu) { z-index: 4; }   /* le dé tenu passe par-dessus le bouton */
   .attend-de #recit, .attend-de #choix, .attend-de #outils { display: none; }
   .scene #lancer-de { flex: none; width: 100%; }
   .scene #tapis .ombre { background: radial-gradient(closest-side, #000 60%, transparent); }
   @media (max-aspect-ratio: 1/1) {
+    /* Le bouton est tout en bas, sous le dé : rien ne barre le chemin vers l'image. */
+    .scene.attend-de #lancer-de { margin: auto 0 1rem; }
     /* Très agrandi : le bouton suffit, la place va au dé. La consigne reste lue par un lecteur d'écran. */
     :root:is([data-taille="200"], [data-taille="250"]) .scene.attend-de #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* « Ses trois sons » a plus à montrer : l'image lui laisse un peu de place. */
