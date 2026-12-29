@@ -23,6 +23,8 @@ export default {
     ]
   },
   cri: 'squelette',
+  // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
+  sons: { vitesse: 1.15 },
   signe: { onde: 'square', base: 660, filtre: 5000, volume: 0.12, cliquetis: true },
   textes: {
     nom: 'Squelette',

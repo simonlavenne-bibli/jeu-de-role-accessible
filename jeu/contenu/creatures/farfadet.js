@@ -13,6 +13,8 @@ export default {
     bonnet: { centre: [740, 280], sol: 1000, contour: [[530, 362], [538, 290], [570, 228], [620, 188], [680, 162], [770, 148], [832, 172], [872, 228], [908, 288], [895, 318], [850, 340], [760, 362], [705, 395], [625, 432], [610, 412], [662, 368], [655, 320], [640, 268], [600, 272], [578, 310], [572, 352], [545, 366]] }
   },
   cri: 'farfadet',
+  // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
+  sons: { vitesse: 1.3 },
   signe: { onde: 'triangle', base: 420, filtre: 4000, volume: 0.3 },
   textes: {
     nom: 'Farfadet',

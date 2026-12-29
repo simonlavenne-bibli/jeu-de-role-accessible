@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v4';
+var CACHE = 'jeu-v5';
 var FICHIERS = [
   './',
   './index.html',
@@ -56,10 +56,18 @@ var FICHIERS = [
   './interface/memoire.js',
   './interface/principal.js',
   './interface/reglages.js',
+  './interface/sons-creatures.js',
   './moteur/combat.js',
   './moteur/hasard.js',
   './moteur/outils.js',
   './moteur/partie.js',
+  './sons/commun/bondir.mp3',
+  './sons/commun/mort.mp3',
+  './sons/commun/proteger.mp3',
+  './sons/commun/tourner-1.mp3',
+  './sons/commun/tourner-2.mp3',
+  './sons/commun/tourner-3.mp3',
+  './sons/loup-garou/attaque.mp3',
   '../essais/audio.js',
   '../essais/sons.js',
   '../essais/musique.js',

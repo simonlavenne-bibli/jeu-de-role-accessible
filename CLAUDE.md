@@ -26,6 +26,7 @@ Jeu de rôle « porte, monstre, trésor » pour un public aveugle ou malvoyant, 
 | Le jeu, publié sur https://simonlavenne-bibli.github.io/jeu-de-role-accessible/jeu/ | `jeu/` : règles dans `moteur/`, phrases et fiches dans `contenu/`, écrans et sons dans `interface/` |
 | Créatures et lieux du jeu | une fiche par fichier dans `jeu/contenu/creatures/` ; lieux dans `jeu/contenu/lieux/` |
 | Animations de combat | `jeu/interface/animation.js`, réglages dans le champ `animation` de chaque fiche, calques dans `jeu/images/<créature>/` et `jeu/images/commun/`, découpage par `outils/decouper_creatures.py` |
+| Sons propres à chaque créature | `jeu/sons/<créature>/`, joués par `jeu/interface/sons-creatures.js`, montés par `outils/fabriquer_sons.py`, mode d'emploi et licences dans `docs/sons.md` |
 | Voix du jeu | `jeu/voix/<id de la phrase>.mp3`, mode d'emploi dans `docs/voix.md` |
 | Tests et simulation du jeu | `tests/jeu.test.js`, `tests/robot-jeu.js`, `outils/simulation-jeu.js` |
 | Page d'essai des combats (texte seul, systèmes A à G) | `essais/combats.html`, publiée sur https://simonlavenne-bibli.github.io/jeu-de-role-accessible/essais/combats.html |

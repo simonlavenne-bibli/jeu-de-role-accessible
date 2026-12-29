@@ -14,7 +14,8 @@
  * quand la voix du jeu est coupée. Jamais les deux.
  */
 import { texte } from '../contenu/textes.js';
-import { jouerSigne, tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
+import { tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
+import { jouerSigne, chargerSons } from './sons-creatures.js';
 import { jouerBruit, jouerEvenement } from './bruits.js';
 import { reglage } from './reglages.js';
 
@@ -38,7 +39,7 @@ function fichier(id) { return 'voix/' + id + '.mp3'; }
 function avecVoix() { return reglage('jeu-voix'); }
 
 // À appeler pendant un appui : iPhone n'autorise le son qu'à ce moment-là.
-export function debloquer() { Voix.preparer(); Sons.preparer(); }
+export function debloquer() { Voix.preparer(); Sons.preparer(); chargerSons(); }
 
 // Dit une suite de phrases ; s'arrête dès que l'écran change ou qu'une autre lecture commence.
 async function dire(ids, moi) {
@@ -56,11 +57,14 @@ async function direLignes(e, moi) {
     if (estTexte(suivante)) { Voix.precharger(fichier([].concat(suivante)[0])); }
     if (estTexte(l)) { await dire([].concat(l), moi); }
     else if (l.voix) { await Voix.dire(l.voix); }
-    else { jouerLigneSonore(l); await attendre(l.signe ? 1300 : 1500); }
+    else { await attendre(jouerLigneSonore(l)); }
   }
 }
+// Rend le temps (en ms) à laisser au son avant la phrase suivante.
 function jouerLigneSonore(l) {
-  if (l.signe) { jouerSigne(l.creature, l.signe, tirerVariante()); } else { jouerBruit(l.son, l.cote); }
+  if (l.signe) { return Math.max(1300, 200 + 1000 * jouerSigne(l.creature, l.signe, tirerVariante())); }
+  jouerBruit(l.son, l.cote);
+  return 1500;
 }
 
 async function lireChoix(e, moi, forcer) {
@@ -75,7 +79,10 @@ async function lireChoix(e, moi, forcer) {
   await dire(ids, moi);
 }
 
-function sonDeLaCreature() { if (actuel && actuel.signe) { jouerSigne(actuel.creature, actuel.signe, variante); } }
+function sonDeLaCreature() {
+  if (!actuel || !actuel.signe) { return 0; }
+  return Math.max(1400, 200 + 1000 * jouerSigne(actuel.creature, actuel.signe, variante));
+}
 
 // Tout ce qui s'entend, dans l'ordre : événements, titre, récit, son à écouter, choix.
 async function faireEntendre(e, moi, attente, forcer) {
@@ -88,7 +95,7 @@ async function faireEntendre(e, moi, attente, forcer) {
   if (e.direTitre) { await dire([].concat(e.titre), moi); }
   await direLignes(e, moi);
   if (moi !== numero) { return; }
-  if (e.signe) { await attendre(150); if (moi !== numero) { return; } sonDeLaCreature(); await attendre(1400); }
+  if (e.signe) { await attendre(150); if (moi !== numero) { return; } await attendre(sonDeLaCreature()); }
   if (moi === numero) { await lireChoix(e, moi, forcer); }
 }
 

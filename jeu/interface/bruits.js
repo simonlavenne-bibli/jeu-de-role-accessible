@@ -4,6 +4,7 @@
  * remplacer chacun d'eux plus tard, sans rien changer d'autre.
  */
 import { CREATURES } from '../contenu/creatures/index.js';
+import { attaquer, mourir } from './sons-creatures.js';
 import { ajouterVoix } from '../../essais/combats/interface/signes-sonores.js';
 
 // Hauteur du cri enregistré pour les créatures qui n'ont pas encore le leur.
@@ -115,8 +116,12 @@ export function jouerEvenement(e, retard) {
     case 'recu': Sons.jouer('touche-heros', null, { delai: d }); return 800 + plus;
     case 'parade': Sons.jouer('parade', null, { delai: d }); return 500 + plus;
     case 'rate': case 'manque': Sons.jouer('rate', null, { delai: d }); return 400 + plus;
-    case 'attaque': Sons.jouer('rage', cri, { fureur: 0.6 }); return 700;
-    case 'mort': Sons.jouer('mort', cri, { delai: d }); Sons.jouer('victoire', null, { delai: d + 1.5 }); return 2300 + plus;
+    case 'attaque': if (attaquer(e.creature)) { return 1000; } Sons.jouer('rage', cri, { fureur: 0.6 }); return 700;
+    case 'mort':
+      var duree = mourir(e.creature, d);
+      if (!duree) { Sons.jouer('mort', cri, { delai: d }); duree = 1.5; }
+      Sons.jouer('victoire', null, { delai: d + duree });
+      return 800 + duree * 1000 + plus;
     case 'mort-heros': Sons.jouer('touche-heros', null, { delai: d }); Sons.jouer('victoire-monstre', null, { delai: d + 0.5 }); return 1900 + plus;
     case 'fin': return 300;
     case 'fuite': case 'porte': case 'antichambre': Sons.jouer(e.nom); return 1000;

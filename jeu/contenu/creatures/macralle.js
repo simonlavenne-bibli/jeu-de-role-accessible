@@ -10,6 +10,8 @@ export default {
     yeux: [[737, 313], [828, 313]]
   },
   cri: 'macralle',
+  // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
+  sons: { vitesse: 1.08 },
   signe: { onde: 'sawtooth', base: 300, filtre: 2200, volume: 0.24, grondement: true },
   textes: {
     nom: 'Macralle',

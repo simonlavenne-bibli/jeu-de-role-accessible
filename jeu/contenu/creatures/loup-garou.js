@@ -12,6 +12,8 @@ export default {
     bond: 1.5, fin: 'chute'
   },
   cri: 'loup-garou',
+  // Hauteur des sons communs (jeu/sons/commun/), et son propre cri d'attaque. « signe » les remplace s'ils manquent.
+  sons: { vitesse: 1, attaque: true },
   signe: { onde: 'sawtooth', base: 130, filtre: 1200, volume: 0.30, grondement: true },
   textes: {
     nom: 'Loup-garou',
