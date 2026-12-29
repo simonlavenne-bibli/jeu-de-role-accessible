@@ -21,6 +21,6 @@ Montés par `outils/fabriquer_sons.py`.
 
 | Son | Fichiers utilisés | Origine |
 |---|---|---|
-| Sons communs | `cherche-une-faille.mp3`, `saut.mp3`, `se-protege.mp3`, `mort.mp3` | fournis par Simon le 29 décembre 2026 ; origine et licence à confirmer |
+| Sons communs | `cherche-une-faille.mp3`, `saut.mp3`, `se-protege.mp3`, `mort.mp3` | Pixabay (https://pixabay.com), choisis et raccourcis par Simon, fournis le 29 décembre 2026 ; licence de contenu Pixabay (https://pixabay.com/service/license/), qui n'est pas CC0 |
 | Cri d'attaque du loup-garou | `barking_01.ogg` | CC0, https://opengameart.org/content/80-cc0-creature-sfx |
 | Cri d'attaque du loup-garou | `wolf_monster_6.mp3` | CC0, https://opengameart.org/content/wolf-monster-sound |
