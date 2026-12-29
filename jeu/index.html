@@ -86,6 +86,46 @@
   #tapis.tapis-des { height: 11rem; margin-bottom: 0.6rem; }
   #ecran.roule #recit, #ecran.roule #choix, #ecran.roule #outils { visibility: hidden; }
   .discret { font-size: 1rem; }
+  /* EN COMBAT (classe « scene », posée par principal.js quand la créature est à l'écran) :
+     l'animation, le texte et les boutons tiennent ensemble dans la fenêtre. Les compteurs et le dé
+     se posent sur l'animation. Si le texte est trop grand pour tout montrer, la page défile
+     mais l'animation reste en haut. L'ordre de lecture ne change pas. */
+  .scene { --haut-scene: 42vh; --haut-scene: 42svh; display: flex; flex-direction: column; min-height: calc(100vh - 1rem); min-height: calc(100svh - 1rem); }
+  main.en-scene { max-width: none; padding: 0.5rem; }
+  .scene #plateau { position: sticky; top: 0; z-index: 2; height: var(--haut-scene); flex: none; margin-bottom: 0.5rem; background: var(--fond); }
+  .scene #cadre, .scene #cadre.grand { height: 100%; aspect-ratio: auto; margin: 0; }
+  .scene #compteurs { position: absolute; z-index: 2; top: 0; left: 0; right: 0; justify-content: space-between; align-items: flex-start; margin: 0; }
+  .scene .compteur { flex: none; max-width: 48%; background: var(--fond); padding: 0.2rem min(0.5rem, 3vmin); font-size: min(0.95rem, 5vmin); line-height: 1.25; }
+  /* Bornés par la fenêtre, pour ne pas couvrir l'animation quand le texte est très agrandi. */
+  .scene .compteur span:not(.valeur) { font-size: min(0.95rem, 5vmin); }
+  :root .scene .compteur .valeur { font-size: min(1.8rem, 9vmin); }
+  .scene .compteur .unite, .scene.sans-titre #titre, .scene #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .scene #recit { flex: 1 0 auto; margin-bottom: 0.3rem; font-size: 1.2rem; line-height: 1.4; }
+  .scene #recit p { margin-bottom: 0.4rem; }
+  .scene #choix { flex-flow: row wrap; gap: 0.5rem; margin: 0 0 0.6rem; }
+  .scene #choix button { flex: 1 1 auto; width: auto; max-width: 100%; min-height: 3rem; padding: 0.4rem 0.6rem; }
+  .scene #outils { display: flex; flex-flow: row wrap; gap: 0.4rem; }
+  .scene #outils button { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.2rem 0.3rem; font-size: 0.95rem; }
+  .scene button { scroll-margin-top: calc(var(--haut-scene) + 1rem); }
+  /* Le dé roule sur l'animation et s'arrête contre le bord droit (des3d.js). */
+  .scene #tapis.tapis-des { position: absolute; z-index: 1; inset: 0; height: auto; margin: 0; border: 0; pointer-events: none; }
+  .scene #tapis .ombre { background: radial-gradient(closest-side, #000 60%, transparent); }
+  @media (max-aspect-ratio: 1/1) {
+    :root[data-taille] .scene #compteurs { flex-direction: row; }
+    :root[data-taille] .scene #compteur-heros { text-align: right; }
+    :root[data-taille="150"] .scene, :root[data-taille="175"] .scene { --haut-scene: 34vh; --haut-scene: 34svh; }
+    :root[data-taille="200"] .scene, :root[data-taille="250"] .scene { --haut-scene: 30vh; --haut-scene: 30svh; }
+  }
+  /* Écran plus large que haut (ordinateur, téléphone couché) : animation à gauche, texte et boutons à droite. */
+  @media (min-aspect-ratio: 1/1) {
+    .scene { --haut-scene: calc(100vh - 1rem); --haut-scene: calc(100svh - 1rem); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 1rem; }
+    .scene #plateau { grid-column: 1; grid-row: 1 / 5; align-self: start; margin: 0; }
+    .scene #titre, .scene #recit, .scene #choix, .scene #outils { grid-column: 2; }
+    .scene #titre { grid-row: 1; } .scene #recit { grid-row: 2; } .scene #choix { grid-row: 3; } .scene #outils { grid-row: 4; }
+    .scene button { scroll-margin-top: 12px; }
+    :root[data-taille="100"] .scene, :root[data-taille="125"] .scene { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    :root[data-taille="200"] .scene, :root[data-taille="250"] .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -101,13 +141,15 @@
 </section>
 
 <section id="ecran" hidden aria-labelledby="titre">
+  <div id="plateau">
   <div id="compteurs" hidden>
-    <div id="compteur-creature" class="compteur"><span id="nom-creature"></span><span class="valeur" id="vie-creature"></span><span>points de vie</span></div>
-    <div id="compteur-heros" class="compteur"><span>Toi</span><span class="valeur" id="vie-heros"></span><span>points de vie</span><span id="extra-heros"></span></div>
+    <div id="compteur-creature" class="compteur"><span id="nom-creature"></span><span class="valeur" id="vie-creature"></span><span class="unite">points de vie</span></div>
+    <div id="compteur-heros" class="compteur"><span>Toi</span><span class="valeur" id="vie-heros"></span><span class="unite">points de vie</span><span id="extra-heros"></span></div>
   </div>
   <!-- Décoratif : le récit dit déjà tout, le lecteur d'écran l'ignore. -->
   <div id="cadre" aria-hidden="true" hidden><img id="illustration" alt=""><canvas id="toile" width="1200" height="900" hidden></canvas></div>
   <div id="tapis" aria-hidden="true" hidden></div>
+  </div>
   <h1 id="titre"></h1>
   <p id="roule" class="discret" tabindex="-1" hidden>Les dés roulent…</p>
   <div id="recit" tabindex="-1"></div>

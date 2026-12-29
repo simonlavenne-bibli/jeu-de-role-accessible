@@ -179,6 +179,8 @@ export function afficher(e, options) {
   if (e.signe) { variante = tirerVariante(); }
   el.titre.textContent = phrase(e.titre);
   document.title = phrase(e.titre) + ' — Les catacombes de Legia';
+  // Le nom de la créature est déjà écrit avec ses points de vie.
+  el.ecran.classList.toggle('sans-titre', /^creature\./.test(e.titre));
   ecrireLignes(e);
   ecrireChoix(e);
 
@@ -210,7 +212,8 @@ export function afficher(e, options) {
     el.roule.hidden = false;
     el.roule.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    Des3D.lancer(el.tapis, e.des).then(function () { if (moi === numero) { montrer(); } else { occupe = false; } });
+    // En combat, le dé roule sur l'animation et s'arrête contre le bord, pour laisser voir le coup.
+    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene') }).then(function () { if (moi === numero) { montrer(); } else { occupe = false; } });
     return;
   }
   el.tapis.hidden = true;
