@@ -237,8 +237,19 @@ function compteurs() {
   $('extra-heros').textContent = 'Karma ' + h.karma + '\nChance ' + h.chance;
 }
 
+var DECOR = 'images/commun/decor.webp';
 function image(evenements) {
   var id = partie.combat ? partie.combat.creature : (evenements[0] && evenements[0].creature);
+  // Hors combat, dans un lieu : le décor des catacombes, pour que le dé roule aussi sur une image.
+  if (!id && reglage('illustrations') && /^(lieu\.|titre\.resultat)/.test(partie.ecran.titre)) {
+    Animation.arreter();
+    $('cadre').hidden = false; $('cadre').classList.remove('grand');
+    $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
+    if ($('illustration').getAttribute('src') !== DECOR) { $('illustration').src = DECOR; }
+    miseEnScene(true);
+    evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
+    return { retard: 0 };
+  }
   if (!id || !reglage('illustrations')) { $('cadre').hidden = true; miseEnScene(false); Animation.arreter(); return { retard: 0 }; }
   var fiche = CREATURES[id], phase = null;
   evenements.forEach(function (ev) { phase = PHASES[ev.nom] || phase; if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
