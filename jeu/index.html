@@ -123,6 +123,8 @@
     :root[data-taille] .scene #compteur-heros { text-align: right; }
     :root[data-taille="150"] .scene, :root[data-taille="175"] .scene { --haut-scene: 34vh; --haut-scene: 34svh; }
     :root[data-taille="200"] .scene, :root[data-taille="250"] .scene { --haut-scene: 30vh; --haut-scene: 30svh; }
+    /* Dans un lieu, le décor ne bouge pas : il défile avec le texte agrandi pour laisser plus de place à la lecture. */
+    :root:is([data-taille="150"], [data-taille="175"], [data-taille="200"], [data-taille="250"]) .scene.lieu #plateau { position: relative; }
   }
   /* Écran plus large que haut (ordinateur, téléphone couché) : animation à gauche, texte et boutons à droite. */
   @media (min-aspect-ratio: 1/1) {

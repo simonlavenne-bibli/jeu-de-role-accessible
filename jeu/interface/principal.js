@@ -73,8 +73,10 @@ document.addEventListener('keydown', toucheDeCouverture);
 // MENUS
 // ---------------------------------------------------------------------
 // En combat, l'animation, le dé et les boutons tiennent ensemble à l'écran (classe « scene », index.html).
-function miseEnScene(oui) {
+// lieu : l'image n'est qu'un décor ; très agrandi, le texte passe avant elle.
+function miseEnScene(oui, lieu) {
   $('ecran').classList.toggle('scene', oui);
+  $('ecran').classList.toggle('lieu', !!lieu);
   $('ecran').parentNode.classList.toggle('en-scene', oui);
 }
 
@@ -246,7 +248,7 @@ function image(evenements) {
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
     if ($('illustration').getAttribute('src') !== DECOR) { $('illustration').src = DECOR; }
-    miseEnScene(true);
+    miseEnScene(true, true);
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
   }
