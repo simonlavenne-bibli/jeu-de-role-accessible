@@ -146,6 +146,9 @@
   // MOUVEMENT
   // ---------------------------------------------------------------------
   function ralenti(p) { return 1 - Math.pow(1 - p, 3); }
+  // Sur une image : la vitesse baisse régulièrement jusqu'à l'arrêt, comme un vrai dé freiné par le sol.
+  // (Avec ralenti(), il perdait presque tout son élan en arrivant au cadre, puis se traînait.)
+  function freine(p) { return 1 - (1 - p) * (1 - p); }
 
   // Hauteur au-dessus de la table : des rebonds de plus en plus petits,
   // puis le dé reste posé et roule jusqu'à l'arrêt.
@@ -345,10 +348,13 @@
         return r;
       }
       // Coin du dé i pour une part e du trajet ; la correction de perspective ne compte qu'à l'arrivée.
-      function surLeTrajet(i, e) {
+      // h : hauteur du rebond. La perspective écarte de l'œil un dé qui monte et l'y ramène quand il retombe, ce qui
+      // le faisait accélérer puis ralentir d'un coup : on l'annule, le dé grossit sans changer de vitesse.
+      function surLeTrajet(i, e, h) {
         var q = ou(e), cote = but[0] > largeur / 2 ? -1 : 1;
         var x = q[0] + cote * i * demi * 2.1, y = q[1];
-        return [x + ((oeil[0] - x) * (1 - 1 / grossi)) * e - taille / 2, y + ((oeil[1] - y) * (1 - 1 / grossi)) * e - taille / 2];
+        var vers = (1 - 1 / grossi) * e + (h || 0) / 700;
+        return [x + (oeil[0] - x) * vers - taille / 2, y + (oeil[1] - y) * vers - taille / 2];
       }
       var des = valeurs.map(function (valeur, i) {
         var colonne = i % parLigne;
@@ -365,19 +371,19 @@
           toursX: Math.round(entre(2, 4)) * 360 * (Math.random() < 0.5 ? -1 : 1),
           toursY: Math.round(entre(2, 4)) * 360 * (Math.random() < 0.5 ? -1 : 1),
           rotZdepart: entre(-180, 180), rotZfin: bord ? entre(-8, 8) : entre(-18, 18),
-          decalage: entre(0, 0.06)
+          decalage: geste.depart ? 0 : entre(0, 0.06)   // lancé au doigt, le dé part sans attendre
         };
       });
 
       function placer(d, p) {
-        var e = ralenti(p);
+        var e = bord ? freine(p) : ralenti(p);
         var x = d.depart[0] + (d.fin[0] - d.depart[0]) * e;
         var y = d.depart[1] + (d.fin[1] - d.depart[1]) * e;
         var h = hauteur(p) * taille * 1.2;
         var reste = 1 - e;
         if (bord) {
           // Vu d'en haut : un rebond rapproche le dé de l'œil, sans le dévier de sa route.
-          var q = surLeTrajet(d.rang, e);
+          var q = surLeTrajet(d.rang, e, h);
           d.objet.emplacement.style.transform = 'translate3d(' + q[0] + 'px,' + q[1] + 'px,' + h + 'px) ' + roulis(e) +
             'rotateZ(' + d.rotZfin + 'deg) rotateX(' + d.rotX + 'deg) rotateY(' + d.rotY + 'deg)';
           d.objet.ombre.style.transform = 'translate(' + (q[0] - taille * 0.25) + 'px,' + (q[1] - taille * 0.1) + 'px) scale(' + (1 - h / (taille * 3)) + ')';
@@ -414,7 +420,7 @@
         // Un choc à chaque rebond contre un bord.
         for (var n = 1, fait = 0; bord && n < longueurs.length; n += 1) {
           fait += longueurs[n - 1];
-          choc(maintenant + (1 - Math.cbrt(1 - fait / chemin)) * duree / 1000, 0.7, points[n][0] / largeur * 2 - 1);
+          choc(maintenant + (1 - Math.sqrt(1 - fait / chemin)) * duree / 1000, 0.7, points[n][0] / largeur * 2 - 1);
         }
       }
 
