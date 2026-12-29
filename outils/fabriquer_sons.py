@@ -13,11 +13,14 @@ import numpy as np
 
 F = 44100
 ICI = os.path.dirname(os.path.abspath(__file__))
+PRESSE = 3   # combien de fois plus vite que l'enregistrement
 SORTIE = os.path.join(ICI, '..', 'jeu', 'sons')
 
 
-def lire(nom, debut=0.0, fin=None):
-    brut = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(sys.argv[1], nom), '-ac', '1', '-ar', str(F), '-f', 'f32le', '-'],
+def lire(nom, debut=0.0, fin=None, cote=None):
+    """cote : 0 pour l'oreille gauche, 1 pour la droite, None pour les deux mélangées."""
+    voie = ['-ac', '1'] if cote is None else ['-af', 'pan=mono|c0=c%d' % cote]
+    brut = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(sys.argv[1], nom)] + voie + [ '-ar', str(F), '-f', 'f32le', '-'],
                           capture_output=True, check=True).stdout
     x = np.frombuffer(brut, np.float32).astype(float)
     return x[int(debut * F):int(fin * F) if fin else None]
@@ -27,6 +30,17 @@ def vitesse(x, v):
     """Plus grave et plus lent si v < 1. v peut varier au fil du son (tableau)."""
     pas = np.full(int(len(x) / v), v) if np.isscalar(v) else v
     return np.interp(np.cumsum(pas) - pas[0], np.arange(len(x)), x, right=0)
+
+
+def presser(oreilles, fois, hauteur=1.0):
+    """Raccourcit un son « fois » fois, les deux oreilles ensemble pour qu'elles restent accordées.
+    hauteur : 1 pour la garder, 1.2 pour un son un peu plus aigu."""
+    reste = (fois / hauteur) ** 0.5   # en deux passes : au-delà de 2, atempo saute des morceaux
+    x = np.array(oreilles, np.float32)
+    y = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(F), '-ac', str(len(x)), '-i', '-',
+                        '-af', 'atempo=%f,atempo=%f' % (reste, reste), '-f', 'f32le', '-'],
+                       input=x.T.tobytes(), capture_output=True, check=True).stdout
+    return [vitesse(c, hauteur) for c in np.frombuffer(y, np.float32).astype(float).reshape(-1, len(x)).T]
 
 
 def filtre(x, bas=0, haut=F):
@@ -53,21 +67,23 @@ def ajouter(*couches):
 
 
 def ecrire(creature, nom, x, force):
-    """force : niveau moyen de la partie sonore ; les crêtes sont arrondies, jamais coupées net."""
+    """x : un son, ou deux (gauche, droite). force : niveau moyen de la partie sonore.
+    Les crêtes sont arrondies, jamais coupées net."""
+    x = np.atleast_2d(x)
     fort = np.abs(x) > 0.05 * np.abs(x).max()
     x = 0.92 * np.tanh(x * force / np.sqrt(np.mean(x[fort] ** 2)) / 0.92)
     dossier = os.path.join(SORTIE, creature)
     os.makedirs(dossier, exist_ok=True)
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(F), '-ac', '1', '-i', '-', '-b:a', '96k',
-                    os.path.join(dossier, nom + '.mp3')], input=x.astype(np.float32).tobytes(), check=True)
-    print('%s/%s : %.2f s' % (creature, nom, len(x) / F))
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(F), '-ac', str(len(x)), '-i', '-', '-b:a', '%dk' % (64 + 32 * len(x)),
+                    os.path.join(dossier, nom + '.mp3')], input=x.T.astype(np.float32).tobytes(), check=True)
+    print('%s/%s : %.2f s' % (creature, nom, x.shape[1] / F))
 
 
 def communs():
     """Les sons fournis par Simon, pour toutes les créatures ; chacune les joue à sa hauteur."""
-    # Trois morceaux de grattement, un par passage d'une oreille à l'autre.
-    for n, (a, b) in enumerate([(0.18, 0.60), (0.62, 1.04), (2.02, 2.44)], 1):
-        ecrire('commun', 'tourner-%d' % n, bords(lire('cherche-une-faille.mp3', a, b), 0.015, 0.06), 0.15)
+    # Le premier des deux raclements du fichier, pressé et un peu plus aigu : une action précipitée.
+    raclement = presser([lire('cherche-une-faille.mp3', 0.18, 1.08, c) for c in (0, 1)], PRESSE, 1.2)
+    ecrire('commun', 'tourner', [bords(x, 0.01, 0.04) for x in raclement], 0.17)
     # Le saut, sans le silence du début ni celui de la fin.
     ecrire('commun', 'bondir', bords(lire('saut.mp3', 0.20, 1.0), 0.01, 0.1), 0.17)
     # Le coup est presque tout entier sous 300 Hz, muet sur un téléphone : on lui ajoute des harmoniques.
