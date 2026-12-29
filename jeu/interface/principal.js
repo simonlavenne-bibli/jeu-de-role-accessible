@@ -72,7 +72,14 @@ document.addEventListener('keydown', toucheDeCouverture);
 // ---------------------------------------------------------------------
 // MENUS
 // ---------------------------------------------------------------------
+// En combat, l'animation, le dé et les boutons tiennent ensemble à l'écran (classe « scene », index.html).
+function miseEnScene(oui) {
+  $('ecran').classList.toggle('scene', oui);
+  $('ecran').parentNode.classList.toggle('en-scene', oui);
+}
+
 function montrerMenu(e, options) {
+  miseEnScene(false);
   if (!e.signes) { Sons.ambiance(false); }
   $('compteurs').hidden = true;
   $('cadre').hidden = true;
@@ -232,10 +239,11 @@ function compteurs() {
 
 function image(evenements) {
   var id = partie.combat ? partie.combat.creature : (evenements[0] && evenements[0].creature);
-  if (!id || !reglage('illustrations')) { $('cadre').hidden = true; Animation.arreter(); return { retard: 0 }; }
+  if (!id || !reglage('illustrations')) { $('cadre').hidden = true; miseEnScene(false); Animation.arreter(); return { retard: 0 }; }
   var fiche = CREATURES[id], phase = null;
   evenements.forEach(function (ev) { phase = PHASES[ev.nom] || phase; if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
   $('cadre').hidden = false;
+  miseEnScene(true);
   $('toile').hidden = !fiche.animation;
   $('illustration').hidden = !!fiche.animation;
   // Dessin entier à l'arrivée et à la fin, pour voir ce qui reste au sol ; recadré pendant le combat.

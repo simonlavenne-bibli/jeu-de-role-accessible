@@ -172,7 +172,7 @@
       var haut = tapis.clientHeight;
       var parLigne = Math.min(nombre, 3);
       var lignes = Math.ceil(nombre / parLigne);
-      var taille = Math.min(nombre > 3 ? 58 : 76, largeur / 4.5, haut / (lignes * 1.6));
+      var taille = Math.min(nombre > 3 ? 58 : Math.max(76, Math.min(150, haut / 4)), largeur / 4.5, haut / (lignes * 1.6));
 
       var des = valeurs.map(function (valeur, i) {
         var colonne = i % parLigne;
