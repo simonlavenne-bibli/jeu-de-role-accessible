@@ -165,45 +165,14 @@
   }
 
   /**
-   * Le chemin du dé, dans le sens du geste. Lancé vers un côté, il finit contre ce côté, et rebondit au
-   * besoin sur le haut ou le bas en perdant de l'élan. Lancé vers le haut ou le bas, il s'arrête contre ce bord.
-   * Coordonnées du centre du dé ; demi : la moitié de sa largeur. Rend une fonction : part du trajet (0 à 1) -> [x, y].
+   * Le chemin du dé, dans le sens du geste, en lignes droites d'un rebond à l'autre. Il va jusqu'au bord visé ;
+   * s'il le touche plus haut que le sol de l'image, il rebondit et redescend en roulant : il finit toujours
+   * en bas de l'image, aux pieds de la créature, jamais sur son visage. Lancé vers le bas, il rebondit
+   * d'abord sur « sol », le bas de l'écran.
+   * p, v : départ et direction ; demi : la moitié de la largeur du dé ; tout se mesure au centre du dé.
+   * Rend la liste des points.
    */
-  function tracer(p, v, largeur, haut, demi, obstacles) {
-    var bas = haut - demi;
-    function borne(n, a, b) { return Math.max(a, Math.min(b, n)); }
-    // La plus haute place libre pour un dé centré en x : contre le bord, ou contre le bas d'un compteur.
-    function plafond(x) {
-      return Math.min(bas, (obstacles || []).reduce(function (y, o) { return x + demi > o.gauche && x - demi < o.droite ? Math.max(y, o.bas + demi) : y; }, demi));
-    }
-    var x1, y1;
-    if (Math.abs(v[0]) < Math.abs(v[1]) * 0.5) {          // surtout vers le haut ou le bas
-      x1 = borne(p[0] + v[0] / Math.abs(v[1]) * Math.abs((v[1] > 0 ? bas : demi) - p[1]), demi, largeur - demi);
-      y1 = v[1] > 0 ? bas : plafond(x1);
-      return function (e) { return [p[0] + (x1 - p[0]) * e, p[1] + (y1 - p[1]) * e]; };
-    }
-    x1 = v[0] > 0 ? largeur - demi : demi;
-    var pente = v[1] / Math.abs(v[0]), total = Math.abs(x1 - p[0]), libre = plafond(x1);
-    var sommet = Math.min(p[1], libre);
-    function hauteurA(e) {
-      var reste = total * e, y = p[1], sens = pente;
-      for (var k = 0; k < 4 && Math.abs(sens) > 0.001; k += 1) {
-        var mur = sens > 0 ? bas : sommet, jusque = Math.max(0, (mur - y) / sens);
-        if (jusque >= reste) { return y + sens * reste; }
-        y = mur; reste -= jusque; sens *= -0.4;
-      }
-      return y;
-    }
-    var ecart = Math.max(0, libre - hauteurA(1));   // parti plus haut que la place libre : il s'en écarte en route
-    return function (e) { return [p[0] + (x1 - p[0]) * e, hauteurA(e) + ecart * e]; };
-  }
-
-  /**
-   * Même chose quand le dé part du bas de l'écran, sous l'image. Il va tout droit, du côté visé, et finit
-   * toujours sur l'image : lancé presque à plat, il monte un peu plus que le doigt. Lancé vers le bas, il
-   * rebondit d'abord sur le bas de l'écran.
-   */
-  function tracerDepuisLeBas(p, v, largeur, haut, demi, obstacles, sol) {
+  function tracer(p, v, largeur, haut, demi, obstacles, sol) {
     var bas = haut - demi, points = [p];
     function plafond(x) {
       return Math.min(bas, (obstacles || []).reduce(function (y, o) { return x + demi > o.gauche && x - demi < o.droite ? Math.max(y, o.bas + demi) : y; }, demi));
@@ -216,17 +185,18 @@
     var q = points[points.length - 1], monte = Math.abs(v[1]), x, y;
     var cote = v[0] > 0 ? largeur - demi : demi;
     var yCote = v[0] ? q[1] - monte / Math.abs(v[0]) * Math.abs(cote - q[0]) : -Infinity;
-    if (yCote > demi) { x = cote; y = Math.min(bas, yCote); }                    // il touche d'abord le côté
+    var parLeCote = yCote > demi;
+    if (parLeCote) { x = cote; y = Math.min(bas, yCote); }                       // il touche d'abord le côté
     else { x = borne(q[0] + v[0] / monte * (q[1] - demi)); y = demi; }           // il touche d'abord le haut
-    points.push([x, Math.max(y, plafond(x))]);
-    var longueurs = points.slice(1).map(function (b, i) { return Math.hypot(b[0] - points[i][0], b[1] - points[i][1]); });
-    var total = longueurs.reduce(function (a, b) { return a + b; }, 0);
-    return function (e) {
-      var reste = total * e, k = 0;
-      while (k < longueurs.length - 1 && reste > longueurs[k]) { reste -= longueurs[k]; k += 1; }
-      var t = longueurs[k] ? Math.min(1, reste / longueurs[k]) : 1, a = points[k], b = points[k + 1];
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    };
+    y = Math.max(y, plafond(x));
+    points.push([x, y]);
+    var chute = bas - y;
+    if (chute > 3) {
+      // Contre un côté, il repart un peu vers le milieu ; contre le haut, il continue dans le même sens.
+      var sens = parLeCote ? (v[0] > 0 ? -1 : 1) : Math.abs(v[0]) > monte * 0.05 ? (v[0] > 0 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+      points.push([borne(x + sens * chute * (parLeCote ? 0.2 : 0.35)), bas]);
+    }
+    return points;
   }
 
   // Le dé roule dans le sens où il avance : sa face visible part vers l'avant.
@@ -333,26 +303,42 @@
       // touche le bord sans être coupé.
       var grossi = 700 / (700 - taille / 2);
       var demi = taille * 0.57 * grossi + 2;
-      var but = null, trajet = null, oeil = null;
+      var points = null, longueurs = null, chemin = 0, but = null, oeil = null, duree = DUREE;
       var depart = geste.depart ? [geste.depart[0] + taille / 2, geste.depart[1] + taille / 2] : [-taille * 1.2, haut * 0.35];
       if (bord) {
         // Sans direction (appui, bouton, lancer automatique) : vers la droite, jusqu'en bas.
-        trajet = geste.direction && o.cible ? tracerDepuisLeBas(depart, geste.direction, largeur, haut, demi, o.obstacles, tapis.clientHeight) : geste.direction ? tracer(depart, geste.direction, largeur, haut, demi, o.obstacles) :
-          function (e) { return [depart[0] + (largeur - demi - depart[0]) * e, depart[1] + (haut - demi - depart[1]) * e]; };
-        but = trajet(1);
+        points = geste.direction ? tracer(depart, geste.direction, largeur, haut, demi, o.obstacles, tapis.clientHeight) : [depart, [largeur - demi, haut - demi]];
+        but = points[points.length - 1];
+        longueurs = points.slice(1).map(function (b, i) { return Math.hypot(b[0] - points[i][0], b[1] - points[i][1]); });
+        chemin = longueurs.reduce(function (a, b) { return a + b; }, 0);
+        duree = DUREE * Math.max(1, Math.min(1.5, chemin / 400));   // un long chemin prend un peu plus de temps
         oeil = [but[0] + (largeur / 2 - but[0]) * 0.4, but[1] + (haut / 2 - but[1]) * 0.4];
       }
       tapis.style.perspectiveOrigin = bord ? oeil[0] + 'px ' + oeil[1] + 'px' : '';
+      // Où en est le dé pour une part e du chemin : [x, y, rang du trajet, longueur restante sur ce trajet].
+      function ou(e) {
+        var fait = chemin * e, k = 0;
+        while (k < longueurs.length - 1 && fait > longueurs[k]) { fait -= longueurs[k]; k += 1; }
+        var t = longueurs[k] ? Math.min(1, fait / longueurs[k]) : 1, a = points[k], b = points[k + 1];
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, k, longueurs[k] * (1 - t)];
+      }
+      // Le dé roule autant qu'il avance, et change de sens à chaque rebond. On part de la face finale et on
+      // défait ce qu'il reste à rouler ; un trajet unique ne montre jamais la face finale au départ.
+      var parPixel = 360 / (taille * 1.8);
+      if (bord && longueurs.length === 1) { parPixel = (360 * Math.max(1, Math.round(chemin / (taille * 1.8))) + 140) / chemin; }
+      function roulis(e) {
+        var q = ou(e), r = '';
+        for (var k = q[2]; k < longueurs.length; k += 1) {
+          r += rouler(points[k + 1][0] - points[k][0], points[k + 1][1] - points[k][1], -parPixel * (k === q[2] ? q[3] : longueurs[k]));
+        }
+        return r;
+      }
       // Coin du dé i pour une part e du trajet ; la correction de perspective ne compte qu'à l'arrivée.
       function surLeTrajet(i, e) {
-        var q = trajet(e), cote = but[0] > largeur / 2 ? -1 : 1;
+        var q = ou(e), cote = but[0] > largeur / 2 ? -1 : 1;
         var x = q[0] + cote * i * demi * 2.1, y = q[1];
         return [x + ((oeil[0] - x) * (1 - 1 / grossi)) * e - taille / 2, y + ((oeil[1] - y) * (1 - 1 / grossi)) * e - taille / 2];
       }
-      // Autant de tours que de chemin, et jamais la face finale au départ.
-      var chemin = bord ? Math.hypot(but[0] - depart[0], but[1] - depart[1]) : 0;
-      var degres = 360 * Math.max(1, Math.round(chemin / (taille * 1.3))) + 140;
-
       var des = valeurs.map(function (valeur, i) {
         var colonne = i % parLigne;
         var ligne = Math.floor(i / parLigne);
@@ -380,8 +366,8 @@
         var reste = 1 - e;
         if (bord) {
           // Vu d'en haut : un rebond rapproche le dé de l'œil, sans le dévier de sa route.
-          var q = surLeTrajet(d.rang, e), dx = but[0] - depart[0], dy = but[1] - depart[1];
-          d.objet.emplacement.style.transform = 'translate3d(' + q[0] + 'px,' + q[1] + 'px,' + h + 'px) ' + rouler(dx, dy, -degres * reste) +
+          var q = surLeTrajet(d.rang, e);
+          d.objet.emplacement.style.transform = 'translate3d(' + q[0] + 'px,' + q[1] + 'px,' + h + 'px) ' + roulis(e) +
             'rotateZ(' + d.rotZfin + 'deg) rotateX(' + d.rotX + 'deg) rotateY(' + d.rotY + 'deg)';
           d.objet.ombre.style.transform = 'translate(' + (q[0] - taille * 0.25) + 'px,' + (q[1] - taille * 0.1) + 'px) scale(' + (1 - h / (taille * 3)) + ')';
           d.objet.ombre.style.opacity = String(1 - h / (taille * 2));
@@ -411,15 +397,20 @@
       if (audio) {
         var maintenant = audio.currentTime + 0.02;
         des.forEach(function (d) {
-          programmerSon(maintenant + d.decalage * DUREE / 1000, (1 - d.decalage) * DUREE / 1000,
+          programmerSon(maintenant + d.decalage * duree / 1000, (1 - d.decalage) * duree / 1000,
             (d.fin[0] + taille / 2) / largeur * 2 - 1);
         });
+        // Un choc à chaque rebond contre un bord.
+        for (var n = 1, fait = 0; bord && n < longueurs.length; n += 1) {
+          fait += longueurs[n - 1];
+          choc(maintenant + (1 - Math.cbrt(1 - fait / chemin)) * duree / 1000, 0.7, points[n][0] / largeur * 2 - 1);
+        }
       }
 
       var debut = null;
       function image(instant) {
         if (debut === null) { debut = instant; }
-        var ecoule = (instant - debut) / DUREE;
+        var ecoule = (instant - debut) / duree;
         des.forEach(function (d) {
           placer(d, Math.max(0, Math.min(1, (ecoule - d.decalage) / (1 - d.decalage))));
         });

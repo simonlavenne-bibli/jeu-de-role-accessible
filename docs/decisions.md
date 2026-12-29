@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 29/12/2026 | Le dé ne s'arrête jamais sur le visage de la créature : lancé vers le haut, il rebondit et redescend en roulant jusqu'à ses pieds, en bas de l'image. |
 | 29/12/2026 | Sur téléphone, le dé se lance depuis le bas de l'écran, au milieu, sous le pouce, pour un geste plus long. |
 | 29/12/2026 | Le lancer respecte la physique : lancé vers la droite, le dé va vers la droite, et de même pour chaque direction. |
 | 29/12/2026 | Voix du jeu coupée : sur l'écran « Ses trois sons » et dans les règles, chaque phrase est elle-même le bouton qui joue son son. |
