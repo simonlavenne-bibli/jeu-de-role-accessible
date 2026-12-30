@@ -42,6 +42,13 @@ function liste(cle, texte, prefixe, valeurs) {
   };
 }
 
+// Qui joue avec l'écran peut lancer lui-même le dé. À l'oreille ou avec un lecteur d'écran, il part toujours
+// tout seul : le glissement d'un doigt y sert déjà à parcourir l'écran.
+export function peutLancer() {
+  return reglage('des') && reglage('illustrations') && ['vue', 'agrandi'].indexOf(lire('jeu-mode', '')) >= 0 && !reglage('jeu-double', 'non');
+}
+export function lancerAuto() { return lire('jeu-lancer', 'doigt') === 'auto'; }
+
 export function reglage(cle, defaut) { return lire(cle, defaut || 'oui') !== 'non'; }
 
 // Transmet les réglages de son aux modules concernés.
@@ -53,7 +60,7 @@ export function appliquerSons() {
 
 // Remet tout au départ, pour un nouveau joueur sur le même appareil.
 export function reglagesDeDepart() {
-  ['sons', 'musique', 'des', 'illustrations', 'jeu-mouvements', 'vibrations'].forEach(function (cle) { ecrire(cle, null); });
+  ['sons', 'musique', 'des', 'jeu-lancer', 'illustrations', 'jeu-mouvements', 'vibrations'].forEach(function (cle) { ecrire(cle, null); });
   Mixeur.COUCHES.forEach(function (couche) { Mixeur.volume(couche, 1); });
   mettre('couleurs', COULEURS[0]);
   mettre('taille', TAILLES[0]);
@@ -75,6 +82,14 @@ export function listeDesReglages() {
     ouiNon('illustrations', 'reglage.images', 'oui'),
     ouiNon('jeu-mouvements', 'reglage.mouvements', 'oui')
   ];
+  // Placé après les réglages dont il dépend : changer l'un d'eux ne déplace pas le bouton touché.
+  if (peutLancer()) {
+    r.push({
+      texte: 'reglage.lancer',
+      lire: function () { return lancerAuto() ? 'lancer.auto' : 'lancer.doigt'; },
+      suivant: function () { ecrire('jeu-lancer', lancerAuto() ? 'doigt' : 'auto'); }
+    });
+  }
   if (navigator.vibrate) { r.push(ouiNon('vibrations', 'reglage.vibrations', 'oui')); }
   return r;
 }

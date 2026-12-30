@@ -118,18 +118,16 @@
   /* Le dé attend d'être lancé : le doigt le déplace, sans faire défiler la page. */
   .scene #tapis.attend { pointer-events: auto; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* « grand » : le tapis descend jusqu'en bas de l'écran. Il commence au même coin que l'image : à la fin du
-     lancer, il reprend sa taille sans que le dé bouge. Le bouton reste au-dessus de lui. */
+     lancer, il reprend sa taille sans que le dé bouge. */
   .scene #tapis.grand { bottom: auto; height: calc(100vh - 1rem); height: calc(100svh - 1rem); overflow: visible; }
-  .scene.attend-de #lancer-de { position: relative; z-index: 3; touch-action: none; }
-  .scene #plateau:has(#tapis.tenu) { z-index: 4; }   /* le dé tenu passe par-dessus le bouton */
+  /* Le bouton est le dé : transparent, posé sur lui. Au clavier, le contour l'entoure. */
+  #lancer-de { position: absolute; z-index: 3; min-height: 0; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  #lancer-de:focus:not(:focus-visible) { outline: none; }
   .attend-de #recit, .attend-de #choix, .attend-de #outils { display: none; }
-  .scene #lancer-de { flex: none; width: 100%; }
   .scene #tapis .ombre { background: radial-gradient(closest-side, #000 60%, transparent); }
   @media (max-aspect-ratio: 1/1) {
-    /* Le bouton est tout en bas, sous le dé : rien ne barre le chemin vers l'image. */
-    .scene.attend-de #lancer-de { margin: auto 0 1rem; }
-    /* Très agrandi : le bouton suffit, la place va au dé. La consigne reste lue par un lecteur d'écran. */
-    :root:is([data-taille="200"], [data-taille="250"]) .scene.attend-de #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* Très agrandie, la consigne reste assez petite pour laisser la place au dé. */
+    .scene.attend-de #roule { font-size: min(1rem, 7vmin); line-height: 1.3; }
     /* « Ses trois sons » a plus à montrer : l'image lui laisse un peu de place. */
     .scene:not(.sans-titre) { --haut-scene: 35vh; --haut-scene: 35svh; }
     .scene:not(.sans-titre) #titre { margin-bottom: 0.3rem; }
@@ -146,7 +144,7 @@
     .scene #plateau { grid-column: 1; grid-row: 1 / 5; align-self: start; margin: 0; }
     .scene #titre, .scene #recit, .scene #choix, .scene #outils { grid-column: 2; }
     .scene #titre { grid-row: 1; } .scene #recit { grid-row: 2; } .scene #choix { grid-row: 3; } .scene #outils { grid-row: 4; }
-    .scene.attend-de #roule { grid-column: 2; grid-row: 2; align-self: end; } .scene #lancer-de { grid-column: 2; grid-row: 3; }
+    .scene.attend-de #roule { grid-column: 2; grid-row: 2; align-self: end; }
     .scene button { scroll-margin-top: 12px; }
     :root[data-taille="100"] .scene, :root[data-taille="125"] .scene { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
     :root[data-taille="200"] .scene, :root[data-taille="250"] .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
@@ -174,10 +172,11 @@
   <!-- Décoratif : le récit dit déjà tout, le lecteur d'écran l'ignore. -->
   <div id="cadre" aria-hidden="true" hidden><img id="illustration" alt=""><canvas id="toile" width="1200" height="900" hidden></canvas></div>
   <div id="tapis" aria-hidden="true" hidden></div>
+  <!-- Posé sur le dé par des3d.js : le dé est le bouton. -->
+  <button type="button" id="lancer-de" aria-label="Lancer le dé" hidden></button>
   </div>
   <h1 id="titre"></h1>
   <p id="roule" class="discret" tabindex="-1" hidden>Les dés roulent…</p>
-  <button type="button" id="lancer-de" hidden>Lancer le dé</button>
   <div id="recit" tabindex="-1"></div>
   <div id="choix"></div>
   <div id="outils" hidden>

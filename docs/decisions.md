@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 30/12/2026 | Plus de case « Lancer le dé » à l'écran : le dé est lui-même le bouton. Réglage « Lancer du dé » : « Avec le dé » (au départ ; glisser, ou appuyer dessus) ou « Automatique ». Appuyer à côté du dé ne fait rien. |
 | 30/12/2026 | Le dé peut rouler sur toute l'image, y compris par-dessus les compteurs du haut. Il ne s'arrête jamais sur le visage d'un ennemi : il finit à sa gauche, à sa droite ou sous ses pieds. |
 | 30/12/2026 | Le dé part à la même vitesse dans toutes les directions. |
 | 29/12/2026 | Le dé lancé ralentit régulièrement jusqu'à l'arrêt, sans coup de frein en arrivant sur l'image. |
