@@ -100,9 +100,20 @@ async function faireEntendre(e, moi, attente, forcer) {
   if (moi === numero) { await lireChoix(e, moi, forcer); }
 }
 
+// Un bruit entre deux phrases : celle qui le situe et celle qui le décrit.
+function bruitDecrit(lignes, i) { return !!(lignes[i] && lignes[i].son && estTexte(lignes[i - 1]) && estTexte(lignes[i + 1])); }
+
 function ecrireLignes(e) {
   el.recit.textContent = '';
   e.lignes.forEach(function (l, i) {
+    // Voix coupée : « À gauche. », son bruit et sa description forment un seul bouton, qui joue le bruit.
+    if (!avecVoix() && bruitDecrit(e.lignes, i)) {
+      var bruit = bouton(phrase(e.lignes[i - 1]) + ' ' + phrase(e.lignes[i + 1]), function () { jouerLigneSonore(l); }, null);
+      bruit.className = 'son';
+      el.recit.appendChild(bruit);
+      return;
+    }
+    if (!avecVoix() && (bruitDecrit(e.lignes, i + 1) || bruitDecrit(e.lignes, i - 1))) { return; }
     // Voix coupée : la phrase qui explique un son de la créature est elle-même le bouton qui le joue.
     var son = e.lignes[i - 1];
     if (!avecVoix() && son && son.signe && estTexte(l)) {
@@ -165,7 +176,7 @@ function ecrireChoix(e) {
   // Avec un lecteur d'écran, les sons d'un récit ont chacun leur bouton : ils ne couvrent pas la lecture.
   if (!avecVoix()) {
     e.lignes.forEach(function (l, i) {
-      if (estTexte(l) || l.voix || l.signe) { return; }   // les signes ont leur bouton dans le récit
+      if (estTexte(l) || l.voix || l.signe || bruitDecrit(e.lignes, i)) { return; }   // les signes ont leur bouton dans le récit
       var avant = e.lignes[i - 1], repere = l.son && typeof avant === 'string' ? avant : e.lignes[i + 1];
       el.choix.appendChild(bouton('Écouter : ' + texte(repere), function () { jouerLigneSonore(l); }, null));
     });
@@ -194,6 +205,7 @@ export function afficher(e, options) {
   el.ecran.classList.toggle('sans-titre', /^creature\./.test(e.titre));
   ecrireLignes(e);
   ecrireChoix(e);
+  ajusterImage();   // avant les dés : ils s'arrêtent en bas de l'image, qui ne doit plus bouger ensuite
 
   function montrer() {
     occupe = false;
@@ -202,6 +214,7 @@ export function afficher(e, options) {
     el.ecran.classList.remove('roule');
     el.roule.hidden = true;
     var suite = o.apresDes ? o.apresDes() : null;
+    ajusterImage();
     var attente = 0;
     e.evenements.forEach(function (ev) { attente = Math.max(attente, jouerEvenement(ev, suite ? suite.retard : 0)); });
     if (o.focus !== undefined) {
@@ -239,6 +252,18 @@ export function afficher(e, options) {
       .then(function () { el.tapis.classList.remove('grand'); if (actuel === e) { montrer(); } });
   }
 }
+
+// Si le texte et les boutons dépassent un peu de l'écran, l'image se réduit juste assez pour les montrer en
+// entier, sans descendre sous 24 % de la hauteur (22 % dans un lieu, où le décor n'apprend rien). Au-delà (texte très agrandi), la page défile.
+function ajusterImage() {
+  el.ecran.style.removeProperty('--haut-scene');
+  if (!el.ecran.classList.contains('scene') || !matchMedia('(max-aspect-ratio: 1/1)').matches) { return; }
+  var trop = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  if (trop <= 0) { return; }
+  var image = document.getElementById('plateau').offsetHeight;
+  el.ecran.style.setProperty('--haut-scene', Math.min(image, Math.max(Math.round(document.documentElement.clientHeight * (el.ecran.classList.contains('lieu') ? 0.22 : 0.24)), image - trop)) + 'px');
+}
+window.addEventListener('resize', function () { if (!occupe) { ajusterImage(); } });
 
 function hauteurImage() { return document.getElementById('cadre').offsetHeight; }
 

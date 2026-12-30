@@ -77,6 +77,7 @@ document.addEventListener('keydown', toucheDeCouverture);
 function miseEnScene(oui, lieu) {
   $('ecran').classList.toggle('scene', oui);
   $('ecran').classList.toggle('lieu', !!lieu);
+  $('ecran').classList.remove('sans-image');
   $('ecran').parentNode.classList.toggle('en-scene', oui);
 }
 
@@ -252,7 +253,7 @@ function image(evenements) {
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
   }
-  if (!id || !reglage('illustrations')) { $('cadre').hidden = true; miseEnScene(false); Animation.arreter(); return { retard: 0 }; }
+  if (!id || !reglage('illustrations')) { $('cadre').hidden = true; miseEnScene(false); $('ecran').classList.add('sans-image'); Animation.arreter(); return { retard: 0 }; }
   var fiche = CREATURES[id], phase = null;
   evenements.forEach(function (ev) { phase = PHASES[ev.nom] || phase; if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
   $('cadre').hidden = false;
