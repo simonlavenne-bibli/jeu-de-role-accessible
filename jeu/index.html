@@ -149,6 +149,22 @@
     :root[data-taille="100"] .scene, :root[data-taille="125"] .scene { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
     :root[data-taille="200"] .scene, :root[data-taille="250"] .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   }
+  /* PENDANT LA PARTIE, SANS IMAGE : mêmes tailles qu'en combat, et les compteurs du héros sur une ligne. */
+  .sans-image { display: flex; flex-direction: column; min-height: calc(100vh - 1rem); min-height: calc(100svh - 1rem); }
+  main:has(.sans-image) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .sans-image #compteurs { margin-bottom: 0.4rem; }
+  .sans-image .compteur { padding: 0.1rem 0.5rem; }
+  .sans-image .compteur span, .sans-image .compteur .valeur { display: inline; margin-right: 0.3rem; }
+  .sans-image .compteur .valeur { font-size: 1.4rem; }
+  .sans-image #extra-heros { white-space: normal; }
+  .sans-image h1 { margin-bottom: 0.4rem; }
+  .sans-image #recit { flex: 1 0 auto; margin-bottom: 0.3rem; font-size: 1.2rem; line-height: 1.4; }
+  .sans-image #recit p, .sans-image #recit .son { margin-bottom: 0.4rem; }
+  .sans-image #recit .son { min-height: 3rem; padding: 0.3rem 0.6rem; }
+  .sans-image #choix { gap: 0.5rem; margin: 0 0 0.6rem; }
+  .sans-image #choix button { min-height: 3rem; padding: 0.4rem 0.6rem; }
+  .sans-image #outils { display: flex; flex-flow: row wrap; gap: 0.4rem; }
+  .sans-image #outils button { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.2rem 0.3rem; font-size: 0.95rem; }
   [hidden] { display: none !important; }
 </style>
 </head>
