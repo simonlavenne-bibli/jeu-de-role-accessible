@@ -114,6 +114,7 @@
   .scene button { scroll-margin-top: calc(var(--haut-scene) + 1rem); }
   /* Le dé roule sur l'animation et s'arrête contre le bord droit (des3d.js). */
   .scene #tapis.tapis-des { position: absolute; z-index: 1; inset: 0; height: auto; margin: 0; border: 0; pointer-events: none; }
+  .scene.roule #tapis.tapis-des { z-index: 3; }   /* il roule par-dessus les compteurs, qui repassent devant à l'arrêt */
   /* Le dé attend d'être lancé : le doigt le déplace, sans faire défiler la page. */
   .scene #tapis.attend { pointer-events: auto; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* « grand » : le tapis descend jusqu'en bas de l'écran. Il commence au même coin que l'image : à la fin du

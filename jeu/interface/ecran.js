@@ -235,20 +235,12 @@ export function afficher(e, options) {
     el.roule.hidden = false;
     el.roule.focus({ preventScroll: true });
     // Sur une image, le dé s'arrête contre un bord, pour la laisser voir.
-    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene'), geste: geste, cible: grand ? hauteurImage() : 0, obstacles: compteursSurLImage() })
+    Des3D.lancer(el.tapis, e.des, { bord: el.ecran.classList.contains('scene'), geste: geste, cible: grand ? hauteurImage() : 0 })
       .then(function () { el.tapis.classList.remove('grand'); if (actuel === e) { montrer(); } });
   }
 }
 
 function hauteurImage() { return document.getElementById('cadre').offsetHeight; }
-
-// La place des compteurs dans l'image : le dé s'arrête contre eux au lieu de passer dessous.
-function compteursSurLImage() {
-  var t = el.tapis.getBoundingClientRect();
-  return Array.prototype.map.call(el.compteurs.children, function (c) { return c.getBoundingClientRect(); })
-    .filter(function (r) { return r.width; })
-    .map(function (r) { return { gauche: r.left - t.left, droite: r.right - t.left, bas: r.bottom - t.top }; });
-}
 
 // Qui joue avec l'écran lance lui-même les dés du héros. À l'oreille ou avec un lecteur d'écran, ils
 // partent tout seuls : le glissement d'un doigt y sert déjà à parcourir l'écran.
