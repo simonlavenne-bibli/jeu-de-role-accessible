@@ -123,7 +123,7 @@ function valider() {
 function autres(rang, focus) {
   var tous = listeDesReglages();
   function trouver(noms) { return tous.filter(function (r) { return noms.indexOf(r.texte) >= 0; }); }
-  var ecrans = ['images', 'mouvements', 'des', 'vibrations', 'double', 'bruitages', 'musique']
+  var ecrans = ['images', 'mouvements', 'des', 'lancer', 'vibrations', 'double', 'bruitages', 'musique']
     .filter(function (nom) { return nom !== 'double' || reglage('jeu-voix'); })   // n'agit qu'avec la voix du jeu
     .map(function (nom) { return { titre: 'reglage.' + nom, ligne: 'explique.' + nom, reglages: trouver(['reglage.' + nom]) }; })
     .filter(function (x) { return x.reglages.length; });

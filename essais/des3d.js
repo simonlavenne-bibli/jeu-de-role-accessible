@@ -217,11 +217,12 @@
 
   /**
    * Pose un ou plusieurs dés sur le tapis, sans montrer leur valeur, et attend que le joueur les lance :
-   * glisser dans une direction, ou un simple appui. L'image entière répond : il ne faut pas viser.
+   * glisser dans une direction, ou un simple appui sur le dé. Le glissement compte partout : il ne faut pas viser.
    * Le geste ne change jamais le résultat, déjà tiré par le jeu.
    * @param {object} [options]  cible : hauteur de l'image, si le tapis descend plus bas qu'elle ; le dé attend alors
-   *                            en bas de l'écran, sous le pouce, juste au-dessus du bouton
-   *                            bouton : le bouton qui lance aussi le dé ; un glissement commencé dessus compte
+   *                            en bas de l'écran, sous le pouce
+   *                            bouton : le bouton « Lancer le dé », posé sur le dé. Appuyer dessus lance le dé ;
+   *                            à côté, seul un glissement compte : un doigt posé par erreur ne lance rien
    * @returns {{ geste: Promise, lancer: function }}  geste : à passer à lancer() ; lancer : pour un bouton
    */
   function attendre(tapis, nombre, options) {
@@ -231,8 +232,16 @@
     var taille = tailleDuDe(tapis, nombre, cible);
     // Au milieu, devant le joueur : il y a de la place pour lancer de chaque côté.
     var depart = [(tapis.clientWidth - nombre * taille * 1.2 + taille * 0.2) / 2, tapis.clientHeight - taille * 1.7];
-    // Rien entre le dé et l'image : le bouton est dessous, et l'éloigne du bord, où l'iPhone prend le glissement pour lui.
-    if (cible) { depart[1] = bouton.getBoundingClientRect().top - tapis.getBoundingClientRect().top - taille * 1.55; }
+    // Assez loin du bord : tout en bas, l'iPhone prend le glissement pour lui.
+    if (cible) { depart[1] = tapis.clientHeight - taille * 1.2 - 48; }
+    if (bouton) {
+      // Un peu plus large que le dé, pour le trouver facilement.
+      var marge = taille * 0.32;
+      bouton.style.left = depart[0] - marge + 'px';
+      bouton.style.top = depart[1] - marge + 'px';
+      bouton.style.width = nombre * taille * 1.2 - taille * 0.2 + marge * 2 + 'px';
+      bouton.style.height = taille + marge * 2 + 'px';
+    }
     var place = depart.slice();
     tapis.style.perspectiveOrigin = cible ? '50% ' + (depart[1] - taille) + 'px' : '50% 20%';
     var des = [];
@@ -253,7 +262,7 @@
     function point(e) { return [e.clientX, e.clientY, e.timeStamp]; }
     function appui(e) {
       if (trace || (e.button !== undefined && e.button > 0)) { return; }
-      if (e.currentTarget === tapis) { e.preventDefault(); }   // un simple appui sur le bouton reste un clic
+      e.preventDefault();
       trace = [point(e)];
       doigt = true;
       tapis.classList.add('tenu');
@@ -276,7 +285,7 @@
       if (!trace) { return; }
       trace.push(point(e));
       var c = trace[0], d = trace[trace.length - 1];
-      if (Math.hypot(d[0] - c[0], d[1] - c[1]) < 12) { if (e.currentTarget === tapis) { lancerDe(null); } else { annule(); } return; }
+      if (Math.hypot(d[0] - c[0], d[1] - c[1]) < 12) { if (bouton && e.currentTarget === tapis) { annule(); } else { lancerDe(null); } return; }
       partir();
     }
     function partir() {

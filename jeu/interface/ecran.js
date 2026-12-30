@@ -17,7 +17,7 @@ import { texte } from '../contenu/textes.js';
 import { tirerVariante } from '../../essais/combats/interface/signes-sonores.js';
 import { jouerSigne, taireSigne, chargerSons } from './sons-creatures.js';
 import { jouerBruit, jouerEvenement } from './bruits.js';
-import { reglage } from './reglages.js';
+import { reglage, peutLancer, lancerAuto } from './reglages.js';
 import { lire } from './memoire.js';
 
 var DELAI_LECTEUR = 1300;   // laisse le lecteur d'écran dire « Écoute » avant le son
@@ -242,14 +242,14 @@ export function afficher(e, options) {
 
 function hauteurImage() { return document.getElementById('cadre').offsetHeight; }
 
-// Qui joue avec l'écran lance lui-même les dés du héros. À l'oreille ou avec un lecteur d'écran, ils
-// partent tout seuls : le glissement d'un doigt y sert déjà à parcourir l'écran.
+// Qui joue avec l'écran lance lui-même les dés du héros, sauf s'il a choisi le lancer automatique.
 function deLanceParLeJoueur(e) {
-  return el.ecran.classList.contains('scene') && ['vue', 'agrandi'].indexOf(lire('jeu-mode', '')) >= 0 && !reglage('jeu-double', 'non') &&
+  return el.ecran.classList.contains('scene') && peutLancer() && !lancerAuto() &&
     !e.lignes.some(function (l) { return typeof l === 'string' && l.indexOf('de.creature.') === 0; });
 }
 
-// Le dé attend sur l'image. Le résultat reste caché, y compris pour un lecteur d'écran.
+// Le dé attend. Il est lui-même le bouton « Lancer le dé », posé sur lui et transparent : on le fait glisser,
+// on appuie dessus, ou on le lance au clavier. Le résultat reste caché, y compris pour un lecteur d'écran.
 function attendreLeLancer(e, moi, rouler) {
   var b = el['lancer-de'], attente;
   el.ecran.classList.add('attend-de');
