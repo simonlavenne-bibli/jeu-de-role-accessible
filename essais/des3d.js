@@ -15,6 +15,9 @@
 
   var DUREE = 1500;   // durée d'un lancer, en millisecondes
   var REBONDS = 3;    // nombre de rebonds sur la table
+  // Sur une image, la vitesse de départ est la même dans toutes les directions : c'est la durée qui suit la
+  // longueur du chemin. En pixels par seconde, pour un tapis large comme un téléphone.
+  var VITESSE = 700, LARGEUR_TELEPHONE = 374;
 
   // Styles du tapis et des dés, ajoutés une seule fois à la page.
   var style = document.createElement('style');
@@ -127,13 +130,13 @@
   }
 
   // Tous les chocs d'un dé, calés sur ses rebonds (voir hauteur()).
-  function programmerSon(debut, duree, pan) {
-    for (var k = 1; k <= REBONDS; k += 1) {
-      var t = k / (REBONDS + 1);
+  function programmerSon(debut, duree, pan, rebonds) {
+    for (var k = 1; k <= rebonds; k += 1) {
+      var t = k / (rebonds + 1);
       choc(debut + t * duree + entre(0, 0.01), 1 - t * 0.7, pan);
     }
     // Le dé roule après le dernier rebond : petits chocs de plus en plus espacés.
-    var instant = REBONDS / (REBONDS + 1);
+    var instant = rebonds / (rebonds + 1);
     var pas = 0.035;
     while (instant < 0.97) {
       instant += pas;
@@ -152,10 +155,10 @@
 
   // Hauteur au-dessus de la table : des rebonds de plus en plus petits,
   // puis le dé reste posé et roule jusqu'à l'arrêt.
-  function hauteur(p) {
-    var fin = REBONDS / (REBONDS + 1);
+  function hauteur(p, rebonds) {
+    var fin = rebonds / (rebonds + 1);
     if (p >= fin) { return 0; }
-    var phase = p * (REBONDS + 1);
+    var phase = p * (rebonds + 1);
     var k = Math.floor(phase);
     return Math.sin((phase - k) * Math.PI) * Math.pow(0.45, k);
   }
@@ -168,8 +171,8 @@
   }
 
   /**
-   * Le chemin du dé, dans le sens du geste, en lignes droites d'un rebond à l'autre. Il va jusqu'au bord visé ;
-   * s'il le touche plus haut que le sol de l'image, il rebondit et redescend en roulant : il finit toujours
+   * Le chemin du dé, dans le sens du geste, en lignes droites d'un rebond à l'autre. Il va jusqu'au bord visé,
+   * y rebondit, et redescend en roulant : il finit toujours
    * en bas de l'image, aux pieds de la créature, jamais sur son visage. Lancé vers le bas, il rebondit
    * d'abord sur « sol », le bas de l'écran.
    * p, v : départ et direction ; demi : la moitié de la largeur du dé ; tout se mesure au centre du dé.
@@ -189,15 +192,30 @@
     var cote = v[0] > 0 ? largeur - demi : demi;
     var yCote = v[0] ? q[1] - monte / Math.abs(v[0]) * Math.abs(cote - q[0]) : -Infinity;
     var parLeCote = yCote > demi;
-    if (parLeCote) { x = cote; y = Math.min(bas, yCote); }                       // il touche d'abord le côté
-    else { x = borne(q[0] + v[0] / monte * (q[1] - demi)); y = demi; }           // il touche d'abord le haut
-    y = Math.max(y, plafond(x));
+    var sens = v[0] > 0 ? 1 : -1;
+    if (parLeCote && monte > Math.abs(v[0]) * 0.2) {
+      // Il touche un côté : il y rebondit, continue à monter en revenant un peu vers le milieu, puis redescend.
+      points.push([cote, yCote]);
+      var pente = Math.min(1, Math.abs(v[0]) / monte) * 0.18;
+      var haute = plafond(borne(cote - sens * (yCote - demi) * pente));
+      y = Math.min(yCote, haute);
+      x = borne(cote - sens * (yCote - y) * pente);
+      y = Math.min(yCote, Math.max(y, plafond(x)));
+      points.push([x, y]);
+      // Lancé vers un côté, il finit de ce côté.
+      x -= sens * Math.max(0, bas - y) * pente;
+      points.push([sens > 0 ? Math.max(largeur / 2, x) : Math.min(largeur / 2, x), bas]);
+      return points;
+    }
+    if (parLeCote) { points.push([cote, bas]); return points; }                  // presque à plat : droit vers le côté
+    x = borne(q[0] + v[0] / monte * (q[1] - demi));                              // il touche d'abord le haut
+    y = plafond(x);
     points.push([x, y]);
     var chute = bas - y;
     if (chute > 3) {
-      // Contre un côté, il repart un peu vers le milieu ; contre le haut, il continue dans le même sens.
-      var sens = parLeCote ? (v[0] > 0 ? -1 : 1) : Math.abs(v[0]) > monte * 0.05 ? (v[0] > 0 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
-      points.push([borne(x + sens * chute * (parLeCote ? 0.2 : 0.35)), bas]);
+      // Il redescend en continuant dans le même sens.
+      if (Math.abs(v[0]) <= monte * 0.05) { sens = Math.random() < 0.5 ? -1 : 1; }
+      points.push([borne(x + sens * chute * 0.35), bas]);
     }
     return points;
   }
@@ -239,11 +257,13 @@
     var finir;
     var promesse = new Promise(function (r) { finir = r; });
     var trace = null;   // positions du doigt : [x, y, instant]
+    var doigt = false;  // le doigt touche encore l'écran, même si le dé est déjà parti
     function point(e) { return [e.clientX, e.clientY, e.timeStamp]; }
     function appui(e) {
       if (trace || (e.button !== undefined && e.button > 0)) { return; }
       if (e.currentTarget === tapis) { e.preventDefault(); }   // un simple appui sur le bouton reste un clic
       trace = [point(e)];
+      doigt = true;
       tapis.classList.add('tenu');
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { /* sans importance */ }
     }
@@ -251,30 +271,37 @@
       if (!trace) { return; }
       trace.push(point(e));
       var c = trace[0], d = trace[trace.length - 1];
-      // Le dé suit le doigt sur une courte distance : il lui reste ensuite du chemin à parcourir.
-      var dx = d[0] - c[0], dy = d[1] - c[1], frein = Math.min(1, taille * (cible ? 2.2 : 1.2) / (Math.hypot(dx, dy) || 1));
+      // Le dé suit le doigt sur une courte distance, puis il part : le doigt n'a pas besoin de se lever.
+      // (Il attendait auparavant le doigt sur place, ce qui le faisait s'arrêter au milieu de sa course.)
+      var dx = d[0] - c[0], dy = d[1] - c[1], elan = taille * (cible ? 1.5 : 1.2), frein = Math.min(1, elan / (Math.hypot(dx, dy) || 1));
       place = [Math.max(0, Math.min(tapis.clientWidth - taille, depart[0] + dx * frein)),
                Math.max(0, Math.min(tapis.clientHeight - taille, depart[1] + dy * frein))];
       poser();
+      if (frein < 1) { partir(); }
     }
     function leve(e) {
+      doigt = false;
       if (!trace) { return; }
       trace.push(point(e));
       var c = trace[0], d = trace[trace.length - 1];
       if (Math.hypot(d[0] - c[0], d[1] - c[1]) < 12) { if (e.currentTarget === tapis) { lancerDe(null); } else { annule(); } return; }
+      partir();
+    }
+    function partir() {
+      var c = trace[0], d = trace[trace.length - 1];
       // La direction des 100 derniers millièmes de seconde ; doigt arrêté avant de lâcher : celle de tout le geste.
       var recent = trace.filter(function (q) { return d[2] - q[2] <= 100; })[0];
       if (Math.hypot(d[0] - recent[0], d[1] - recent[1]) < 8) { recent = c; }
       lancerDe([d[0] - recent[0], d[1] - recent[1]]);
     }
-    function annule() { trace = null; tapis.classList.remove('tenu'); place = depart.slice(); poser(); }   // geste interrompu par le téléphone
+    function annule() { trace = null; doigt = false; tapis.classList.remove('tenu'); place = depart.slice(); poser(); }   // geste interrompu par le téléphone
     var ecoutes = { pointerdown: appui, pointermove: glisse, pointerup: leve, pointercancel: annule };
     var zones = bouton ? [tapis, bouton] : [tapis];
     zones.forEach(function (z) { Object.keys(ecoutes).forEach(function (n) { z.addEventListener(n, ecoutes[n]); }); });
     // Sur iPhone, « touch-action » ne suffit pas toujours : la page glissait à la place du dé. On retient donc
     // le défilement tant que le dé attend : partout si la page tient dans l'écran, sinon sur le dé et le bouton.
     function retenir(e) {
-      if (!tapis.classList.contains('attend') || !tapis.clientHeight) { document.removeEventListener('touchmove', retenir); return; }
+      if (!doigt && (!tapis.classList.contains('attend') || !tapis.clientHeight)) { document.removeEventListener('touchmove', retenir); return; }
       var tient = document.documentElement.scrollHeight <= window.innerHeight + 2;
       if (e.cancelable && (trace || (tient && e.touches.length === 1))) { e.preventDefault(); }
     }
@@ -282,9 +309,16 @@
 
     function lancerDe(direction) {
       zones.forEach(function (z) { Object.keys(ecoutes).forEach(function (n) { z.removeEventListener(n, ecoutes[n]); }); });
-      document.removeEventListener('touchmove', retenir);
+      // Si le doigt glisse encore, la page ne doit pas se mettre à défiler avec lui.
+      if (doigt) { FIN_DU_DOIGT.forEach(function (n) { document.addEventListener(n, relacher); }); } else { relacher(); }
       tapis.classList.remove('attend', 'tenu');
       finir({ depart: place, direction: direction });
+    }
+    var FIN_DU_DOIGT = ['touchend', 'touchcancel', 'pointerup', 'pointercancel'];
+    function relacher() {
+      doigt = false;
+      document.removeEventListener('touchmove', retenir);
+      FIN_DU_DOIGT.forEach(function (n) { document.removeEventListener(n, relacher); });
     }
     return { geste: promesse, lancer: function () { lancerDe(null); } };
   }
@@ -317,7 +351,7 @@
       // touche le bord sans être coupé.
       var grossi = 700 / (700 - taille / 2);
       var demi = taille * 0.57 * grossi + 2;
-      var points = null, longueurs = null, chemin = 0, but = null, oeil = null, duree = DUREE;
+      var points = null, longueurs = null, chemin = 0, but = null, oeil = null, duree = DUREE, rebonds = REBONDS;
       var depart = geste.depart ? [geste.depart[0] + taille / 2, geste.depart[1] + taille / 2] : [-taille * 1.2, haut * 0.35];
       if (bord) {
         // Sans direction (appui, bouton, lancer automatique) : vers la droite, jusqu'en bas.
@@ -325,7 +359,8 @@
         but = points[points.length - 1];
         longueurs = points.slice(1).map(function (b, i) { return Math.hypot(b[0] - points[i][0], b[1] - points[i][1]); });
         chemin = longueurs.reduce(function (a, b) { return a + b; }, 0);
-        duree = DUREE * Math.max(1, Math.min(1.5, chemin / 400));   // un long chemin prend un peu plus de temps
+        duree = 2000 * chemin / (VITESSE * Math.max(1, largeur / LARGEUR_TELEPHONE));   // il freine régulièrement : 2 × chemin / vitesse
+        rebonds = Math.max(1, Math.min(REBONDS, Math.round(duree / 450)));               // un chemin court laisse moins de place aux rebonds
         oeil = [but[0] + (largeur / 2 - but[0]) * 0.4, but[1] + (haut / 2 - but[1]) * 0.4];
       }
       tapis.style.perspectiveOrigin = bord ? oeil[0] + 'px ' + oeil[1] + 'px' : '';
@@ -379,7 +414,7 @@
         var e = bord ? freine(p) : ralenti(p);
         var x = d.depart[0] + (d.fin[0] - d.depart[0]) * e;
         var y = d.depart[1] + (d.fin[1] - d.depart[1]) * e;
-        var h = hauteur(p) * taille * 1.2;
+        var h = hauteur(p, rebonds) * taille * 1.2 * rebonds / REBONDS;
         var reste = 1 - e;
         if (bord) {
           // Vu d'en haut : un rebond rapproche le dé de l'œil, sans le dévier de sa route.
@@ -415,7 +450,7 @@
         var maintenant = audio.currentTime + 0.02;
         des.forEach(function (d) {
           programmerSon(maintenant + d.decalage * duree / 1000, (1 - d.decalage) * duree / 1000,
-            (d.fin[0] + taille / 2) / largeur * 2 - 1);
+            (d.fin[0] + taille / 2) / largeur * 2 - 1, rebonds);
         });
         // Un choc à chaque rebond contre un bord.
         for (var n = 1, fait = 0; bord && n < longueurs.length; n += 1) {

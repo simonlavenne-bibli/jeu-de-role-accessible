@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 30/12/2026 | Le dé part à la même vitesse dans toutes les directions. |
 | 29/12/2026 | Le dé lancé ralentit régulièrement jusqu'à l'arrêt, sans coup de frein en arrivant sur l'image. |
 | 29/12/2026 | Sur téléphone tenu droit, le bouton « Lancer le dé » est sous le dé, jamais entre le dé et l'image : il ne barre pas le lancer. |
 | 29/12/2026 | Le dé ne s'arrête jamais sur le visage de la créature : lancé vers le haut, il rebondit et redescend en roulant jusqu'à ses pieds, en bas de l'image. |
