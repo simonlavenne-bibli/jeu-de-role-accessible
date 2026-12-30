@@ -244,12 +244,14 @@ var DECOR = 'images/commun/decor.webp';
 function image(evenements) {
   var id = partie.combat ? partie.combat.creature : (evenements[0] && evenements[0].creature);
   // Hors combat, dans un lieu : le décor des catacombes, pour que le dé roule aussi sur une image.
-  if (!id && reglage('illustrations') && /^(lieu\.|titre\.resultat)/.test(partie.ecran.titre)) {
+  // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
+  var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });
+  if (!id && reglage('illustrations') && (fuite || /^(lieu\.|titre\.resultat)/.test(partie.ecran.titre))) {
     Animation.arreter();
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
     if ($('illustration').getAttribute('src') !== DECOR) { $('illustration').src = DECOR; }
-    miseEnScene(true, true);
+    miseEnScene(true, !fuite);   // même hauteur d'image avant et après la fuite : le dé ne bouge pas
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
   }

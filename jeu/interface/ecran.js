@@ -261,7 +261,7 @@ function ajusterImage() {
   var trop = document.documentElement.scrollHeight - document.documentElement.clientHeight;
   if (trop <= 0) { return; }
   var image = document.getElementById('plateau').offsetHeight;
-  el.ecran.style.setProperty('--haut-scene', Math.min(image, Math.max(Math.round(document.documentElement.clientHeight * (el.ecran.classList.contains('lieu') ? 0.22 : 0.24)), image - trop)) + 'px');
+  el.ecran.style.setProperty('--haut-scene', Math.min(image, Math.max(Math.round(document.documentElement.clientHeight * (el.ecran.classList.contains('lieu') ? 0.22 : 0.24)), image - trop - 1)) + 'px');
 }
 window.addEventListener('resize', function () { if (!occupe) { ajusterImage(); } });
 
