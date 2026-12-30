@@ -178,10 +178,12 @@
    * p, v : départ et direction ; demi : la moitié de la largeur du dé ; tout se mesure au centre du dé.
    * Rend la liste des points.
    */
-  function tracer(p, v, largeur, haut, demi, obstacles, sol) {
+  function tracer(p, v, largeur, haut, demi, sol) {
     var bas = haut - demi, points = [p];
-    function plafond(x) {
-      return Math.min(bas, (obstacles || []).reduce(function (y, o) { return x + demi > o.gauche && x - demi < o.droite ? Math.max(y, o.bas + demi) : y; }, demi));
+    // Il finit à gauche ou à droite de la créature, jamais devant elle : le milieu de l'image reste libre.
+    function aCote(n, sens) {
+      var ecart = demi + largeur * 0.1;
+      return borne(sens > 0 ? Math.max(largeur / 2 + ecart, n) : Math.min(largeur / 2 - ecart, n));
     }
     function borne(n) { return Math.max(demi, Math.min(largeur - demi, n)); }
     if (v[1] > 0) {
@@ -197,26 +199,16 @@
       // Il touche un côté : il y rebondit, continue à monter en revenant un peu vers le milieu, puis redescend.
       points.push([cote, yCote]);
       var pente = Math.min(1, Math.abs(v[0]) / monte) * 0.18;
-      var haute = plafond(borne(cote - sens * (yCote - demi) * pente));
-      y = Math.min(yCote, haute);
+      y = Math.min(yCote, demi);
       x = borne(cote - sens * (yCote - y) * pente);
-      y = Math.min(yCote, Math.max(y, plafond(x)));
-      points.push([x, y]);
-      // Lancé vers un côté, il finit de ce côté.
-      x -= sens * Math.max(0, bas - y) * pente;
-      points.push([sens > 0 ? Math.max(largeur / 2, x) : Math.min(largeur / 2, x), bas]);
+      points.push([x, y], [aCote(x - sens * (bas - y) * pente, sens), bas]);
       return points;
     }
     if (parLeCote) { points.push([cote, bas]); return points; }                  // presque à plat : droit vers le côté
     x = borne(q[0] + v[0] / monte * (q[1] - demi));                              // il touche d'abord le haut
-    y = plafond(x);
-    points.push([x, y]);
-    var chute = bas - y;
-    if (chute > 3) {
-      // Il redescend en continuant dans le même sens.
-      if (Math.abs(v[0]) <= monte * 0.05) { sens = Math.random() < 0.5 ? -1 : 1; }
-      points.push([borne(x + sens * chute * 0.35), bas]);
-    }
+    // Il redescend en continuant dans le même sens.
+    if (Math.abs(v[0]) <= monte * 0.05) { sens = Math.random() < 0.5 ? -1 : 1; }
+    points.push([x, demi], [aCote(x + sens * (bas - demi) * 0.35, sens), bas]);
     return points;
   }
 
@@ -330,7 +322,6 @@
    * @param {object} [options]   bord: true   le dé finit sa course contre un bord : à droite en bas, ou selon le geste
    *                             geste        ce que rend attendre() : { depart: [x, y], direction: [dx, dy] }
    *                             cible        hauteur de l'image, si le tapis descend plus bas qu'elle
-   *                             obstacles    [{ gauche, droite, bas }] : compteurs posés en haut de l'image, à ne pas couvrir
    * @returns {Promise} résolue quand tous les dés sont arrêtés
    */
   function lancer(tapis, valeurs, options) {
@@ -355,7 +346,7 @@
       var depart = geste.depart ? [geste.depart[0] + taille / 2, geste.depart[1] + taille / 2] : [-taille * 1.2, haut * 0.35];
       if (bord) {
         // Sans direction (appui, bouton, lancer automatique) : vers la droite, jusqu'en bas.
-        points = geste.direction ? tracer(depart, geste.direction, largeur, haut, demi, o.obstacles, tapis.clientHeight) : [depart, [largeur - demi, haut - demi]];
+        points = geste.direction ? tracer(depart, geste.direction, largeur, haut, demi, tapis.clientHeight) : [depart, [largeur - demi, haut - demi]];
         but = points[points.length - 1];
         longueurs = points.slice(1).map(function (b, i) { return Math.hypot(b[0] - points[i][0], b[1] - points[i][1]); });
         chemin = longueurs.reduce(function (a, b) { return a + b; }, 0);
