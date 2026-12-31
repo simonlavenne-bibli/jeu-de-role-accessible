@@ -254,7 +254,7 @@ export function afficher(e, options) {
 }
 
 // Si le texte et les boutons dépassent un peu de l'écran, l'image se réduit juste assez pour les montrer en
-// entier, sans descendre sous 24 % de la hauteur (22 % dans un lieu, où le décor n'apprend rien ; 16 % devant deux portes, qui ont le plus de texte). Au-delà (texte très agrandi), la page défile.
+// entier, sans descendre sous 24 % de la hauteur (22 % dans un lieu, où le décor n'apprend rien ; 16 % devant deux portes et à la fin, qui ont le plus de texte). Au-delà (texte très agrandi), la page défile.
 function ajusterImage() {
   el.ecran.style.removeProperty('--haut-scene');
   if (!el.ecran.classList.contains('scene') || !matchMedia('(max-aspect-ratio: 1/1)').matches) { return; }
