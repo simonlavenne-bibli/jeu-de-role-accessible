@@ -1,7 +1,7 @@
 /** Acte 2 : sous la cathédrale. Même forme de fiche que dans acte1.js. */
 export default [
   {
-    id: 'hospice', titre: 'L\'infirmerie cachée', acte: 2, sonPorte: 'fioles',
+    id: 'hospice', titre: 'L\'infirmerie cachée', acte: 2, sonPorte: 'fioles', image: 'images/lieux/hospice.webp',
     porte: 'Du verre tinte, comme des fioles qu\'on frôle.',
     entree: 'Une infirmerie cachée sous l\'hospice. Des fioles, des draps propres, une table à sangles. Un gros livre est ouvert sur un pupitre.',
     choix: [
@@ -16,7 +16,7 @@ export default [
     ]
   },
   {
-    id: 'cloches', titre: 'La fosse aux cloches', acte: 2, sonPorte: 'cloche',
+    id: 'cloches', titre: 'La fosse aux cloches', acte: 2, sonPorte: 'cloche', image: 'images/lieux/cloches.webp',
     porte: 'Une vibration grave, longue, qui monte de la pierre.',
     entree: 'Tu arrives sous la tour, au pied d\'une fosse où dort une cloche fêlée. Une corde pend. Un escalier étroit grimpe dans le noir.',
     choix: [
@@ -31,7 +31,7 @@ export default [
     ]
   },
   {
-    id: 'cellule', titre: 'Les cellules', acte: 2, sonPorte: 'chaines',
+    id: 'cellule', titre: 'Les cellules', acte: 2, sonPorte: 'chaines', image: 'images/lieux/cellule.webp',
     porte: 'Une chaîne traîne sur le sol, puis s\'arrête.',
     entree: 'Un couloir de cellules, toutes vides sauf une. Derrière la grille, un jeune frère en robe déchirée lève la tête. Il a refusé de se taire, alors on l\'a enfermé.',
     choix: [
@@ -45,7 +45,7 @@ export default [
     ]
   },
   {
-    id: 'offrandes', titre: 'La chambre des offrandes', acte: 2, sonPorte: 'pieces',
+    id: 'offrandes', titre: 'La chambre des offrandes', acte: 2, sonPorte: 'pieces', image: 'images/lieux/offrandes.webp',
     porte: 'Des pièces roulent, puis plus rien.',
     entree: 'La chambre des offrandes. L\'or des pèlerins s\'entasse dans des coffres ouverts. Tant de richesse, et personne pour la garder.',
     choix: [

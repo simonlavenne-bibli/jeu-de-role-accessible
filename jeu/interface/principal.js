@@ -245,6 +245,7 @@ function compteurs() {
 }
 
 var DECOR = 'images/commun/decor.webp';
+$('illustration').addEventListener('load', function () { $('cadre').classList.remove('charge'); });
 // Dans un lieu, son dessin, champ « image » de sa fiche. Une action réussie peut en montrer un autre
 // (le cierge allumé). Sans dessin, ou ailleurs que dans un lieu : le décor des catacombes.
 function decorDuLieu() {
@@ -266,11 +267,13 @@ function image(evenements) {
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
     var dessin = fuite ? DECOR : decorDuLieu();
     if ($('illustration').getAttribute('src') !== dessin) { $('illustration').src = dessin; }
+    $('cadre').classList.toggle('charge', !$('illustration').complete || !$('illustration').naturalWidth);
     miseEnScene(true, !fuite);   // même hauteur d'image avant et après la fuite : le dé ne bouge pas
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
   }
   if (!id || !reglage('illustrations')) { $('cadre').hidden = true; miseEnScene(false); $('ecran').classList.add('sans-image'); Animation.arreter(); return { retard: 0 }; }
+  $('cadre').classList.remove('charge');
   var fiche = CREATURES[id], phase = null;
   evenements.forEach(function (ev) { phase = PHASES[ev.nom] || phase; if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
   $('cadre').hidden = false;

@@ -156,18 +156,19 @@ Mis à jour le 31 décembre 2026.
 - **Cause probable, pas confirmée** : iPhone met le son en pause (état « interrupted ») au verrouillage, à un appel ou à une alarme. Le jeu ne le réveillait que depuis l'état « suspended » : il restait muet jusqu'à la fin.
 - **Corrigé** dans `essais/audio.js`, commun à l'essai des combats : chaque appui réveille le son ; s'il reste bloqué une seconde, l'appui suivant refait le contexte audio. Les deux pannes, simulées dans Chrome, se réparent seules.
 
-### Un dessin par lieu (31 décembre, branche `decor-des-lieux`, à tester par Simon)
+### Un dessin par lieu (31 décembre, branches `decor-des-lieux` puis `dessins-sept-lieux`, à tester par Simon)
 
 - **Demande de Simon** : le dessin doit montrer ce que dit le texte. Tous les lieux montraient le décor des catacombes.
 - **La chapelle murée**, premier lieu dessiné : arche murée, fissure, autel gravé, cierge éteint. Le cierge s'allume à l'image quand on choisit de l'allumer.
 - **Où** : champ `image` dans la fiche du lieu, et dans la `reussite` d'une action pour changer de dessin (`decorDuLieu` dans `jeu/interface/principal.js`). Un lieu sans dessin garde le décor des catacombes. Fichiers dans `jeu/images/lieux/`, 1200 × 900 : garder le coin en haut à droite sans détail important (les compteurs), et le coin en bas à droite (le dé).
 - **Originaux** dans Canva : MAHfTIUzTDI (cierge éteint), MAHfTDMFG_g (cierge allumé). L'export a remplacé l'inscription par des lettres d'imprimerie : `outils/graver_autel.py` grave à la place des signes inventés.
 - **Vérifié** dans Chrome à 390 × 675 : entrée, cierge allumé, épreuve avec le dé, trois jeux de couleurs, sans défiler. **Pas vérifié** : sur un vrai iPhone.
-- **Reste** : l'ossuaire, le puits, le dortoir, l'infirmerie cachée, la fosse aux cloches, les cellules, la chambre des offrandes.
+- **Les sept autres lieux** ont aussi leur dessin. Originaux dans Canva : MAHfTgSiiCA (ossuaire), MAHfTq0ip6g (puits), MAHfTn_bsoc (dortoir), MAHfTiKKm54 (infirmerie), MAHfTmOtYts (cloches), MAHfTnIVjNw (cellules), MAHfTiYBdNY (offrandes). Vérifiés dans Chrome à 390 × 675, à l'entrée et avec le dé.
+- **Plus de cadre blanc pendant le chargement** : le temps de charger un dessin, le cadre prend la couleur du fond (classe `charge`).
 
 ## En cours
 
-- Test par Simon du dessin de la chapelle murée, avant les sept autres lieux.
+- Test par Simon des dessins des huit lieux.
 
 - Test par Simon des compagnons, avant l'étape de l'arrestation.
 
