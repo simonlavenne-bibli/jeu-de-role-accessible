@@ -10,16 +10,21 @@
  *
  * Un assaut : la créature annonce son intention par un son, le héros répond
  * (bonne réponse : 1 karma), lance un dé pour toucher, puis la créature attaque
- * et le bouclier répond. Mauvaise réponse : elle surprend le héros, son attaque part à coup sûr.
+ * et le bouclier répond. Il se brise après quelques coups arrêtés ; sans lui, il faut un 6 pour éviter le coup.
+ * Sans épée, toucher demande 1 de plus au dé, et un 6 ne compte pas double. Mauvaise réponse : elle surprend le héros, son attaque part à coup sûr.
  */
-import { CREATURES } from '../contenu/creatures/index.js';
+import { CREATURES, BOSS } from '../contenu/creatures/index.js';
 import { KARMA_MAX } from './outils.js';
 
 var REPONSES = { bondir: 'esquiver', proteger: 'attaquer', tourner: 'parer' };
 export var INTENTIONS = Object.keys(REPONSES);
-var SEUIL_BOUCLIER = 4;
+var SEUIL_BOUCLIER = 4, SEUIL_SANS_BOUCLIER = 6;
+var MALUS_MAINS = 1;       // à mains nues : ce qu'il faut de plus au dé pour toucher
+var VIE_AFFAIBLIE = 1;     // et ce que la créature a de points de vie en moins (pas le démon)
 
 function chiffres(c) { return CREATURES[c.p.combat.creature].chiffres; }
+function seuilPourToucher(c) { return Math.min(6, chiffres(c).seuil + (c.h.epee ? 0 : MALUS_MAINS)); }
+function seuilPourParer(c) { return c.h.bouclier ? SEUIL_BOUCLIER : SEUIL_SANS_BOUCLIER; }
 function phrase(c, cle) { return 'creature.' + c.p.combat.creature + '.' + cle; }
 function variante(c, cle) {
   var n = CREATURES[c.p.combat.creature].textes[cle].length;
@@ -27,18 +32,19 @@ function variante(c, cle) {
 }
 
 export function commencer(c, creature) {
-  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie, tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
+  var affaiblie = !c.h.epee && creature !== BOSS;
+  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie - (affaiblie ? VIE_AFFAIBLIE : 0), tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
   arrivee(c, true);
 }
 
 function arrivee(c, premiere) {
-  var r = chiffres(c);
   c.titre(phrase(c, 'nom'));
   if (premiere) {
     c.evenement('arrivee', c.p.combat.creature);
     c.dire(phrase(c, 'arrivee'));
+    if (!c.h.epee) { c.dire(c.p.combat.creature === BOSS ? 'combat.mains' : 'combat.mains.affaiblie'); }
   }
-  c.dire('seuil.' + r.seuil, 'seuil-fuite.' + r.fuite);
+  c.dire('seuil.' + seuilPourToucher(c), 'seuil-fuite.' + chiffres(c).fuite);
   c.p.combat.phase = 'arrivee';
   c.proposer([['combattre', 'choix.combattre'], ['sons', 'choix.sons']]);
 }
@@ -76,9 +82,9 @@ function repondre(c, reponse) {
     k.surprise = true;
     c.dire('combat.' + k.intention + '.faux');
   }
-  var d = c.de(), seuil = chiffres(c).seuil;
+  var d = c.de(), seuil = seuilPourToucher(c);
   c.dire('de.heros.' + d);
-  if (d >= seuil) { toucher(c, d === 6 ? 2 : 1); return; }
+  if (d >= seuil) { toucher(c, d === 6 && c.h.epee ? 2 : 1); return; }
   if (!c.rattraper({ genre: 'attaque', de: d, seuil: seuil })) { manquer(c); }
 }
 
@@ -93,13 +99,13 @@ function toucher(c, degats) {
     return;
   }
   c.evenement('touche', k.creature);
-  c.dire(variante(c, 'touche'), 'creature.reste.' + k.vie);
+  c.dire(c.h.epee ? variante(c, 'touche') : 'mains.touche.' + (1 + Math.floor(c.tirer() * 2)), 'creature.reste.' + k.vie);
   auTourDeLaCreature(c);
 }
 
 function manquer(c) {
   c.evenement('rate', c.p.combat.creature);
-  c.dire(phrase(c, 'rate'));
+  c.dire(c.h.epee ? phrase(c, 'rate') : 'mains.rate');
   auTourDeLaCreature(c);
 }
 
@@ -124,27 +130,45 @@ function attaquer(c) {
     }
   }
   c.evenement('attaque', c.p.combat.creature);
-  c.dire(phrase(c, 'attaque'), 'combat.leve-bouclier');
+  c.dire(phrase(c, 'attaque'), c.h.bouclier ? 'combat.leve-bouclier' : 'combat.sans-bouclier');
   c.p.combat.phase = 'bouclier';
-  c.proposer([['bouclier', 'choix.bouclier']]);
+  c.proposer([['bouclier', c.h.bouclier ? 'choix.bouclier' : 'choix.eviter']]);
 }
 
 function lever(c) {
-  var d = c.de(), mortel = c.h.vie <= chiffres(c).degats;
+  // L'amulette arrête d'elle-même un coup mortel : inutile de proposer la chance.
+  var d = c.de(), seuil = seuilPourParer(c), mortel = c.h.vie <= chiffres(c).degats && !c.h.amulette;
   c.titre(phrase(c, 'nom'));
-  c.dire('de.bouclier.' + d);
-  if (d >= SEUIL_BOUCLIER) { parer(c); return; }
-  if (!c.rattraper({ genre: 'bouclier', de: d, seuil: SEUIL_BOUCLIER, grave: mortel, mortel: mortel })) { subir(c); }
+  c.dire((c.h.bouclier ? 'de.bouclier.' : 'de.heros.') + d);
+  if (d >= seuil) { parer(c); return; }
+  if (!c.rattraper({ genre: 'bouclier', de: d, seuil: seuil, grave: mortel, mortel: mortel })) { subir(c); }
 }
 
 function parer(c) {
-  c.evenement('parade', c.p.combat.creature);
-  c.dire(phrase(c, 'parade'));
+  if (!c.h.bouclier) {
+    c.evenement('evite', c.p.combat.creature);
+    c.dire('combat.evite');
+    finAssaut(c);
+    return;
+  }
+  // Chaque coup arrêté use le bouclier, et cela s'entend.
+  c.h.bouclier -= 1;
+  c.evenement(c.h.bouclier ? 'parade' : 'brise', c.p.combat.creature);
+  c.evenement('bouclier-' + c.h.bouclier);
+  c.dire(phrase(c, 'parade'), 'bouclier.use.' + c.h.bouclier);
   finAssaut(c);
 }
 
 function subir(c) {
   var degats = Math.min(chiffres(c).degats, 2);
+  if (c.h.amulette && c.h.vie <= degats) {
+    c.h.amulette = false;
+    c.evenement('evite', c.p.combat.creature);
+    c.evenement('amulette');
+    c.dire('combat.amulette');
+    finAssaut(c);
+    return;
+  }
   c.vie(-degats);
   if (!c.h.vie) {
     c.evenement('mort-heros', c.p.combat.creature);

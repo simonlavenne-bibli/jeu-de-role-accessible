@@ -196,8 +196,8 @@ function choisir(id) {
   // Une partie finie n'est plus à reprendre.
   if (partie.fin) { effacerPartie(); } else { garderPartie(partie, secondes); }
   // Premier combat du joueur : les règles d'abord, une seule fois (et de nouveau quand elles changent).
-  if (partie.combat && lire('jeu-regles-vues-2', 'non') === 'non') {
-    ecrire('jeu-regles-vues-2', 'oui');
+  if (partie.combat && lire('jeu-regles-vues-3', 'non') === 'non') {
+    ecrire('jeu-regles-vues-3', 'oui');
     regles(jouer, partie.combat.creature);
     return;
   }
@@ -205,8 +205,8 @@ function choisir(id) {
 }
 
 // PHASES : l'animation qui correspond à chaque événement, et le moment du choc (en secondes).
-var PHASES = { arrivee: ['arrivee', 0], touche: ['touche', 0.3], recu: ['recu', 0.55], parade: ['parade', 0.55], rate: ['rate', 0.3], mort: ['mort', 0.3], 'mort-heros': ['recu', 0.55] };
-var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], 'chance-reussie': [30, 40, 30], decouverte: [30] };
+var PHASES = { arrivee: ['arrivee', 0], touche: ['touche', 0.3], recu: ['recu', 0.55], parade: ['parade', 0.55], brise: ['brise', 0.55], evite: ['evite', 0.55], rate: ['rate', 0.3], mort: ['mort', 0.3], 'mort-heros': ['recu', 0.55] };
+var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30] };
 
 function jouer(sansDes) {
   dernierEcran = function () { jouer(true); };
@@ -237,7 +237,7 @@ function compteurs() {
     $('vie-creature').textContent = k.vie;
   }
   $('vie-heros').textContent = h.vie;
-  $('extra-heros').textContent = 'Karma ' + h.karma + '\nChance ' + h.chance;
+  $('extra-heros').textContent = 'Karma ' + h.karma + '\nChance ' + h.chance + '\nBouclier ' + h.bouclier;
 }
 
 var DECOR = 'images/commun/decor.webp';
@@ -267,6 +267,7 @@ function image(evenements) {
   var bouge = reglage('jeu-mouvements') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (fiche.animation) {
     Animation.reduire(!bouge);
+    Animation.equiper(partie.heros.epee, partie.heros.bouclier > 0);
     Animation.installer($('toile'), id, fiche.animation).then(function (prete) { if (prete && partie && !$('cadre').hidden) { Animation.jouer(phase && phase[0]); } }, function () {
       // Calques illisibles : l'illustration fixe prend le relais.
       $('toile').hidden = true; $('illustration').hidden = false; $('illustration').src = fiche.image;

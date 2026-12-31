@@ -8,6 +8,7 @@ export var VIE_MAX = 3;
 export var KARMA_MAX = 3;
 export var CHANCE_MAX = 5;
 export var SEUIL_CHANCE = 4;
+export var SOLIDITE = 3;   // coups que le bouclier arrête avant de se briser
 
 export function creerOutils(p) {
   var e = { titre: '', lignes: [], choix: [], evenements: [], des: [], signe: null };
@@ -18,7 +19,8 @@ export function creerOutils(p) {
     titre: function (id) { e.titre = id; },
     // Une ligne : l'identifiant d'une phrase, ou un son à faire entendre { son, cote } ou { signe, creature }.
     dire: function () { e.lignes.push.apply(e.lignes, arguments); },
-    evenement: function (nom, creature) { e.evenements.push({ nom: nom, creature: creature || null }); },
+    // mains : le héros n'a pas d'épée, ses coups font un autre bruit.
+    evenement: function (nom, creature) { e.evenements.push({ nom: nom, creature: creature || null, mains: !c.h.epee }); },
     signe: function (intention) { e.signe = intention; },
     // liste : [[identifiant du choix, identifiant de la phrase], …]
     proposer: function (liste) { e.choix = liste.map(function (x) { return { id: x[0], texte: x[1] }; }); },

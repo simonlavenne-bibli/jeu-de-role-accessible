@@ -26,6 +26,8 @@ export function jouerPartie(o) {
     else if (ids.includes('karma')) { id = 'karma'; }
     else if (ids.includes('chance')) { id = 'chance'; }
     else if (ids.includes('refuser')) { id = 'refuser'; }
+    // Un bouclier neuf si l'ancien va céder, sinon l'amulette.
+    else if (ids.includes('amulette')) { id = p.heros.bouclier <= 1 ? 'bouclier-neuf' : 'amulette'; }
     else if (ids.includes('combattre')) { id = 'combattre'; }
     else { id = auHasard(ids); }
     actions.push(id);

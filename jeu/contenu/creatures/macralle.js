@@ -22,7 +22,7 @@ export default {
     attaque: 'La macralle bondit, toutes griffes dehors.',
     manque: 'La macralle crache un sort de travers. Il s\'éteint sur le mur.',
     parade: 'Ses griffes ripent sur le bois de ton bouclier.',
-    recu: ['Ses griffes passent ton bouclier.', 'Elle souffle un mot, et le froid te traverse.'],
+    recu: ['Ses griffes te déchirent le bras.', 'Elle souffle un mot, et le froid te traverse.'],
     mort: 'La macralle fond en une flaque d\'encre noire.',
     victoire: 'La macralle se penche sur toi et murmure ton nom. Puis plus rien.'
   }

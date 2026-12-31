@@ -14,10 +14,10 @@
 import { CREATURES, BOSS } from '../contenu/creatures/index.js';
 import { LIEUX } from '../contenu/lieux/index.js';
 import { INFORMATIONS, PREUVES_UTILES, TRACES_UTILES } from '../contenu/informations.js';
-import { creerOutils, VIE_MAX, KARMA_MAX, CHANCE_MAX, SEUIL_CHANCE } from './outils.js';
+import { creerOutils, VIE_MAX, KARMA_MAX, CHANCE_MAX, SEUIL_CHANCE, SOLIDITE } from './outils.js';
 import * as combat from './combat.js';
 
-export var VERSION = 2;
+export var VERSION = 3;
 var LIEUX_PAR_ACTE = 2;
 
 function copier(o) { return JSON.parse(JSON.stringify(o)); }
@@ -37,7 +37,7 @@ export function nouvellePartie(options) {
     rencontres: [],
     infos: [],
     portes: null,
-    heros: { vie: VIE_MAX, karma: 1, chance: 2 },
+    heros: { vie: VIE_MAX, karma: 1, chance: 2, epee: false, bouclier: SOLIDITE, amulette: false },
     essai: null,
     combat: null,
     fin: null,
@@ -45,7 +45,7 @@ export function nouvellePartie(options) {
   };
   var c = creerOutils(p);
   c.titre('titre.depart');
-  c.dire('depart.1', 'depart.2');
+  c.dire('depart.1', 'depart.2', 'depart.3');
   c.continuer('portes');
   return p;
 }
@@ -71,8 +71,12 @@ function deuxPortes(c, sons, phrases) {
   c.proposer([['gauche', 'choix.gauche'], ['droite', 'choix.droite']]);
 }
 
+// Le premier combat, à mains nues, vient entre les deux premiers lieux.
+function avantLeSecondLieu(p) { return p.acte === 1 && p.lieux.length < LIEUX_PAR_ACTE; }
+
 function portes(c) {
   var p = c.p;
+  if (p.lieux.length === 1 && !p.rencontres.length) { gardiens(c); return; }
   if (p.lieux.filter(function (id) { return LIEUX[id].acte === p.acte; }).length >= LIEUX_PAR_ACTE) { gardiens(c); return; }
   var libres = Object.keys(LIEUX).filter(function (id) { return LIEUX[id].acte === p.acte && p.lieux.indexOf(id) < 0; });
   p.portes = tirerDeux(c, libres, p.lieuxVus);
@@ -88,7 +92,7 @@ function gardiens(c) {
   p.portes = tirerDeux(c, libres, []);
   p.etape = 'gardien';
   c.titre('titre.gardiens');
-  c.dire('gardiens.' + p.acte);
+  c.dire(avantLeSecondLieu(p) ? 'gardiens.0' : 'gardiens.' + p.acte);
   deuxPortes(c, p.portes.map(function (id) { return 'creature-' + id; }), p.portes.map(function (id) { return 'creature.' + id + '.porte'; }));
 }
 
@@ -174,7 +178,36 @@ function apresCombat(c) {
   p.combat = null;
   if (k.creature === BOSS) { c.continuer('denouement'); return; }
   c.dire('combat.victoire');
-  c.continuer('butin');
+  c.continuer('objet');
+}
+
+// L'épée d'abord. Ensuite, au choix : un bouclier neuf ou une amulette.
+function objet(c) {
+  var h = c.h;
+  c.titre('titre.objet');
+  if (!h.epee) {
+    c.evenement('bienfait');
+    c.dire('objet.epee');
+    h.epee = true;
+    c.continuer(avantLeSecondLieu(c.p) ? 'acte-suivant' : 'butin');
+    return;
+  }
+  if (h.amulette) {
+    h.bouclier = SOLIDITE;
+    c.evenement('bienfait');
+    c.dire('objet.bouclier-seul');
+    c.continuer('butin');
+    return;
+  }
+  c.dire('objet.choix', 'objet.offre-bouclier', 'objet.offre-amulette', 'bouclier.etat.' + h.bouclier);
+  c.p.etape = 'choisir-objet';
+  c.proposer([['bouclier-neuf', 'choix.bouclier-neuf'], ['amulette', 'choix.amulette']]);
+}
+
+function prendre(c, choix) {
+  if (choix === 'amulette') { c.h.amulette = true; } else { c.h.bouclier = SOLIDITE; }
+  c.dire('objet.' + choix);
+  butin(c);
 }
 
 // La créature gardait une information, de préférence une que le carnet ne connaît pas.
@@ -189,6 +222,7 @@ function butin(c) {
 }
 
 function acteSuivant(c) {
+  if (avantLeSecondLieu(c.p)) { portes(c); return; }
   if (c.p.acte === 2) { antichambre(c); return; }
   c.p.acte = 2;
   c.titre('titre.acte2');
@@ -267,6 +301,8 @@ export function agir(avant, choix) {
     case 'demon': combat.commencer(c, BOSS); p.etape = 'combat'; break;
     case 'combat': combat.agir(c, choix); apresCombat(c); break;
     case 'rattrapage': rattrapage(c, choix); apresCombat(c); break;
+    case 'objet': objet(c); break;
+    case 'choisir-objet': prendre(c, choix); break;
     case 'butin': butin(c); break;
     case 'acte-suivant': acteSuivant(c); break;
     case 'antichambre': if (choix === 'marche') { finir(c, 'marche'); } else { refuser(c); } break;
@@ -304,6 +340,8 @@ export function faireLePoint(p) {
   var lignes = [];
   if (p.combat) { lignes.push('creature.' + p.combat.creature + '.nom'); if (p.combat.vie) { lignes.push('creature.reste.' + p.combat.vie); } }
   if (p.heros.vie) { lignes.push('heros.vie.' + p.heros.vie); }
+  lignes.push(p.heros.epee ? 'point.epee' : 'point.mains', 'bouclier.etat.' + p.heros.bouclier);
+  if (p.heros.amulette) { lignes.push('point.amulette'); }
   lignes.push('heros.karma.' + p.heros.karma, 'heros.chance.' + p.heros.chance,
     'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'), 'point.faiblesses.' + compter(p, 'faiblesse'), 'point.sauvegarde');
   return lignes;
