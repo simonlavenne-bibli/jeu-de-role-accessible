@@ -156,7 +156,7 @@ Mis à jour le 31 décembre 2026.
 - **Cause probable, pas confirmée** : iPhone met le son en pause (état « interrupted ») au verrouillage, à un appel ou à une alarme. Le jeu ne le réveillait que depuis l'état « suspended » : il restait muet jusqu'à la fin.
 - **Corrigé** dans `essais/audio.js`, commun à l'essai des combats : chaque appui réveille le son ; s'il reste bloqué une seconde, l'appui suivant refait le contexte audio. Les deux pannes, simulées dans Chrome, se réparent seules.
 
-### Un dessin par lieu (31 décembre, branches `decor-des-lieux` puis `dessins-sept-lieux`, à tester par Simon)
+### Un dessin par lieu (en ligne depuis le 31 décembre, à tester par Simon)
 
 - **Demande de Simon** : le dessin doit montrer ce que dit le texte. Tous les lieux montraient le décor des catacombes.
 - **La chapelle murée**, premier lieu dessiné : arche murée, fissure, autel gravé, cierge éteint. Le cierge s'allume à l'image quand on choisit de l'allumer.
