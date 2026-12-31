@@ -4,6 +4,7 @@
  */
 import { nouvellePartie, agir, faireLePoint } from '../moteur/partie.js';
 import { CREATURES } from '../contenu/creatures/index.js';
+import { accorder } from '../contenu/textes.js';
 import { HISTOIRE } from '../../essais/combats/interface/histoire.js';
 import { lire, ecrire, lirePartie, garderPartie, effacerPartie, lireCarnet, completerCarnet, compterPartie, FINS } from './memoire.js';
 import { reglage, listeDesReglages, appliquerSons } from './reglages.js';
@@ -213,10 +214,12 @@ function jouer(sansDes) {
   if (partie.fin || partie.etape === 'antichambre') { Sons.ambiance(false); if (reglage('musique')) { Musique.jouer(); } }
   else { Musique.arreter(); Sons.ambiance(true); }
   var e = partie.ecran, k = partie.combat;
+  // Celle dont parlent les phrases : dans un combat, ou celle qu'on vient de quitter.
+  var id = k ? k.creature : (e.evenements[0] && e.evenements[0].creature) || partie.rencontres[partie.rencontres.length - 1];
   $('outils').hidden = false;
   afficher({
     titre: e.titre,
-    lignes: e.lignes,
+    lignes: e.lignes.map(function (l) { return typeof l === 'string' ? accorder(l, id) : l; }),
     choix: e.choix.map(function (c) { return { texte: c.texte, agir: function () { choisir(c.id); } }; }),
     des: sansDes === true ? [] : e.des,
     evenements: sansDes === true ? [] : e.evenements,

@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 31/12/2026 | Les phrases de combat s'accordent à la créature : « il » pour le squelette, le farfadet, le loup-garou, le Blanc Moussi et le démon, « elle » pour la macralle. |
 | 31/12/2026 | Bruit du coup arrêté par le bouclier : l'enregistrement fourni par Simon (Pixabay). Les craquements du bouclier qui s'use le suivent, inchangés. |
 | 31/12/2026 | Nouvelle structure du jeu validée, à construire en trois étapes testées une à une : l'équipement, puis les compagnons, puis l'arrestation et les fins. |
 | 31/12/2026 | Équipement : départ sans arme, avec un bouclier ; un premier combat à mains nues, contre un adversaire affaibli, donne l'épée ; après chaque gardien, un bouclier neuf ou une amulette qui arrête un coup mortel. |

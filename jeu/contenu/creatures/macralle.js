@@ -13,6 +13,7 @@ export default {
   // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
   sons: { vitesse: 1.08 },
   signe: { onde: 'sawtooth', base: 300, filtre: 2200, volume: 0.24, grondement: true },
+  genre: 'f',   // « il » ou « elle » dans les phrases communes (voir accorder, contenu/textes.js)
   textes: {
     nom: 'Macralle',
     porte: 'Une vieille voix marmonne. Un balai frotte les dalles.',

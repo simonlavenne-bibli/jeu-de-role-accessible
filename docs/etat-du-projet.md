@@ -83,7 +83,7 @@ Mis à jour le 31 décembre 2026.
 - **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
 - **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
 - **Animation** : les six créatures sont animées en six phases (arrivée, coup porté, coup reçu, parade, coup dans le vide, fin), chacune avec ses gestes et sa fin : les os du squelette tombent en tas, le farfadet disparaît et laisse son bonnet, le loup-garou s'écroule, la macralle fond en encre, la robe du Blanc Moussi s'affaisse et son masque roule, le démon part en cendres. « Réduire les mouvements » montre des images fixes. Les réglages de chaque créature sont dans sa fiche (`animation`), le découpage des dessins dans `outils/decouper_creatures.py`. Vérifié dans Chromium au format iPhone pour les 36 combinaisons, pas encore sur un vrai iPhone. Quand un monstre est touché, une gerbe de sang à l'encre noire jaillit ; le squelette, qui n'a pas de sang, perd des éclats d'os. Effet changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
-- **Voix** : 534 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
+- **Voix** : 560 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
 - **Introduction** (26 décembre) : les cinq parties du prologue se lisent et s'écoutent depuis le menu, juste après « Nouvelle partie ». À la fin, un bouton lance la partie.
 - **Façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
 - **Mises à jour** (29 décembre) : le jeu demande toujours la dernière version au site. Avant, le navigateur pouvait garder l'ancienne 10 minutes après une mise en ligne.
@@ -133,21 +133,20 @@ Mis à jour le 31 décembre 2026.
 - **Mains nues** : 1 de plus au dé pour toucher, un 6 ne compte pas double. Phrases, bruit et image propres (ni lame, ni sang).
 - **Bouclier** : trois coups arrêtés, avec trois bruits d'usure (`bouclier-2`, `bouclier-1`, `bouclier-0` dans `jeu/interface/bruits.js`), puis il se brise. Sans lui, 6 au dé pour éviter un coup. Son état est dans les compteurs et dans « Où j'en suis ».
 - **Coup sur le bouclier** (en ligne) : enregistrement fourni par Simon, `jeu/sons/commun/parade.mp3`, à la place du bruit fabriqué.
+- **« Il » ou « elle »** (branche `accord-des-creatures`) : `genre` dans la fiche de la créature, et une version « .m » de 26 phrases communes (`accorder` dans `jeu/contenu/textes.js`), avec leur voix.
 - **Après chaque gardien** : bouclier neuf ou amulette (arrête d'elle-même un coup mortel, une fois). Qui a déjà l'amulette reçoit le bouclier.
 - **Difficulté** : 47 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (53 % avant). C'est attendu : l'aide des compagnons doit ramener vers 5 ou 6 sur 10. Le test accepte 42 % en attendant ; à remonter à 50 % à l'étape des compagnons.
 - **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 17 écrans nouveaux ou modifiés, avec et sans la voix : tout tient sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits du bouclier à l'oreille.
 - **Suite** : les compagnons, puis l'arrestation et les fins.
 
-### Son qui se coupe sur iPhone (31 décembre, branche `son-coupe`, à tester par Simon)
+### Son qui se coupe sur iPhone (31 décembre, en ligne ; « Le son semble ok », Simon)
 
 - **Signalé par Simon** : plus aucun son après le deuxième combat. Une partie entière jouée dans Chrome, son mesuré à chaque écran, n'a aucun silence : la panne est propre à l'iPhone.
 - **Cause probable, pas confirmée** : iPhone met le son en pause (état « interrupted ») au verrouillage, à un appel ou à une alarme. Le jeu ne le réveillait que depuis l'état « suspended » : il restait muet jusqu'à la fin.
 - **Corrigé** dans `essais/audio.js`, commun à l'essai des combats : chaque appui réveille le son ; s'il reste bloqué une seconde, l'appui suivant refait le contexte audio. Les deux pannes, simulées dans Chrome, se réparent seules.
 
 ## En cours
-
-- Test par Simon du son sur une partie entière, sur iPhone, en verrouillant le téléphone une fois.
 
 - Test par Simon de l'équipement, avant l'étape des compagnons.
 
