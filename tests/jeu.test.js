@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { jouerPartie } from './robot-jeu.js';
 import { nouvellePartie, agir, faireLePoint, compter } from '../jeu/moteur/partie.js';
 import { VIE_MAX, KARMA_MAX } from '../jeu/moteur/outils.js';
-import { TEXTES, texte } from '../jeu/contenu/textes.js';
+import { TEXTES, texte, accorder } from '../jeu/contenu/textes.js';
 import { CREATURES } from '../jeu/contenu/creatures/index.js';
 import { LIEUX } from '../jeu/contenu/lieux/index.js';
 import { INFORMATIONS } from '../jeu/contenu/informations.js';
@@ -168,6 +168,23 @@ test('chaque phrase demandée par le parcours de réglages existe', function () 
   (code.match(/'(titre|entree|reglage|choix|etat)\.[a-z.-]*[a-z]'/g) || []).forEach(function (t) { texte(t.slice(1, -1)); });
   ['voix', 'agrandi', 'vue', 'lecteur'].forEach(function (m) { texte('mode.' + m); });
   ['images', 'mouvements', 'des', 'vibrations', 'double', 'bruitages', 'musique'].forEach(function (o) { texte('reglage.' + o); texte('explique.' + o); });
+});
+
+test('une créature au masculin n\'est jamais appelée « elle » dans les phrases communes', function () {
+  Object.keys(CREATURES).forEach(function (id) { assert.match(CREATURES[id].genre, /^[mf]$/, id); });
+  var vues = {};
+  parties.forEach(function (r) {
+    r.parties.forEach(function (p) {
+      var id = p.combat ? p.combat.creature : p.rencontres[p.rencontres.length - 1];
+      if (!id) { return; }
+      p.ecran.lignes.filter(function (l) { return /^(combat|seuil|mains|objet|apprendre)\./.test(l); }).forEach(function (l) {
+        var t = texte(accorder(l, id)).replace('Elle est tiède', '');   // l'amulette
+        if (CREATURES[id].genre === 'm') { assert.doesNotMatch(t, /\belle\b|Pour la toucher|\bTu la\b|poing la/i, l); } else { assert.doesNotMatch(accorder(l, id), /\.m$/); }
+        vues[l] = 1;
+      });
+    });
+  });
+  Object.keys(TEXTES).filter(function (t) { return t.endsWith('.m'); }).forEach(function (t) { assert.ok(vues[t.slice(0, -2)] || t === 'seuil.3.m', t); });
 });
 
 test('le moteur du jeu ne touche ni à la page ni au son, et ne contient aucune phrase', function () {

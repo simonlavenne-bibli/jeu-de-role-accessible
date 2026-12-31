@@ -19,6 +19,7 @@ export default {
   // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
   sons: { vitesse: 0.92 },
   signe: { onde: 'sine', base: 220, filtre: 1500, volume: 0.45, souffle: true },
+  genre: 'm',   // « il » ou « elle » dans les phrases communes (voir accorder, contenu/textes.js)
   textes: {
     nom: 'Blanc Moussi',
     porte: 'Un rire étouffé, comme sous un masque. Quelque chose de mou frappe le sol.',

@@ -26,6 +26,7 @@ export default {
   // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
   sons: { vitesse: 1.15 },
   signe: { onde: 'square', base: 660, filtre: 5000, volume: 0.12, cliquetis: true },
+  genre: 'm',   // « il » ou « elle » dans les phrases communes (voir accorder, contenu/textes.js)
   textes: {
     nom: 'Squelette',
     porte: 'Des os s\'entrechoquent, secs et nerveux.',

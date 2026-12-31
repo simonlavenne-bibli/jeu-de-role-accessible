@@ -19,6 +19,7 @@ export default {
   // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
   sons: { vitesse: 0.78 },
   signe: { onde: 'sawtooth', base: 65, filtre: 600, volume: 0.40, souffle: true },
+  genre: 'm',   // « il » ou « elle » dans les phrases communes (voir accorder, contenu/textes.js)
   textes: {
     nom: 'Démon',
     porte: 'Une chaleur sourde bat derrière la pierre.',

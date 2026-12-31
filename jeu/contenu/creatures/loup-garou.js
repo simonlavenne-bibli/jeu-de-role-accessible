@@ -15,6 +15,7 @@ export default {
   // Hauteur des sons communs (jeu/sons/commun/), et son propre cri d'attaque. « signe » les remplace s'ils manquent.
   sons: { vitesse: 1, attaque: true },
   signe: { onde: 'sawtooth', base: 130, filtre: 1200, volume: 0.30, grondement: true },
+  genre: 'm',   // « il » ou « elle » dans les phrases communes (voir accorder, contenu/textes.js)
   textes: {
     nom: 'Loup-garou',
     porte: 'Un souffle rauque. Des griffes raclent la pierre.',

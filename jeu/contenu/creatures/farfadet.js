@@ -16,6 +16,7 @@ export default {
   // Hauteur des sons communs (jeu/sons/commun/). « signe » les remplace s'ils manquent.
   sons: { vitesse: 1.3 },
   signe: { onde: 'triangle', base: 420, filtre: 4000, volume: 0.3 },
+  genre: 'm',   // « il » ou « elle » dans les phrases communes (voir accorder, contenu/textes.js)
   textes: {
     nom: 'Farfadet',
     porte: 'Un ricanement, tout bas, près du sol.',

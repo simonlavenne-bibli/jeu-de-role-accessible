@@ -341,6 +341,40 @@ Object.keys(INFORMATIONS).forEach(function (id) {
   TEXTES['info.' + id + '.titre'] = INFORMATIONS[id].titre;
 });
 
+// --- Créatures au masculin --------------------------------------------------
+// Les phrases communes disent « elle », pour « la créature ». Ici, la même phrase avec « il » :
+// une phrase nouvelle qui parle de la créature a besoin de sa version « .m ».
+Object.assign(TEXTES, {
+  'objet.epee.m': 'Là où il est tombé, tes doigts se referment sur une poignée. Une épée ! Tu toucheras plus facilement, et un 6 comptera double.',
+  'objet.choix.m': 'Il gardait un bouclier et une amulette. Tu ne peux emporter qu\'un seul des deux.',
+  'objet.bouclier-seul.m': 'Il gardait un bouclier neuf. Tu le passes à ton bras : il arrêtera trois coups.',
+  'combat.bondir.juste.m': 'Bien entendu ! Il allait bondir. Tu gagnes 1 point de karma.',
+  'combat.proteger.juste.m': 'Bien entendu ! Il se protégeait. Tu gagnes 1 point de karma.',
+  'combat.tourner.juste.m': 'Bien entendu ! Il cherchait une faille. Tu gagnes 1 point de karma.',
+  'combat.bondir.faux.m': 'Mauvaise réponse. Il allait bondir : il fallait esquiver.',
+  'combat.proteger.faux.m': 'Mauvaise réponse. Il se protégeait : il fallait attaquer.',
+  'combat.tourner.faux.m': 'Mauvaise réponse. Il cherchait une faille : il fallait parer.',
+  'combat.surprise.m': 'Il te surprend ! Son attaque part à coup sûr.',
+  'combat.plein.bondir.m': 'Bien entendu ! Il allait bondir. Ton karma est au maximum.',
+  'combat.plein.proteger.m': 'Bien entendu ! Il se protégeait. Ton karma est au maximum.',
+  'combat.plein.tourner.m': 'Bien entendu ! Il cherchait une faille. Ton karma est au maximum.',
+  'combat.mains.affaiblie.m': 'Il est déjà affaibli. Mais à mains nues, tu touches plus difficilement.',
+  'mains.touche.1.m': 'Ton poing le frappe de plein fouet.',
+  'mains.touche.2.m': 'Tu le repousses d\'un violent coup d\'épaule.',
+  'combat.fuite-reussie.m': 'Tu lui échappes par une brèche. Derrière toi, il frappe la pierre de rage.',
+  'combat.fuite-ratee.m': 'Il te barre le passage.',
+  'combat.butin.m': 'Là où il est tombé, tu trouves autre chose.',
+  'apprendre.bondir.m': 'Un élan vif et bref : il va bondir. Esquive.',
+  'apprendre.proteger.m': 'Un son sourd : il se protège. Attaque.',
+  'apprendre.tourner.m': 'Un raclement : il cherche une faille. Pare.'
+});
+for (n = 3; n <= 6; n += 1) { TEXTES['seuil.' + n + '.m'] = TEXTES['seuil.' + n].replace('la toucher', 'le toucher'); }
+
+// L'identifiant de la phrase accordée à cette créature.
+export function accorder(id, creature) {
+  return creature && CREATURES[creature].genre === 'm' && (id + '.m') in TEXTES ? id + '.m' : id;
+}
+
 // La phrase d'un identifiant. Une phrase absente est une erreur, jamais un blanc.
 export function texte(id) {
   if (!(id in TEXTES)) { throw new Error('Phrase inconnue : ' + id); }
