@@ -93,6 +93,9 @@ def communs():
     ecrire('commun', 'proteger', bords(coup * 0.5 + harmoniques, 0.003, 0.1), 0.17)
     ecrire('commun', 'mort', bords(lire('mort.mp3'), 0.01, 0.05), 0.13)
 
+    # Le bouclier du héros arrête un coup : sans le silence du début ni celui de la fin.
+    ecrire('commun', 'parade', bords(lire('coup-sur-le-bouclier.mp3', 0.065, 0.45), 0.005, 0.05), 0.23)
+
 
 def loup_garou():
     # Le cri d'attaque : le loup, et deux aboiements par-dessus.

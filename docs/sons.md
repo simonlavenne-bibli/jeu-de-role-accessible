@@ -8,6 +8,7 @@ Avant chaque assaut, la créature fait entendre un son : le joueur doit y répon
 | `commun/bondir` | elle va bondir | un élan vif et bref | esquiver |
 | `commun/proteger` | elle se protège | un son sourd | attaquer |
 | `<créature>/attaque` | son attaque part, plus tard dans l'assaut | rien à reconnaître | |
+| `commun/parade` | le bouclier du héros arrête son coup, à la même hauteur pour toutes ; les craquements du bouclier, fabriqués par le programme, suivent | rien à reconnaître | |
 | `commun/mort` | elle meurt | rien à reconnaître | |
 
 - Chaque son est joué une seule fois. Pour « cherche une faille », seul le premier des deux raclements du fichier est gardé, accéléré (`PRESSE` dans `outils/fabriquer_sons.py`).
@@ -23,5 +24,6 @@ Montés par `outils/fabriquer_sons.py`.
 | Son | Fichiers utilisés | Origine |
 |---|---|---|
 | Sons communs | `cherche-une-faille.mp3`, `saut.mp3`, `se-protege.mp3`, `mort.mp3` | Pixabay (https://pixabay.com), choisis et raccourcis par Simon, fournis le 29 décembre 2026 ; licence de contenu Pixabay (https://pixabay.com/service/license/), qui n'est pas CC0 |
+| Coup sur le bouclier | `coup-sur-le-bouclier.mp3` (« punch 6 », de floraphonic) | Pixabay, fourni par Simon le 31 décembre 2026 ; même licence |
 | Cri d'attaque du loup-garou | `barking_01.ogg` | CC0, https://opengameart.org/content/80-cc0-creature-sfx |
 | Cri d'attaque du loup-garou | `wolf_monster_6.mp3` | CC0, https://opengameart.org/content/wolf-monster-sound |
