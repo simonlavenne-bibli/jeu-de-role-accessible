@@ -192,8 +192,8 @@ Mis à jour le 31 décembre 2026.
 
 ### Pas de course (31 décembre, demande de fusion ouverte)
 
-- **Demande de Simon** : le raclement de « cherche une faille » est remplacé par un enregistrement de pas, ramené à 3 secondes et accéléré, pour donner l'urgence de parer. Phrase : « Des pas de course : elle cherche une faille. Pare. »
-- Chaque créature le joue à sa hauteur : de 2,3 secondes (farfadet) à 3,9 secondes (démon). Le son s'arrête dès que le joueur choisit.
+- **Demande de Simon** : le raclement de « cherche une faille » est remplacé par un enregistrement de pas, ramené à 2 secondes et accéléré, pour donner l'urgence de parer. Phrase : « Des pas de course : elle cherche une faille. Pare. »
+- Chaque créature le joue à sa hauteur : de 1,6 seconde (farfadet) à 2,6 secondes (démon). Le son s'arrête dès que le joueur choisit.
 - **À confirmer** : l'origine du fichier (sans doute Pixabay). **Pas vérifié** : à l'oreille, sur un vrai iPhone.
 
 ## En cours

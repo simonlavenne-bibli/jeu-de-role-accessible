@@ -87,8 +87,8 @@ def ecrire(creature, nom, x, force):
 
 def communs():
     """Les sons fournis par Simon, pour toutes les créatures ; chacune les joue à sa hauteur."""
-    # Des pas dans un couloir, pressés en 3 secondes de course, de plus en plus proches.
-    pas = presser([lire('pas-dans-un-couloir.mp3', 3.15, 10.8, c) for c in (0, 1)], PRESSE, 1.15)
+    # Des pas dans un couloir, pressés en 2 secondes de course, de plus en plus proches.
+    pas = presser([lire('pas-dans-un-couloir.mp3', 5.7, 10.8, c) for c in (0, 1)], PRESSE, 1.15)
     ecrire('commun', 'tourner', [bords(x, 0.01, 0.15) for x in audible(pas)], 0.17)
     # Le saut, sans le silence du début ni celui de la fin.
     ecrire('commun', 'bondir', bords(lire('saut.mp3', 0.20, 1.0), 0.01, 0.1), 0.17)

@@ -12,7 +12,7 @@ Avant chaque assaut, la créature fait entendre un son : le joueur doit y répon
 | `<créature>/victoire` | elle a vaincu le héros ; la voix attend la fin | rien à reconnaître | |
 | `commun/mort` | elle meurt | rien à reconnaître | |
 
-- Chaque son est joué une seule fois. « Cherche une faille » dure environ 3 secondes : des pas accélérés 2,55 fois (`PRESSE` dans `outils/fabriquer_sons.py`), avec des harmoniques, car l'enregistrement est trop grave pour un téléphone. Le son s'arrête dès que le joueur choisit.
+- Chaque son est joué une seule fois. « Cherche une faille » dure environ 2 secondes : des pas accélérés 2,55 fois (`PRESSE` dans `outils/fabriquer_sons.py`), avec des harmoniques, car l'enregistrement est trop grave pour un téléphone. Le son s'arrête dès que le joueur choisit.
 - Fichiers mp3, à peu près au niveau de la voix du jeu.
 - Dans la fiche de la créature : `sons: { vitesse: 1.3 }` (au-dessus de 1, plus aigu et plus rapide ; en dessous, plus grave et plus lent). `attaque: true` si elle a son propre cri d'attaque ; sinon, elle garde le cri fabriqué par le programme. De même, `victoire: true` si elle a son propre cri de victoire ; sinon, elle garde le cri commun.
 - Remplacer un son : remplacer le fichier du même nom. Nouveau fichier : l'ajouter à la liste de `jeu/sw.js`. Si la nature du son change, vérifier que la phrase `apprendre.…` le décrit encore.
