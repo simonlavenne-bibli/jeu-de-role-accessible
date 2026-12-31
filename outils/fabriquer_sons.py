@@ -104,5 +104,12 @@ def loup_garou():
     ecrire('loup-garou', 'attaque', bords(filtre(ajouter((loup, 0, 1), (aboi, 0.0, 0.7), (aboi, 0.33, 0.8)), 90), 0.005, 0.12), 0.23)
 
 
+def macralle():
+    # Son rire quand elle a vaincu le héros.
+    rire = [lire('rire-macralle.mp3', 0, 3.1, c) for c in (0, 1)]
+    ecrire('macralle', 'victoire', [bords(x, 0.005, 0.15) for x in rire], 0.2)
+
+
 communs()
 loup_garou()
+macralle()

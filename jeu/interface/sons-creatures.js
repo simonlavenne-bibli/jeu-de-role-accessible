@@ -2,7 +2,8 @@
  * sons-creatures.js — Les sons enregistrés des créatures (jeu/sons/).
  *
  * Les sons communs (jeu/sons/commun/) servent à toutes : chaque créature les joue à sa hauteur
- * (« sons.vitesse » dans sa fiche). Son cri d'attaque peut être à elle (« sons.attaque »).
+ * (« sons.vitesse » dans sa fiche). Son cri d'attaque et son cri de victoire peuvent être
+ * à elle (« sons.attaque », « sons.victoire »).
  * Tant qu'un fichier n'est pas chargé, le son fabriqué par le programme le remplace.
  * Chaque son est joué une seule fois : on reconnaît l'intention au bruit lui-même.
  */
@@ -19,7 +20,10 @@ var demandes = {};    // fichiers demandés ou déjà là ; un échec est redema
 export function chargerSons() {
   if (!window.Mixeur || !window.fetch || !Mixeur.preparer()) { return; }
   COMMUNS.forEach(function (nom) { charger('commun/' + nom); });
-  Object.keys(CREATURES).forEach(function (id) { if (CREATURES[id].sons.attaque) { charger(id + '/attaque'); } });
+  Object.keys(CREATURES).forEach(function (id) { 
+    if (CREATURES[id].sons.attaque) { charger(id + '/attaque'); }
+    if (CREATURES[id].sons.victoire) { charger(id + '/victoire'); }
+  });
 }
 
 function charger(cle) {
@@ -75,6 +79,12 @@ export function attaquer(creature) {
 // Le bouclier du héros arrête le coup : le même son pour toutes les créatures. Rend 0 si le son manque.
 export function parer(delai) {
   return tampons['commun/parade'] ? bruitage('coup-sur-le-bouclier', 'commun', tampons['commun/parade'], 1, delai) : 0;
+}
+
+// La créature a vaincu le héros. Rend la durée en secondes, ou 0 si elle n'a pas son propre cri de victoire.
+export function triompher(creature, delai) {
+  var tampon = tampons[creature + '/victoire'];
+  return tampon ? bruitage('triomphe', creature, tampon, 1, delai) : 0;
 }
 
 // La mort de la créature, après le coup de lame. Rend sa durée en secondes, ou 0 si le son manque.
