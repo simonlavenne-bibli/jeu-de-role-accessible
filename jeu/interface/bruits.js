@@ -4,7 +4,7 @@
  * remplacer chacun d'eux plus tard, sans rien changer d'autre.
  */
 import { CREATURES } from '../contenu/creatures/index.js';
-import { attaquer, mourir } from './sons-creatures.js';
+import { attaquer, mourir, parer } from './sons-creatures.js';
 import { ajouterVoix } from '../../essais/combats/interface/signes-sonores.js';
 
 // Hauteur du cri enregistré pour les créatures qui n'ont pas encore le leur.
@@ -140,7 +140,7 @@ export function jouerEvenement(e, retard) {
     case 'arrivee': Sons.jouer('apparition', cri); return 1500;
     case 'touche': Sons.jouer('douleur', cri, { delai: d }); return 900 + plus;
     case 'recu': Sons.jouer('touche-heros', null, { delai: d }); return 800 + plus;
-    case 'brise': case 'parade': Sons.jouer('parade', null, { delai: d }); return 500 + plus;
+    case 'brise': case 'parade': if (!parer(d)) { Sons.jouer('parade', null, { delai: d }); } return 500 + plus;
     case 'bouclier-2': case 'bouclier-1': case 'bouclier-0': case 'amulette': Sons.jouer(e.nom, null, { delai: d + 0.12 }); return 1300 + plus;
     case 'evite': case 'rate': case 'manque': Sons.jouer('rate', null, { delai: d }); return 400 + plus;
     case 'attaque': if (attaquer(e.creature)) { return 1000; } Sons.jouer('rage', cri, { fureur: 0.6 }); return 700;

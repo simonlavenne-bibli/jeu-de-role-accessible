@@ -127,11 +127,12 @@ Mis à jour le 31 décembre 2026.
 - **Corrigé au passage** : si le téléphone se verrouillait pendant que le dé roulait, l'écran restait bloqué.
 - **Vérifié** dans Chrome, au toucher simulé et à la souris : quatre directions et diagonales, appui, bouton, clavier. **Pas vérifié** : le geste sur un vrai iPhone.
 
-### Équipement (31 décembre, branche `equipement`, à tester par Simon)
+### Équipement (en ligne depuis le 31 décembre, à tester par Simon)
 
 - **Première étape de la nouvelle structure** (`docs/decisions.md`). Le héros part à mains nues, avec un bouclier. Entre les deux premiers lieux, un premier combat contre une créature affaiblie (1 point de vie en moins) donne l'épée. Fuir ce combat laisse sans épée jusqu'à la victoire suivante.
 - **Mains nues** : 1 de plus au dé pour toucher, un 6 ne compte pas double. Phrases, bruit et image propres (ni lame, ni sang).
 - **Bouclier** : trois coups arrêtés, avec trois bruits d'usure (`bouclier-2`, `bouclier-1`, `bouclier-0` dans `jeu/interface/bruits.js`), puis il se brise. Sans lui, 6 au dé pour éviter un coup. Son état est dans les compteurs et dans « Où j'en suis ».
+- **Coup sur le bouclier** (branche `bruit-du-bouclier`) : enregistrement fourni par Simon, `jeu/sons/commun/parade.mp3`, à la place du bruit fabriqué.
 - **Après chaque gardien** : bouclier neuf ou amulette (arrête d'elle-même un coup mortel, une fois). Qui a déjà l'amulette reçoit le bouclier.
 - **Difficulté** : 47 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (53 % avant). C'est attendu : l'aide des compagnons doit ramener vers 5 ou 6 sur 10. Le test accepte 42 % en attendant ; à remonter à 50 % à l'étape des compagnons.
 - **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
@@ -140,7 +141,7 @@ Mis à jour le 31 décembre 2026.
 
 ## En cours
 
-- Test par Simon de l'équipement (branche `equipement`), avant l'étape des compagnons.
+- Test par Simon de l'équipement, avant l'étape des compagnons.
 
 - Test par Simon de l'écran « Ses trois sons », voix coupée, du dé dans les épreuves, puis du lancer au doigt.
 

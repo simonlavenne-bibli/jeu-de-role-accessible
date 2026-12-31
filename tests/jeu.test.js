@@ -195,7 +195,7 @@ test('hors ligne : chaque fichier du jeu est gardé par son service worker, et e
 });
 
 test('chaque créature a sa hauteur pour les sons communs, et les fichiers existent', function () {
-  ['tourner', 'bondir', 'proteger', 'mort'].forEach(function (nom) {
+  ['tourner', 'bondir', 'proteger', 'mort', 'parade'].forEach(function (nom) {
     assert.ok(existsSync('jeu/sons/commun/' + nom + '.mp3'), 'son manquant : ' + nom);
   });
   Object.keys(CREATURES).forEach(function (id) {

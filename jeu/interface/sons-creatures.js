@@ -9,7 +9,7 @@
 import { CREATURES } from '../contenu/creatures/index.js';
 import { jouerSigne as signeFabrique } from '../../essais/combats/interface/signes-sonores.js';
 
-var COMMUNS = ['tourner', 'bondir', 'proteger', 'mort'];
+var COMMUNS = ['tourner', 'bondir', 'proteger', 'mort', 'parade'];
 
 var tampons = {};     // 'commun/bondir' : son décodé
 var signe = null;     // le son à reconnaître en cours
@@ -70,6 +70,11 @@ function bruitage(nom, creature, tampon, vitesse, delai) {
 export function attaquer(creature) {
   var tampon = tampons[creature + '/attaque'];
   return tampon ? bruitage('cri-attaque', creature, tampon, 0.94 + Math.random() * 0.12, 0) : 0;
+}
+
+// Le bouclier du héros arrête le coup : le même son pour toutes les créatures. Rend 0 si le son manque.
+export function parer(delai) {
+  return tampons['commun/parade'] ? bruitage('coup-sur-le-bouclier', 'commun', tampons['commun/parade'], 1, delai) : 0;
 }
 
 // La mort de la créature, après le coup de lame. Rend sa durée en secondes, ou 0 si le son manque.
