@@ -74,7 +74,9 @@
 
   function preparer() {
     if (!window.Mixeur || !Mixeur.preparer()) { return false; }
-    if (!audio) {
+    if (audio !== Mixeur.contexte()) {
+      clearTimeout(minuteurGouttes);
+      ambianceNoeuds = [];         // ceux d'un contexte remplacé se sont tus avec lui
       audio = Mixeur.contexte();   // le contexte unique de la page (audio.js)
       bruit = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
       var d = bruit.getChannelData(0);

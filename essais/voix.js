@@ -28,7 +28,7 @@
 
   // Sur iPhone (iOS 17 et plus), la page joue aussi en mode silencieux, comme un lecteur audio.
   function sessionLecture() {
-    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; } } catch (e) { /* non disponible */ }
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') { navigator.audioSession.type = 'playback'; } } catch (e) { /* non disponible */ }
   }
 
   function preparer() {
@@ -73,8 +73,8 @@
     var moi = numero;
     var audio = Mixeur.contexte();
     return charger(fichier).then(function (tampon) {
-      if (!tampon || moi !== numero) { return; }
-      if (audio.state === 'suspended') { audio.resume(); }
+      if (!tampon || moi !== numero || audio !== Mixeur.contexte()) { return; }
+      Mixeur.preparer();
       return new Promise(function (resoudre) {
         var source = audio.createBufferSource();
         var fini = false;
