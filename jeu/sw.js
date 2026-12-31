@@ -40,6 +40,8 @@ var FICHIERS = [
   './images/farfadet.jpg',
   './images/farfadet/bras.webp',
   './images/farfadet/corps.webp',
+  './images/lieux/chapelle-cierge.webp',
+  './images/lieux/chapelle.webp',
   './images/loup-garou/bras.webp',
   './images/loup-garou/corps.webp',
   './images/macralle.jpg',

@@ -3,11 +3,12 @@
  *
  *   porte     ce qu'on entend derrière la porte (texte), et sonPorte le bruit joué (interface/bruits.js)
  *   entree    ce qu'on découvre en entrant
+ *   image     le dessin du lieu, qui montre ce que dit « entree » (absent : le décor des catacombes)
  *   choix     les actions possibles, chacune avec :
  *     texte     le bouton ; s'il y a une épreuve, il annonce le dé à obtenir
  *     epreuve   le dé à obtenir (absent : l'action réussit toujours)
  *     si        l'information qu'il faut déjà connaître pour que ce choix apparaisse
- *     reussite, echec   { texte, effets }
+ *     reussite, echec   { texte, effets } ; « image » dans reussite : le dessin change avec l'action
  *   effets    'info:nom', 'vie:1', 'vie:-1', 'karma:1', 'chance:1'
  *
  * Tutoiement, et aucun accord qui donnerait un genre au héros.
@@ -56,7 +57,7 @@ export default [
     ]
   },
   {
-    id: 'chapelle', titre: 'La chapelle murée', acte: 1, sonPorte: 'chant',
+    id: 'chapelle', titre: 'La chapelle murée', acte: 1, sonPorte: 'chant', image: 'images/lieux/chapelle.webp',
     porte: 'Une note ténue comme un chant oublié.',
     entree: 'Une chapelle murée, plus vieille que la cathédrale. Sur l\'autel, un cierge que personne n\'a allumé. Le vent chante dans une fissure.',
     choix: [
@@ -64,7 +65,7 @@ export default [
         reussite: { texte: 'Sous la cire, tes doigts retrouvent les lettres anciennes.', effets: ['info:faiblesse-nom'] },
         echec: { texte: 'La pierre s\'effrite sous tes doigts. Il ne reste que du sable.', effets: [] } },
       { id: 'cierge', texte: 'Allumer le cierge.',
-        reussite: { texte: 'La flamme monte, droite. Pour la première fois depuis l\'éboulement, tu respires.', effets: ['chance:1'] } }
+        reussite: { texte: 'La flamme monte, droite. Pour la première fois depuis l\'éboulement, tu respires.', effets: ['chance:1'], image: 'images/lieux/chapelle-cierge.webp' } }
     ]
   }
 ];
