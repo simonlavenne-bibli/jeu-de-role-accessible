@@ -17,6 +17,10 @@
  *   var audio = Mixeur.contexte();
  *   noeud.connect(Mixeur.couche('bruitages'));
  *   Mixeur.volume('ambiance', 0.5);    // de 0 à 1
+ *
+ * iPhone coupe le son quand le téléphone se verrouille, à un appel, à une alarme, et ne le rend pas
+ * toujours : à chaque appui, on le réveille ; s'il reste muet, l'appui suivant refait le contexte.
+ * Les modules doivent donc comparer leur contexte à Mixeur.contexte() dans leur preparer().
  */
 (function () {
   'use strict';
@@ -35,20 +39,62 @@
   // À appeler pendant un appui du joueur : iPhone n'autorise le son qu'à ce moment-là.
   // Rend faux si le navigateur ne sait pas jouer de son.
   function preparer() {
-    if (!audio) {
-      var Contexte = window.AudioContext || window.webkitAudioContext;
-      if (!Contexte) { return false; }
-      audio = new Contexte();
-      COUCHES.forEach(function (nom) {
-        var g = audio.createGain();
-        g.gain.value = lireVolume(nom);
-        g.connect(audio.destination);
-        gains[nom] = g;
-      });
-    }
-    if (audio.state === 'suspended') { audio.resume(); }
+    if (!audio && !creer()) { return false; }
+    reveiller();
     return true;
   }
+
+  function creer() {
+    var Contexte = window.AudioContext || window.webkitAudioContext;
+    if (!Contexte) { return false; }
+    audio = new Contexte();
+    COUCHES.forEach(function (nom) {
+      var g = audio.createGain();
+      g.gain.value = lireVolume(nom);
+      g.connect(audio.destination);
+      gains[nom] = g;
+    });
+    return true;
+  }
+
+  // Tout état autre que « running » : « suspended », mais aussi « interrupted », propre à iPhone.
+  function reveiller() {
+    if (audio.state === 'running') { return; }
+    try { var p = audio.resume(); if (p && p.catch) { p.catch(function () { /* refusé : au prochain appui */ }); } } catch (e) { /* idem */ }
+  }
+
+  // ---- Surveillance : le temps du contexte doit avancer. ----
+  var DELAI_CONTROLE = 1000, REMPLACEMENTS_MAX = 4;
+  var controle = null, muet = false, remplacements = 0;
+
+  function controler() {
+    if (controle) { return; }
+    var suivi = audio, avant = audio.currentTime;
+    controle = setTimeout(function () {
+      controle = null;
+      if (document.hidden || suivi !== audio) { return; }
+      muet = audio.state !== 'running' || audio.currentTime === avant;
+      if (!muet) { remplacements = 0; }
+    }, DELAI_CONTROLE);
+  }
+
+  // Pendant un appui : iPhone n'accepte de rendre le son qu'à ce moment-là.
+  function appui() {
+    if (!audio) { return; }
+    if (muet && remplacements < REMPLACEMENTS_MAX) {
+      var ancien = audio;
+      muet = false;
+      remplacements += 1;
+      clearTimeout(controle);
+      controle = null;
+      creer();
+      try { var p = ancien.close(); if (p && p.catch) { p.catch(function () { /* déjà fermé */ }); } } catch (e) { /* déjà fermé */ }
+    }
+    reveiller();
+    controler();
+  }
+  ['touchend', 'click', 'keydown'].forEach(function (nom) { document.addEventListener(nom, appui, true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && audio) { reveiller(); } });
 
   function contexte() { return audio; }
 

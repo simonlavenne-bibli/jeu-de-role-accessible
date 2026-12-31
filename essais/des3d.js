@@ -92,7 +92,7 @@
   // À appeler pendant un appui du joueur : iPhone n'autorise le son qu'à ce moment-là.
   function preparerSon() {
     if (!window.Mixeur || !Mixeur.preparer()) { return false; }
-    if (!audio) {
+    if (audio !== Mixeur.contexte()) {
       audio = Mixeur.contexte();   // le contexte unique de la page (audio.js)
       // Une seconde de bruit blanc, réutilisée pour chaque choc.
       bruit = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);

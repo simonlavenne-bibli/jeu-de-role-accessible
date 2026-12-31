@@ -132,14 +132,22 @@ Mis à jour le 31 décembre 2026.
 - **Première étape de la nouvelle structure** (`docs/decisions.md`). Le héros part à mains nues, avec un bouclier. Entre les deux premiers lieux, un premier combat contre une créature affaiblie (1 point de vie en moins) donne l'épée. Fuir ce combat laisse sans épée jusqu'à la victoire suivante.
 - **Mains nues** : 1 de plus au dé pour toucher, un 6 ne compte pas double. Phrases, bruit et image propres (ni lame, ni sang).
 - **Bouclier** : trois coups arrêtés, avec trois bruits d'usure (`bouclier-2`, `bouclier-1`, `bouclier-0` dans `jeu/interface/bruits.js`), puis il se brise. Sans lui, 6 au dé pour éviter un coup. Son état est dans les compteurs et dans « Où j'en suis ».
-- **Coup sur le bouclier** (branche `bruit-du-bouclier`) : enregistrement fourni par Simon, `jeu/sons/commun/parade.mp3`, à la place du bruit fabriqué.
+- **Coup sur le bouclier** (en ligne) : enregistrement fourni par Simon, `jeu/sons/commun/parade.mp3`, à la place du bruit fabriqué.
 - **Après chaque gardien** : bouclier neuf ou amulette (arrête d'elle-même un coup mortel, une fois). Qui a déjà l'amulette reçoit le bouclier.
 - **Difficulté** : 47 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (53 % avant). C'est attendu : l'aide des compagnons doit ramener vers 5 ou 6 sur 10. Le test accepte 42 % en attendant ; à remonter à 50 % à l'étape des compagnons.
 - **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 17 écrans nouveaux ou modifiés, avec et sans la voix : tout tient sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits du bouclier à l'oreille.
 - **Suite** : les compagnons, puis l'arrestation et les fins.
 
+### Son qui se coupe sur iPhone (31 décembre, branche `son-coupe`, à tester par Simon)
+
+- **Signalé par Simon** : plus aucun son après le deuxième combat. Une partie entière jouée dans Chrome, son mesuré à chaque écran, n'a aucun silence : la panne est propre à l'iPhone.
+- **Cause probable, pas confirmée** : iPhone met le son en pause (état « interrupted ») au verrouillage, à un appel ou à une alarme. Le jeu ne le réveillait que depuis l'état « suspended » : il restait muet jusqu'à la fin.
+- **Corrigé** dans `essais/audio.js`, commun à l'essai des combats : chaque appui réveille le son ; s'il reste bloqué une seconde, l'appui suivant refait le contexte audio. Les deux pannes, simulées dans Chrome, se réparent seules.
+
 ## En cours
+
+- Test par Simon du son sur une partie entière, sur iPhone, en verrouillant le téléphone une fois.
 
 - Test par Simon de l'équipement, avant l'étape des compagnons.
 

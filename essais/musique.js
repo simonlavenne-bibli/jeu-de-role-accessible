@@ -36,7 +36,10 @@
 
   function preparer() {
     if (!window.Mixeur || !Mixeur.preparer()) { return false; }
-    if (!audio) {
+    if (audio !== Mixeur.contexte()) {
+      clearTimeout(minuteur);      // contexte remplacé : la musique repart du début
+      enCours = false;
+      bourdons = [];
       audio = Mixeur.contexte();   // le contexte unique de la page (audio.js)
       sortie = audio.createGain();
       sortie.gain.value = 0;
@@ -118,7 +121,7 @@
   }
 
   function jouer() {
-    if (enCours || !preparer()) { return; }
+    if (!preparer() || enCours) { return; }
     enCours = true;
     var t = audio.currentTime + 0.05;
     sortie.gain.cancelScheduledValues(t);

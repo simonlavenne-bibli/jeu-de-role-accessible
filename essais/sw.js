@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier de la page : un test le vérifie (npm test).
  */
-var CACHE = 'combats-v3';
+var CACHE = 'combats-v4';
 var FICHIERS = [
   './combats.html',
   './des.html',

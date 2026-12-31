@@ -21,7 +21,7 @@ var bruitBlanc = null;
 
 export function preparerAudio() {
   if (!window.Mixeur || !Mixeur.preparer()) { return false; }
-  if (!audio) {
+  if (audio !== Mixeur.contexte()) {
     audio = Mixeur.contexte();   // le contexte unique de la page (essais/audio.js)
     bruitBlanc = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     var data = bruitBlanc.getChannelData(0);
