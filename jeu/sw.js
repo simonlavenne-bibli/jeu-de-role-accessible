@@ -44,6 +44,7 @@ var FICHIERS = [
   './images/lieux/chapelle.webp',
   './images/lieux/chapelle-cierge.webp',
   './images/lieux/cloches.webp',
+  './images/lieux/deux-portes.webp',
   './images/lieux/dortoir.webp',
   './images/lieux/hospice.webp',
   './images/lieux/offrandes.webp',

@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 31/12/2026 | L'écran « Deux portes » a aussi son illustration. |
 | 31/12/2026 | Le dessin d'un lieu montre ce que dit son texte (autel, cierge, etc.), à la place du décor des catacombes commun à tous. Dessins des huit lieux acceptés et mis en ligne. |
 | 31/12/2026 | Les phrases de combat s'accordent à la créature : « il » pour le squelette, le farfadet, le loup-garou, le Blanc Moussi et le démon, « elle » pour la macralle. |
 | 31/12/2026 | Bruit du coup arrêté par le bouclier : l'enregistrement fourni par Simon (Pixabay). Les craquements du bouclier qui s'use le suivent, inchangés. |
