@@ -254,14 +254,15 @@ export function afficher(e, options) {
 }
 
 // Si le texte et les boutons dépassent un peu de l'écran, l'image se réduit juste assez pour les montrer en
-// entier, sans descendre sous 24 % de la hauteur (22 % dans un lieu, où le décor n'apprend rien). Au-delà (texte très agrandi), la page défile.
+// entier, sans descendre sous 24 % de la hauteur (22 % dans un lieu, où le décor n'apprend rien ; 16 % devant deux portes, qui ont le plus de texte). Au-delà (texte très agrandi), la page défile.
 function ajusterImage() {
   el.ecran.style.removeProperty('--haut-scene');
   if (!el.ecran.classList.contains('scene') || !matchMedia('(max-aspect-ratio: 1/1)').matches) { return; }
   var trop = document.documentElement.scrollHeight - document.documentElement.clientHeight;
   if (trop <= 0) { return; }
   var image = document.getElementById('plateau').offsetHeight;
-  el.ecran.style.setProperty('--haut-scene', Math.min(image, Math.max(Math.round(document.documentElement.clientHeight * (el.ecran.classList.contains('lieu') ? 0.22 : 0.24)), image - trop - 1)) + 'px');
+  var part = el.ecran.classList.contains('portes') ? 0.16 : el.ecran.classList.contains('lieu') ? 0.22 : 0.24;
+  el.ecran.style.setProperty('--haut-scene', Math.min(image, Math.max(Math.round(document.documentElement.clientHeight * part), image - trop - 1)) + 'px');
 }
 window.addEventListener('resize', function () { if (!occupe) { ajusterImage(); } });
 
