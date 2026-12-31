@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { jouerPartie } from './robot-jeu.js';
-import { nouvellePartie, agir, faireLePoint, compter, nombreLiberes } from '../jeu/moteur/partie.js';
+import { nouvellePartie, agir, faireLePoint, compter, nombreLiberes, creatureEnScene } from '../jeu/moteur/partie.js';
 import { VIE_MAX, KARMA_MAX } from '../jeu/moteur/outils.js';
 import { TEXTES, texte, accorder } from '../jeu/contenu/textes.js';
 import { CREATURES } from '../jeu/contenu/creatures/index.js';
@@ -252,4 +252,18 @@ test('chaque créature a sa hauteur pour les sons communs, et les fichiers exist
     assert.equal(existsSync('jeu/sons/' + id + '/attaque.mp3'), !!sons.attaque, id + ' : cri d\'attaque');
     assert.equal(existsSync('jeu/sons/' + id + '/victoire.mp3'), !!sons.victoire, id + ' : cri de victoire');
   });
+});
+
+test('la créature reste à l\'image quand un dé de chance ne sauve pas le héros', function () {
+  var vus = 0;
+  parties.forEach(function (r) {
+    r.parties.forEach(function (p, i) {
+      p.ecran.evenements.forEach(function (ev) {
+        if (ev.nom !== 'mort' && ev.nom !== 'mort-heros') { return; }
+        assert.equal(creatureEnScene(p, p.ecran.evenements), r.parties[i - 1].combat.creature);
+        if (/^chance-/.test(p.ecran.evenements[0].nom)) { vus += 1; }
+      });
+    });
+  });
+  assert.ok(vus, 'le cas doit se rencontrer');
 });

@@ -166,6 +166,11 @@ Mis à jour le 31 décembre 2026.
 - **Les sept autres lieux** ont aussi leur dessin. Originaux dans Canva : MAHfTgSiiCA (ossuaire), MAHfTq0ip6g (puits), MAHfTn_bsoc (dortoir), MAHfTiKKm54 (infirmerie), MAHfTmOtYts (cloches), MAHfTnIVjNw (cellules), MAHfTiYBdNY (offrandes). Vérifiés dans Chrome à 390 × 675, à l'entrée et avec le dé.
 - **Plus de cadre blanc pendant le chargement** : le temps de charger un dessin, le cadre prend la couleur du fond (classe `charge`).
 
+### Cadre vide à la fin d'un combat (corrigé en ligne le 31 décembre, à tester par Simon)
+
+- **Vu sur une capture de Simon** : après une défaite décidée par un dé de chance, l'image disparaissait et il restait un cadre vide, celui du dé.
+- **Cause** : l'écran cherchait la créature dans le premier événement, or c'était le dé de chance, qui n'en nomme aucune. `creatureEnScene` (`jeu/moteur/partie.js`) cherche maintenant dans tous, et sert aussi à choisir « il » ou « elle », qui pouvait se tromper dans le même cas.
+
 ### Rire de la macralle (31 décembre, demande de fusion ouverte)
 
 - **Demande de Simon** : la macralle rit quand elle gagne son combat. Enregistrement fourni par lui, `jeu/sons/macralle/victoire.mp3`, à la place du cri de victoire commun. Les autres créatures gardent ce cri.
