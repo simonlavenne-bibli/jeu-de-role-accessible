@@ -166,6 +166,12 @@ Mis à jour le 31 décembre 2026.
 - **Les sept autres lieux** ont aussi leur dessin. Originaux dans Canva : MAHfTgSiiCA (ossuaire), MAHfTq0ip6g (puits), MAHfTn_bsoc (dortoir), MAHfTiKKm54 (infirmerie), MAHfTmOtYts (cloches), MAHfTnIVjNw (cellules), MAHfTiYBdNY (offrandes). Vérifiés dans Chrome à 390 × 675, à l'entrée et avec le dé.
 - **Plus de cadre blanc pendant le chargement** : le temps de charger un dessin, le cadre prend la couleur du fond (classe `charge`).
 
+### Rire de la macralle (31 décembre, demande de fusion ouverte)
+
+- **Demande de Simon** : la macralle rit quand elle gagne son combat. Enregistrement fourni par lui, `jeu/sons/macralle/victoire.mp3`, à la place du cri de victoire commun. Les autres créatures gardent ce cri.
+- La voix attend la fin du rire (environ 3 secondes) avant de lire l'écran.
+- Le fichier vient de Pixabay. **Pas vérifié** : à l'oreille, sur un vrai iPhone, avec VoiceOver.
+
 ## En cours
 
 - Test par Simon des dessins des huit lieux.
