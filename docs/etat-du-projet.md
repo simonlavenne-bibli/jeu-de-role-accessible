@@ -164,6 +164,7 @@ Mis à jour le 31 décembre 2026.
 - **Originaux** dans Canva : MAHfTIUzTDI (cierge éteint), MAHfTDMFG_g (cierge allumé). L'export a remplacé l'inscription par des lettres d'imprimerie : `outils/graver_autel.py` grave à la place des signes inventés.
 - **Vérifié** dans Chrome à 390 × 675 : entrée, cierge allumé, épreuve avec le dé, trois jeux de couleurs, sans défiler. **Pas vérifié** : sur un vrai iPhone.
 - **Les sept autres lieux** ont aussi leur dessin. Originaux dans Canva : MAHfTgSiiCA (ossuaire), MAHfTq0ip6g (puits), MAHfTn_bsoc (dortoir), MAHfTiKKm54 (infirmerie), MAHfTmOtYts (cloches), MAHfTnIVjNw (cellules), MAHfTiYBdNY (offrandes). Vérifiés dans Chrome à 390 × 675, à l'entrée et avec le dé.
+- **Les deux portes** (en ligne depuis le 31 décembre, à tester par Simon) : l'écran « Deux portes » a son dessin, deux portes identiques, pour ne donner aucun indice par l'image. Les compteurs y sont sur une ligne, en haut, pour ne pas cacher la porte de droite (classe `portes`). Original dans Canva : MAHfT27CFw0. Vérifié dans Chrome avec les deux phrases les plus longues : tout tient à 390 × 675, avec et sans la voix, et à 375 × 553 sans la voix. À 200 %, ou téléphone couché, la page défile.
 - **Plus de cadre blanc pendant le chargement** : le temps de charger un dessin, le cadre prend la couleur du fond (classe `charge`).
 
 ### Cadre vide à la fin d'un combat (corrigé en ligne le 31 décembre, à tester par Simon)
