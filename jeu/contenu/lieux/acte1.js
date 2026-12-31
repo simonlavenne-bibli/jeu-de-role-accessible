@@ -15,7 +15,7 @@
  */
 export default [
   {
-    id: 'ossuaire', titre: 'L\'ossuaire', acte: 1, sonPorte: 'os',
+    id: 'ossuaire', titre: 'L\'ossuaire', acte: 1, sonPorte: 'os', image: 'images/lieux/ossuaire.webp',
     porte: 'Un courant d\'air fait tinter quelque chose de sec.',
     entree: 'Un ossuaire. Des crânes montent jusqu\'à la voûte, rangés comme des livres. Au pied du mur, une pile s\'est écroulée. Quelqu\'un est passé par ici il y a peu.',
     choix: [
@@ -27,7 +27,7 @@ export default [
     ]
   },
   {
-    id: 'puits', titre: 'Le puits', acte: 1, sonPorte: 'gouttes',
+    id: 'puits', titre: 'Le puits', acte: 1, sonPorte: 'gouttes', image: 'images/lieux/puits.webp',
     porte: 'Des gouttes tombent, très loin, dans une eau profonde.',
     entree: 'Un puits s\'ouvre au milieu de la salle. Une corde y descend, tendue par un poids. L\'écho de tes pas revient du fond, avec un peu de retard.',
     choix: [
@@ -42,7 +42,7 @@ export default [
     ]
   },
   {
-    id: 'dortoir', titre: 'Le dortoir', acte: 1, sonPorte: 'souffle',
+    id: 'dortoir', titre: 'Le dortoir', acte: 1, sonPorte: 'souffle', image: 'images/lieux/dortoir.webp',
     porte: 'Une étoffe remue doucement, comme une respiration.',
     entree: 'Des paillasses s\'alignent le long du mur, trop nombreuses, trop serrées. Des couvertures pendent à des clous. On a dormi ici. On y a surtout attendu.',
     choix: [
