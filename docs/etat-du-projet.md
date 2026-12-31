@@ -139,7 +139,7 @@ Mis à jour le 31 décembre 2026.
 - **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 17 écrans nouveaux ou modifiés, avec et sans la voix : tout tient sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits du bouclier à l'oreille.
 
-### Compagnons (branche `compagnons`, à tester par Simon après la fusion)
+### Compagnons (en ligne depuis le 31 décembre, à tester par Simon)
 
 - **Deuxième étape de la nouvelle structure.** Après un gardien vaincu, l'écran « Ta piste » demande quoi chercher : une preuve ou une trace. Les faiblesses du démon ne se trouvent plus que dans les lieux. Chaque trace annonce qui elle permet de retrouver.
 - **Libération** : après le deuxième gardien, avant l'antichambre, on entend le signal de la compagnie (trois coups, une pause, deux coups). Avec 2 traces on libère Isaure, avec 3 Gilles aussi, avec 4 Bertrand aussi. Avec une seule, on entend frapper sans savoir où creuser. Sans trace, rien.
