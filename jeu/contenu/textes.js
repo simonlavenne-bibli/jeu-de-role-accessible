@@ -192,7 +192,7 @@ export var TEXTES = {
   'combat.rien': 'Elle ne gardait rien. Tu connais déjà tous ses secrets.',
   'apprendre.bondir': 'Un élan vif et bref : elle va bondir. Esquive.',
   'apprendre.proteger': 'Un son sourd : elle se protège. Attaque.',
-  'apprendre.tourner': 'Un raclement : elle cherche une faille. Pare.',
+  'apprendre.tourner': 'Des pas de course : elle cherche une faille. Pare.',
 
   // --- Règles -----------------------------------------------------------
   'regle.1': 'Avant chaque assaut, la créature fait entendre un son. Choisis la bonne réponse : tu gagnes 1 point de karma. Avec une mauvaise réponse, elle te surprend, et son attaque part à coup sûr.',
@@ -410,7 +410,7 @@ Object.assign(TEXTES, {
   'combat.fuite-ratee.m': 'Il te barre le passage.',
   'apprendre.bondir.m': 'Un élan vif et bref : il va bondir. Esquive.',
   'apprendre.proteger.m': 'Un son sourd : il se protège. Attaque.',
-  'apprendre.tourner.m': 'Un raclement : il cherche une faille. Pare.'
+  'apprendre.tourner.m': 'Des pas de course : il cherche une faille. Pare.'
 });
 for (n = 3; n <= 6; n += 1) { TEXTES['seuil.' + n + '.m'] = TEXTES['seuil.' + n].replace('la toucher', 'le toucher'); }
 

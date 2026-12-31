@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 31/12/2026 | « Cherche une faille » : des pas de course (enregistrement fourni par Simon, 3 secondes, accéléré) remplacent le raclement, pour l'urgence de parer. |
 | 31/12/2026 | Toutes les fins ont leur illustration, d'après leur texte. |
 | 31/12/2026 | Les écrans « Sous la grille » et « Legia délivrée » ont aussi leur illustration. |
 | 31/12/2026 | Les écrans « Deux portes » et « Le passage est gardé » ont aussi leur illustration. |

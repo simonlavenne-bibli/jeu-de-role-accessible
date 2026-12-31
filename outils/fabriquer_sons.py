@@ -13,7 +13,7 @@ import numpy as np
 
 F = 44100
 ICI = os.path.dirname(os.path.abspath(__file__))
-PRESSE = 3   # combien de fois plus vite que l'enregistrement
+PRESSE = 2.55   # pas de course : combien de fois plus vite que l'enregistrement
 SORTIE = os.path.join(ICI, '..', 'jeu', 'sons')
 
 
@@ -50,6 +50,12 @@ def filtre(x, bas=0, haut=F):
     return np.fft.irfft(s / np.sqrt((1 + (bas / f) ** 6) * (1 + (f / haut) ** 6)), len(x))
 
 
+def audible(oreilles):
+    """Un son presque tout entier sous 150 Hz est muet sur un téléphone : on lui ajoute des harmoniques."""
+    fort = max(np.abs(x).max() for x in oreilles)
+    return [0.35 * x / fort + filtre(x, 300) / fort * 2 + 0.8 * filtre(np.tanh(6 * x / fort), 250, 1500) for x in oreilles]
+
+
 def bords(x, entree=0.005, sortie=0.05):
     x = x.copy()
     a, b = int(entree * F), int(sortie * F)
@@ -81,9 +87,9 @@ def ecrire(creature, nom, x, force):
 
 def communs():
     """Les sons fournis par Simon, pour toutes les créatures ; chacune les joue à sa hauteur."""
-    # Le premier des deux raclements du fichier, pressé et un peu plus aigu : une action précipitée.
-    raclement = presser([lire('cherche-une-faille.mp3', 0.18, 1.08, c) for c in (0, 1)], PRESSE, 1.2)
-    ecrire('commun', 'tourner', [bords(x, 0.01, 0.04) for x in raclement], 0.17)
+    # Des pas dans un couloir, pressés en 3 secondes de course, de plus en plus proches.
+    pas = presser([lire('pas-dans-un-couloir.mp3', 3.15, 10.8, c) for c in (0, 1)], PRESSE, 1.15)
+    ecrire('commun', 'tourner', [bords(x, 0.01, 0.15) for x in audible(pas)], 0.17)
     # Le saut, sans le silence du début ni celui de la fin.
     ecrire('commun', 'bondir', bords(lire('saut.mp3', 0.20, 1.0), 0.01, 0.1), 0.17)
     # Le coup est presque tout entier sous 300 Hz, muet sur un téléphone : on lui ajoute des harmoniques.
