@@ -244,12 +244,14 @@ function compteurs() {
   $('extra-heros').textContent = 'Karma ' + h.karma + '\nChance ' + h.chance + '\nBouclier ' + h.bouclier;
 }
 
-var DECOR = 'images/commun/decor.webp', PORTES = 'images/lieux/deux-portes.webp';
+var DECOR = 'images/commun/decor.webp';
+// Deux portes, ou deux passages gardés : les deux côtés sont identiques, l'image ne donne aucun indice.
+var CHOIX_DE_PORTE = { 'titre.portes': 'images/lieux/deux-portes.webp', 'titre.gardiens': 'images/lieux/passage-garde.webp' };
 $('illustration').addEventListener('load', function () { $('cadre').classList.remove('charge'); });
 // Dans un lieu, son dessin, champ « image » de sa fiche. Une action réussie peut en montrer un autre
 // (le cierge allumé). Sans dessin, ou ailleurs que dans un lieu : le décor des catacombes.
 function decorDuLieu() {
-  if (partie.ecran.titre === 'titre.portes') { return PORTES; }
+  if (CHOIX_DE_PORTE[partie.ecran.titre]) { return CHOIX_DE_PORTE[partie.ecran.titre]; }
   var lieu = LIEUX[partie.lieu], resultat = partie.ecran.titre === 'titre.resultat';
   if (!lieu || !(resultat || /^lieu\./.test(partie.ecran.titre))) { return DECOR; }
   var a = resultat && lieu.choix.filter(function (x) {
@@ -262,7 +264,7 @@ function image(evenements) {
   // Hors combat, dans un lieu : son dessin ou le décor des catacombes, pour que le dé roule aussi sur une image.
   // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
   var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });
-  if (!id && reglage('illustrations') && (fuite || /^(lieu\.|titre\.(portes|resultat|piste|liberation))/.test(partie.ecran.titre))) {
+  if (!id && reglage('illustrations') && (fuite || /^(lieu\.|titre\.(portes|gardiens|resultat|piste|liberation))/.test(partie.ecran.titre))) {
     Animation.arreter();
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
@@ -270,7 +272,7 @@ function image(evenements) {
     if ($('illustration').getAttribute('src') !== dessin) { $('illustration').src = dessin; }
     $('cadre').classList.toggle('charge', !$('illustration').complete || !$('illustration').naturalWidth);
     miseEnScene(true, !fuite);   // même hauteur d'image avant et après la fuite : le dé ne bouge pas
-    $('ecran').classList.toggle('portes', dessin === PORTES);
+    $('ecran').classList.toggle('portes', partie.ecran.titre in CHOIX_DE_PORTE);
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
   }

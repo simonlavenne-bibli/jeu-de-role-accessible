@@ -49,6 +49,7 @@ var FICHIERS = [
   './images/lieux/hospice.webp',
   './images/lieux/offrandes.webp',
   './images/lieux/ossuaire.webp',
+  './images/lieux/passage-garde.webp',
   './images/lieux/puits.webp',
   './images/loup-garou/bras.webp',
   './images/loup-garou/corps.webp',
