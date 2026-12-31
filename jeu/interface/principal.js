@@ -208,7 +208,7 @@ function choisir(id) {
 
 // PHASES : l'animation qui correspond à chaque événement, et le moment du choc (en secondes).
 var PHASES = { arrivee: ['arrivee', 0], touche: ['touche', 0.3], recu: ['recu', 0.55], parade: ['parade', 0.55], brise: ['brise', 0.55], evite: ['evite', 0.55], rate: ['rate', 0.3], mort: ['mort', 0.3], 'mort-heros': ['recu', 0.55] };
-var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30], signal: [40, 200, 40, 200, 40, 600, 40, 200, 40], liberation: [80, 60, 40, 40, 120] };
+var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30], signal: [40, 200, 40, 200, 40, 600, 40, 200, 40], liberation: [80, 60, 40, 40, 120], arrestation: [60, 80, 60, 80, 200] };
 
 function jouer(sansDes) {
   dernierEcran = function () { jouer(true); };
@@ -226,7 +226,7 @@ function jouer(sansDes) {
     evenements: sansDes === true ? [] : e.evenements,
     signe: e.signe,
     creature: k ? k.creature : null,
-    direTitre: /^(lieu|titre\.(fin|mort|antichambre|acte2|liberation))/.test(e.titre)
+    direTitre: /^(lieu|titre\.(fin|mort|antichambre|acte2|arrestation|liberation))/.test(e.titre)
   }, { apresDes: function () { compteurs(); return image(sansDes === true ? [] : e.evenements); } });
   if (e.des.length && sansDes !== true) { /* les compteurs changent quand les dés s'arrêtent */ } else { compteurs(); }
 }
@@ -264,7 +264,7 @@ function image(evenements) {
   // Hors combat, dans un lieu : son dessin ou le décor des catacombes, pour que le dé roule aussi sur une image.
   // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
   var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });
-  if (!id && reglage('illustrations') && (fuite || /^(lieu\.|titre\.(portes|gardiens|resultat|piste|liberation))/.test(partie.ecran.titre))) {
+  if (!id && reglage('illustrations') && (fuite || /^(lieu\.|titre\.(portes|gardiens|resultat|piste|arrestation|liberation))/.test(partie.ecran.titre))) {
     Animation.arreter();
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';

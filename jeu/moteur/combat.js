@@ -21,6 +21,7 @@ export var INTENTIONS = Object.keys(REPONSES);
 var SEUIL_BOUCLIER = 4, SEUIL_SANS_BOUCLIER = 6;
 var MALUS_MAINS = 1;       // à mains nues : ce qu'il faut de plus au dé pour toucher
 var VIE_AFFAIBLIE = 1;     // et ce que la créature a de points de vie en moins (pas le démon)
+var VIE_PAR_AMI = 1, VIE_ARRESTATION = 2;   // ce que chaque aide enlève au démon, qui a 6 points de vie
 
 function chiffres(c) { return CREATURES[c.p.combat.creature].chiffres; }
 function seuilPourToucher(c) { return Math.min(6, chiffres(c).seuil + (c.h.epee ? 0 : MALUS_MAINS)); }
@@ -31,18 +32,20 @@ function variante(c, cle) {
   return phrase(c, cle + '.' + (1 + Math.floor(c.tirer() * n)));
 }
 
-export function commencer(c, creature) {
+// aides (démon seulement) : { amis: compagnons libérés, arrestation: le frère hospitalier est arrêté }.
+export function commencer(c, creature, aides) {
   var affaiblie = !c.h.epee && creature !== BOSS;
-  var amis = creature === BOSS ? (c.p.liberes || []).length : 0;   // chacun enlève 1 point de vie au démon
-  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie - (affaiblie ? VIE_AFFAIBLIE : 0) - amis, tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
-  arrivee(c, amis);
+  var a = aides || { amis: 0, arrestation: false };
+  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie - (affaiblie ? VIE_AFFAIBLIE : 0) - a.amis * VIE_PAR_AMI - (a.arrestation ? VIE_ARRESTATION : 0), tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
+  arrivee(c, a);
 }
 
-function arrivee(c, amis) {
+function arrivee(c, a) {
   c.titre(phrase(c, 'nom'));
   c.evenement('arrivee', c.p.combat.creature);
   c.dire(phrase(c, 'arrivee'));
-  if (amis) { c.evenement('aide', c.p.combat.creature); c.dire('aide.' + amis); }
+  if (a.arrestation) { c.dire('aide.arrestation'); }
+  if (a.amis) { c.evenement('aide', c.p.combat.creature); c.dire('aide.' + a.amis); }
   if (!c.h.epee) { c.dire(c.p.combat.creature === BOSS ? 'combat.mains' : 'combat.mains.affaiblie'); }
   c.dire('seuil.' + seuilPourToucher(c), 'seuil-fuite.' + chiffres(c).fuite);
   c.p.combat.phase = 'arrivee';

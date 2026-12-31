@@ -58,6 +58,21 @@ var RECETTES = {
     [1568, 2093, 2637, 3136].forEach(function (f, i) { s.note(t + i * 0.05, { type: 'sine', f1: f, f2: f, duree: 0.9 - i * 0.1, volume: 0.14, attaque: 0.003 }); });
     for (var i = 0; i < 8; i += 1) { s.clic(t + 0.3 + i * 0.05, s.entre(4000, 6000), 0.25); }
   },
+  // --- L'arrestation : un chant de messe, puis des pas qui courent et une porte qu'on verrouille ---
+  messe: function (t, s) {
+    [[220, 330], [247, 370], [220, 330]].forEach(function (accord, i) {
+      accord.forEach(function (f) { s.note(t + i * 0.7, { type: 'triangle', f1: f, f2: f, duree: 0.9, volume: 0.13, attaque: 0.2, vibrato: [5, 3] }); });
+    });
+  },
+  arrestation: function (t, s) {
+    for (var i = 0; i < 9; i += 1) { s.sourd(t + i * 0.16, 0.18 + i * 0.03); s.clic(t + i * 0.16, 700, 0.2); }
+    s.sourd(t + 1.7, 0.6);
+    [1.95, 2.1].forEach(function (d) { s.clic(t + d, 1600, 0.6); });
+  },
+  // Trois coups de glas pour le marché accepté.
+  defaite: function (t, s) {
+    [0, 0.9, 1.8].forEach(function (d) { [98, 196, 233].forEach(function (f, i) { s.note(t + d, { type: 'sine', f1: f, f2: f * 0.99, duree: 1.5, volume: 0.3 - i * 0.08, attaque: 0.004 }); }); });
+  },
   // --- Les compagnons : trois coups, une pause, deux coups, puis les pierres ---
   signal: function (t, s) { [0, 0.4, 0.8, 1.75, 2.15].forEach(function (d) { s.sourd(t + d, 0.5); s.clic(t + d, 900, 0.5); }); },
   liberation: function (t, s) {
@@ -150,6 +165,9 @@ export function jouerEvenement(e, retard) {
     case 'aide': Sons.jouer('douleur', cri, { delai: 1.4 }); return 2400;   // après l'arrivée du démon
     case 'signal': Sons.jouer('signal'); return 2700;
     case 'liberation': Sons.jouer('liberation'); return 2100;
+    case 'messe': Sons.jouer('messe'); return 2200;
+    case 'arrestation': Sons.jouer('arrestation'); return 2400;
+    case 'defaite': Sons.jouer('defaite'); return 2600;
     case 'recu': Sons.jouer('touche-heros', null, { delai: d }); return 800 + plus;
     case 'brise': case 'parade': if (!parer(d)) { Sons.jouer('parade', null, { delai: d }); } return 500 + plus;
     case 'bouclier-2': case 'bouclier-1': case 'bouclier-0': case 'amulette': Sons.jouer(e.nom, null, { delai: d + 0.12 }); return 1300 + plus;

@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v13';
+var CACHE = 'jeu-v14';
 var FICHIERS = [
   './',
   './index.html',
