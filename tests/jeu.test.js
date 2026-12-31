@@ -250,6 +250,7 @@ test('chaque créature a sa hauteur pour les sons communs, et les fichiers exist
     var sons = CREATURES[id].sons;
     assert.ok(sons && sons.vitesse >= 0.7 && sons.vitesse <= 1.4, id + ' : hauteur des sons');
     assert.equal(existsSync('jeu/sons/' + id + '/attaque.mp3'), !!sons.attaque, id + ' : cri d\'attaque');
+    assert.equal(existsSync('jeu/sons/' + id + '/victoire.mp3'), !!sons.victoire, id + ' : cri de victoire');
   });
 });
 
