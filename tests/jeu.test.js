@@ -49,9 +49,23 @@ test('chaque lieu, chaque créature, chaque information et chaque fin se rencont
   assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'delivree', 'marche', 'mort', 'sans-preuve', 'verite']);
 });
 
+test('l\'arrestation : trois preuves la déclenchent, une seule fois, avant la libération', function () {
+  var vues = 0;
+  parties.forEach(function (r) {
+    var scenes = r.parties.filter(function (p) { return p.etape === 'grille'; });
+    scenes.forEach(function (p) { assert.equal(p.liberes, null); assert.equal(p.acte, 2); });
+    r.parties.filter(function (p) { return p.etape === 'antichambre'; }).slice(0, 1).forEach(function (p) {
+      assert.equal(scenes.length, compter(p, 'preuve') >= 3 ? 1 : 0);
+      assert.equal(p.arrete, scenes.length === 1);
+      vues += scenes.length;
+    });
+  });
+  assert.ok(vues > 10, vues + ' arrestations');
+});
+
 test('la fin correspond aux preuves réunies et aux compagnons libérés', function () {
   parties.forEach(function (r) {
-    var p = r.partie, preuves = compter(p, 'preuve') >= 2, amis = nombreLiberes(p) > 0;
+    var p = r.partie, preuves = compter(p, 'preuve') >= 3, amis = nombreLiberes(p) > 0;
     if (p.fin === 'mort' || p.fin === 'marche') { return; }
     assert.equal(p.fin, preuves && amis ? 'delivree' : preuves ? 'verite' : amis ? 'compagnon' : 'sans-preuve');
   });
@@ -68,7 +82,8 @@ test('les compagnons : libérés avant le démon selon les traces, ils l\'affaib
         vus[p.liberes.length] = (vus[p.liberes.length] || 0) + 1;
       }
       if (p.combat && p.combat.creature === 'demon' && !avant.combat) {
-        assert.equal(p.combat.vie, CREATURES.demon.chiffres.vie - p.liberes.length);
+        assert.equal(p.combat.vie, CREATURES.demon.chiffres.vie - p.liberes.length - (p.arrete ? 2 : 0));
+        assert.equal(p.ecran.lignes.includes('aide.arrestation'), p.arrete);
         assert.equal(p.ecran.lignes.includes('aide.' + p.liberes.length), p.liberes.length > 0);
       }
     });

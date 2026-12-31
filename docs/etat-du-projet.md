@@ -139,7 +139,7 @@ Mis à jour le 31 décembre 2026.
 - **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 17 écrans nouveaux ou modifiés, avec et sans la voix : tout tient sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits du bouclier à l'oreille.
 
-### Compagnons (en ligne depuis le 31 décembre, à tester par Simon)
+### Compagnons (en ligne depuis le 31 décembre ; « La libération me convient », Simon)
 
 - **Deuxième étape de la nouvelle structure.** Après un gardien vaincu, l'écran « Ta piste » demande quoi chercher : une preuve ou une trace. Les faiblesses du démon ne se trouvent plus que dans les lieux. Chaque trace annonce qui elle permet de retrouver.
 - **Libération** : après le deuxième gardien, avant l'antichambre, on entend le signal de la compagnie (trois coups, une pause, deux coups). Avec 2 traces on libère Isaure, avec 3 Gilles aussi, avec 4 Bertrand aussi. Avec une seule, on entend frapper sans savoir où creuser. Sans trace, rien.
@@ -148,7 +148,15 @@ Mis à jour le 31 décembre 2026.
 - **Difficulté** : 57 % de parties gagnées par le robot en reconnaissant trois sons sur quatre, 69 % avec tous, 18 % au hasard. Le test exige de nouveau au moins 50 %.
 - **Sauvegardes** : une partie en cours se reprend, sauf si elle est arrêtée sur un écran dont le texte a disparu.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 30 écrans avec et sans la voix, sans défiler à la taille normale ; les nouveaux bruits (signal, pierres) sont bien joués. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
-- **Suite** : l'arrestation (3 preuves sur 4) et les fins.
+
+### Arrestation et fins (branche `arrestation`, à tester par Simon après la fusion)
+
+- **Troisième et dernière étape de la nouvelle structure.** Chaque preuve annonce combien il en manque. Avec 3 preuves (`PREUVES_UTILES`), après le deuxième gardien et avant la libération, une grille donne sur la cathédrale pendant la messe : on y glisse les preuves, et les gardes du mayeur arrêtent le frère hospitalier.
+- **Contre le démon** : l'arrestation lui enlève 2 points de vie, en plus de 1 par compagnon libéré. Il en a donc entre 2 et 6. Son marché change aussi : il ne demande plus de se taire, mais de lui trouver un nouveau serviteur.
+- **Fins** : « Legia délivrée » (frère arrêté et au moins un compagnon) est annoncée comme une victoire complète. Le marché est annoncé comme une défaite, dans le titre, dans le texte et par trois coups de glas. Les autres fins disent ce qui manquait.
+- **Difficulté** : 59 % de parties gagnées par le robot en reconnaissant trois sons sur quatre, 71 % avec tous, 20 % au hasard. S'il cherche les preuves et les traces dans les lieux, 43 % de ses parties finissent par la victoire complète ; s'il y agit au hasard, 8 %.
+- **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 20 écrans avec et sans la voix, sans défiler à la taille normale ; les trois nouveaux bruits (messe, arrestation, glas) sont bien joués. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
+- L'écran « Sous la grille » montre le décor des catacombes : pas encore de dessin propre.
 
 ### Son qui se coupe sur iPhone (31 décembre, en ligne ; « Le son semble ok », Simon)
 
@@ -183,7 +191,7 @@ Mis à jour le 31 décembre 2026.
 
 - Test par Simon des dessins des huit lieux.
 
-- Test par Simon des compagnons, avant l'étape de l'arrestation.
+- Test par Simon de l'arrestation et des fins.
 
 - Test par Simon de l'écran « Ses trois sons », voix coupée, du dé dans les épreuves, puis du lancer au doigt.
 

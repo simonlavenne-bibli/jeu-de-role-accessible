@@ -1,5 +1,5 @@
 /**
- * partie.js — L'aventure : deux actes à embranchements, les compagnons, l'antichambre, le démon, une fin.
+ * partie.js — L'aventure : deux actes à embranchements, l'arrestation, les compagnons, l'antichambre, le démon, une fin.
  *
  *   var p = nouvellePartie({ graine: 12, connus: ['trace-gilles'], lieuxVus: ['puits'] });
  *   p.ecran                       // ce que l'interface montre et fait entendre
@@ -37,6 +37,7 @@ export function nouvellePartie(options) {
     rencontres: [],
     infos: [],
     portes: null,
+    arrete: false,                // le frère hospitalier, dénoncé avec assez de preuves
     liberes: null,                // compagnons libérés, juste avant l'antichambre
     heros: { vie: VIE_MAX, karma: 1, chance: 2, epee: false, bouclier: SOLIDITE, amulette: false },
     essai: null,
@@ -163,9 +164,9 @@ function apprendre(c, id) {
   if (c.p.infos.indexOf(id) >= 0) { c.dire('info.deja'); appliquer(c, 'karma:1'); return; }
   c.p.infos.push(id);
   c.evenement('decouverte');
-  // Une trace dit aussi ce qui manque pour retrouver quelqu'un.
+  // Une trace ou une preuve dit aussi ce qui manque pour atteindre le seuil.
   var famille = INFORMATIONS[id].famille;
-  c.dire('info.' + id, famille === 'trace' ? 'trace.compte.' + compter(c.p, 'trace') : 'famille.' + famille);
+  c.dire('info.' + id, famille === 'faiblesse' ? 'famille.faiblesse' : famille + '.compte.' + compter(c.p, famille));
 }
 
 // ---------------------------------------------------------------------
@@ -239,11 +240,35 @@ function suivre(c, choix) {
 
 function acteSuivant(c) {
   if (avantLeSecondLieu(c.p)) { portes(c); return; }
-  if (c.p.acte === 2) { if (c.p.liberes) { antichambre(c); } else { signal(c); } return; }
+  if (c.p.acte === 2) {
+    if (preuvesSuffisantes(c.p) && !c.p.arrete) { grille(c); } else if (c.p.liberes) { antichambre(c); } else { signal(c); }
+    return;
+  }
   c.p.acte = 2;
   c.titre('titre.acte2');
   c.dire('acte2.debut');
   c.continuer('portes');
+}
+
+// ---------------------------------------------------------------------
+// L'ARRESTATION DU FRÈRE HOSPITALIER, avant la libération
+// ---------------------------------------------------------------------
+function preuvesSuffisantes(p) { return compter(p, 'preuve') >= PREUVES_UTILES; }
+
+function grille(c) {
+  c.p.etape = 'grille';
+  c.titre('titre.arrestation');
+  c.evenement('messe');
+  c.dire('arrestation.grille');
+  c.proposer([['denoncer', 'choix.denoncer']]);
+}
+
+function arreter(c) {
+  c.p.arrete = true;
+  c.titre('titre.arrestation');
+  c.evenement('arrestation');
+  c.dire('arrestation.1', 'arrestation.2', 'arrestation.3');
+  c.continuer('acte-suivant');
 }
 
 // ---------------------------------------------------------------------
@@ -289,7 +314,8 @@ function antichambre(c) {
   c.titre('titre.antichambre');
   c.evenement('antichambre');
   c.dire('antichambre.1');
-  c.dire(nombreLiberes(c.p) ? 'antichambre.2.amis' : 'antichambre.2');
+  // Le démon ne demande plus de se taire si tout Legia sait déjà : il veut un nouveau serviteur.
+  c.dire('antichambre.2' + (nombreLiberes(c.p) ? '.amis' : '') + (preuvesSuffisantes(c.p) ? '.arret' : ''));
   c.proposer([['refuser', 'choix.refuser'], ['marche', 'choix.marche']]);
 }
 
@@ -301,9 +327,9 @@ function refuser(c) {
   c.continuer('demon');
 }
 
-// La fin dépend de deux choses : les preuves réunies, et les compagnons libérés.
+// La fin dépend de deux choses : le frère hospitalier arrêté, et les compagnons libérés.
 function denouement(c) {
-  var verite = compter(c.p, 'preuve') >= PREUVES_UTILES, amis = nombreLiberes(c.p) > 0;
+  var verite = preuvesSuffisantes(c.p), amis = nombreLiberes(c.p) > 0;
   finir(c, verite && amis ? 'delivree' : verite ? 'verite' : amis ? 'compagnon' : 'sans-preuve');
 }
 
@@ -311,11 +337,10 @@ function finir(c, fin) {
   c.p.fin = fin;
   c.p.etape = 'fin';
   c.titre('titre.fin.' + fin);
-  c.evenement('fin');
+  c.evenement(fin === 'marche' ? 'defaite' : 'fin');
   c.dire('fin.' + fin + '.1', 'fin.' + fin + '.2');
   if (fin === 'delivree' || fin === 'compagnon') { c.dire('fin.liberes.' + nombreLiberes(c.p)); }
-  // Un indice sur ce qui manquait.
-  if (fin !== 'marche' && fin !== 'delivree') { c.dire('fin.' + fin + '.3'); }
+  c.dire('fin.' + fin + '.3');   // ce qui manquait, ou l'annonce : victoire complète, défaite
   c.proposer([['bilan', 'choix.continuer']]);
 }
 
@@ -342,13 +367,14 @@ export function agir(avant, choix) {
     case 'porte': entrer(c, choisie(p, choix)); break;
     case 'lieu': tenter(c, choix); break;
     case 'gardien': combat.commencer(c, choisie(p, choix)); p.etape = 'combat'; break;
-    case 'demon': combat.commencer(c, BOSS); p.etape = 'combat'; break;
+    case 'demon': combat.commencer(c, BOSS, { amis: nombreLiberes(p), arrestation: preuvesSuffisantes(p) }); p.etape = 'combat'; break;
     case 'combat': combat.agir(c, choix); apresCombat(c); break;
     case 'rattrapage': rattrapage(c, choix); apresCombat(c); break;
     case 'objet': objet(c); break;
     case 'choisir-objet': prendre(c, choix); break;
     case 'butin': piste(c); break;   // une partie enregistrée avant le choix de la piste
     case 'piste': suivre(c, choix); break;
+    case 'grille': arreter(c); break;
     case 'liberation': liberer(c); break;
     case 'acte-suivant': acteSuivant(c); break;
     case 'antichambre': if (choix === 'marche') { finir(c, 'marche'); } else { refuser(c); } break;
@@ -389,6 +415,7 @@ export function faireLePoint(p) {
   if (p.heros.amulette) { lignes.push('point.amulette'); }
   lignes.push('heros.karma.' + p.heros.karma, 'heros.chance.' + p.heros.chance,
     'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'), 'point.faiblesses.' + compter(p, 'faiblesse'));
+  if (p.arrete) { lignes.push('point.arrete'); }
   if (nombreLiberes(p)) { lignes.push('point.liberes.' + nombreLiberes(p)); }
   lignes.push('point.sauvegarde');
   return lignes;
