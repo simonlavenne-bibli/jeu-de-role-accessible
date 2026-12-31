@@ -63,8 +63,9 @@ export var TEXTES = {
   'choix.lancer': 'Lancer le dé',
   'choix.refuser': 'Refuser, et te battre',
   'choix.marche': 'Accepter son marché',
-  'choix.sauver': 'Sauver Isaure',
-  'choix.temoigner': 'Sauver les preuves',
+  'choix.piste-preuve': 'Une preuve contre le frère hospitalier',
+  'choix.piste-trace': 'Une trace de tes compagnons',
+  'choix.degager': 'Dégager les pierres',
   'choix.rejouer': 'Jouer une autre partie',
   'choix.avis': 'Donner mon avis',
 
@@ -103,9 +104,32 @@ export var TEXTES = {
   'effet.karma.2': 'Tu gagnes 2 points de karma.',
   'effet.chance.1': 'Tu gagnes 1 dé de chance.',
   'famille.preuve': 'C\'est une preuve contre le frère hospitalier.',
-  'famille.trace': 'C\'est une trace de tes compagnons.',
   'famille.faiblesse': 'C\'est une faiblesse du démon.',
   'info.deja': 'Tu le savais déjà, mais cette confirmation te donne du courage.',
+
+  // --- La piste et les compagnons ------------------------------------------
+  'titre.piste': 'Ta piste',
+  'piste.question': 'Avant de repartir, tu fouilles l\'endroit. Que cherches-tu ?',
+  'piste.trouve': 'Tu cherches à tâtons, et tu trouves.',
+  'trace.compte.1': 'C\'est une trace de tes compagnons. Encore une, et tu sauras où chercher.',
+  'trace.compte.2': 'C\'est ta deuxième trace. Tu sais maintenant où chercher Isaure.',
+  'trace.compte.3': 'C\'est ta troisième trace. Tu sais où chercher Isaure et Gilles.',
+  'trace.compte.4': 'C\'est ta quatrième trace. Tu sais où chercher Isaure, Gilles et Bertrand.',
+  'titre.liberation': 'Derrière le mur',
+  'liberation.perdu': 'Trois coups, une pause, deux coups. C\'est le signal de la compagnie ! Mais l\'écho vient de partout. Avec une seule trace, tu ne sais pas où creuser.',
+  'liberation.signal': 'Trois coups, une pause, deux coups. C\'est le signal de la compagnie ! Tu suis les traces jusqu\'à un éboulis. On frappe encore, juste derrière.',
+  'liberation.isaure': 'Une main sort des pierres et serre la tienne. C\'est Isaure. « Je savais que tu viendrais. »',
+  'liberation.gilles': 'Gilles sort à son tour, blanc de poussière. « Des heures là-dedans, et pas une seule serrure. »',
+  'liberation.bertrand': 'Bertrand passe le dernier et repousse un bloc d\'un coup d\'épaule. « Bon. On finit le travail ? »',
+  'liberation.aide.1': 'Isaure se battra contre le démon à tes côtés.',
+  'liberation.aide.2': 'Isaure et Gilles se battront contre le démon à tes côtés.',
+  'liberation.aide.3': 'Vous êtes de nouveau quatre. Tous les trois se battront contre le démon à tes côtés.',
+  'aide.1': 'Isaure frappe la première. Le démon perd 1 point de vie.',
+  'aide.2': 'Isaure et Gilles frappent les premiers. Le démon perd 2 points de vie.',
+  'aide.3': 'Isaure, Gilles et Bertrand frappent les premiers. Le démon perd 3 points de vie.',
+  'point.liberes.1': 'Isaure est avec toi.',
+  'point.liberes.2': 'Isaure et Gilles sont avec toi.',
+  'point.liberes.3': 'Isaure, Gilles et Bertrand sont avec toi.',
 
   // --- Équipement --------------------------------------------------------
   'titre.objet': 'Ton équipement',
@@ -154,7 +178,6 @@ export var TEXTES = {
   'combat.fuite-reussie': 'Tu lui échappes par une brèche. Derrière toi, elle frappe la pierre de rage.',
   'combat.fuite-ratee': 'Elle te barre le passage.',
   'combat.victoire': 'Victoire ! La créature ne se relèvera pas.',
-  'combat.butin': 'Là où elle est tombée, tu trouves autre chose.',
   'combat.rien': 'Elle ne gardait rien. Tu connais déjà tous ses secrets.',
   'apprendre.bondir': 'Un élan vif et bref : elle va bondir. Esquive.',
   'apprendre.proteger': 'Un son sourd : elle se protège. Attaque.',
@@ -171,10 +194,9 @@ export var TEXTES = {
   'titre.antichambre': 'L\'antichambre',
   'antichambre.1': 'Une dernière salle, et une chaleur de forge. Tu reprends ton souffle contre le mur.',
   'antichambre.2': 'Une voix te parle, sans bouche et sans écho. « Tu cherches tes amis. Je peux te les rendre. Il suffit que tu remontes, et que tu te taises. »',
+  'antichambre.2.amis': 'Une voix vous parle, sans bouche et sans écho. « Des retrouvailles. Comme c\'est touchant. Je peux vous laisser remonter, tous les quatre. Il suffit que vous vous taisiez. »',
   'antichambre.refus': '« Non. » Le mot résonne sous la voûte.',
   'antichambre.faiblesses': 'Tu te souviens de ce que tu as appris sur le démon. Ton karma grandit.',
-  'titre.choix-fin': 'Le dernier choix',
-  'choix-fin.1': 'La voûte se fend. D\'un côté, la voix d\'Isaure t\'appelle derrière un éboulis. De l\'autre, les preuves glissent vers le gouffre. Tu ne pourras pas faire les deux.',
   'titre.fin.sans-preuve': 'Sans preuve',
   'fin.sans-preuve.1': 'Le démon n\'est plus que cendres. Tu remontes vers le jour, les mains vides.',
   'fin.sans-preuve.2': 'Le mayeur t\'écoute sans te regarder. « Je ne vous connais pas », dit-il. À l\'hospice, le frère hospitalier accueille déjà d\'autres pauvres.',
@@ -183,10 +205,16 @@ export var TEXTES = {
   'fin.verite.1': 'Tu remontes au milieu de la messe et tu poses les preuves sur l\'autel, une par une. Le silence tombe sur la cathédrale.',
   'fin.verite.2': 'Le frère hospitalier recule, mais la foule a refermé les portes. Ce soir-là, Legia prononce enfin les noms de ses disparus.',
   'fin.verite.3': 'Tes compagnons, eux, manquent toujours. Quelqu\'un frappait peut-être derrière un mur.',
-  'titre.fin.compagnon': 'La voix derrière le mur',
-  'fin.compagnon.1': 'Tu suis les traces jusqu\'à un éboulis. Tu creuses avec les mains. Une main, enfin, serre la tienne.',
-  'fin.compagnon.2': 'Isaure vit. Vous remontez ensemble, sans un mot, et l\'aube sur Legia n\'a jamais été aussi belle.',
+  'titre.fin.compagnon': 'Les compagnons',
+  'fin.compagnon.1': 'Le démon n\'est plus que cendres. Dans le silence, une main se pose sur ton épaule.',
+  'fin.compagnon.2': 'Vous remontez ensemble, et l\'aube sur Legia n\'a jamais été aussi belle.',
   'fin.compagnon.3': 'Le frère hospitalier, lui, dort encore tranquille. Personne n\'a apporté de quoi l\'accuser.',
+  'titre.fin.delivree': 'Legia délivrée',
+  'fin.delivree.1': 'Vous remontez ensemble, au milieu de la messe. Tu poses les preuves sur l\'autel, une par une. Personne ne peut plus faire taire la compagnie.',
+  'fin.delivree.2': 'Le frère hospitalier recule, mais la foule a refermé les portes. Ce soir-là, toutes les cloches de Legia sonnent pour les disparus.',
+  'fin.liberes.1': 'Gilles et Bertrand sont restés sous la pierre. Isaure dit leurs noms à voix haute.',
+  'fin.liberes.2': 'Bertrand est resté sous la pierre. Isaure et Gilles disent son nom à voix haute.',
+  'fin.liberes.3': 'Vous étiez quatre à descendre. Vous êtes quatre à remonter.',
   'titre.fin.marche': 'Le marché',
   'fin.marche.1': '« Bien », dit la voix. La roche s\'écarte. Tu remontes vers la lumière, et tes trois compagnons marchent à côté de toi.',
   'fin.marche.2': 'Ils sourient. Ils ne parlent pas. Ils ne clignent jamais des yeux. Au matin, un pauvre frappe à la porte de l\'hospice, et tu ne dis rien.',
@@ -309,10 +337,12 @@ for (n = 0; n <= 12; n += 1) {
   TEXTES['carnet.infos.' + n] = n ? 'Tu connais ' + n + (n > 1 ? ' secrets' : ' secret') + ' sur 12.' : 'Tu ne connais encore aucun secret.';
 }
 for (n = 0; n <= 4; n += 1) {
-  TEXTES['carnet.fins.' + n] = n ? 'Tu as vu ' + n + (n > 1 ? ' fins' : ' fin') + ' sur 4.' : 'Tu n\'as encore vu aucune fin.';
   TEXTES['point.preuves.' + n] = n ? 'Tu tiens ' + n + (n > 1 ? ' preuves.' : ' preuve.') : 'Tu n\'as aucune preuve.';
   TEXTES['point.traces.' + n] = n ? 'Tu suis ' + n + (n > 1 ? ' traces de tes compagnons.' : ' trace de tes compagnons.') : 'Tu n\'as aucune trace de tes compagnons.';
   TEXTES['point.faiblesses.' + n] = n ? 'Tu connais ' + n + (n > 1 ? ' faiblesses du démon.' : ' faiblesse du démon.') : 'Tu ne connais aucune faiblesse du démon.';
+}
+for (n = 0; n <= 5; n += 1) {
+  TEXTES['carnet.fins.' + n] = n ? 'Tu as vu ' + n + (n > 1 ? ' fins' : ' fin') + ' sur 5.' : 'Tu n\'as encore vu aucune fin.';
 }
 for (n = 25; n <= 100; n += 25) { TEXTES['volume.' + n] = n + ' pour cent'; }
 TEXTES['volume.0'] = 'Coupé';
@@ -363,7 +393,6 @@ Object.assign(TEXTES, {
   'mains.touche.2.m': 'Tu le repousses d\'un violent coup d\'épaule.',
   'combat.fuite-reussie.m': 'Tu lui échappes par une brèche. Derrière toi, il frappe la pierre de rage.',
   'combat.fuite-ratee.m': 'Il te barre le passage.',
-  'combat.butin.m': 'Là où il est tombé, tu trouves autre chose.',
   'apprendre.bondir.m': 'Un élan vif et bref : il va bondir. Esquive.',
   'apprendre.proteger.m': 'Un son sourd : il se protège. Attaque.',
   'apprendre.tourner.m': 'Un raclement : il cherche une faille. Pare.'

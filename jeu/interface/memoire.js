@@ -7,7 +7,7 @@ import { LIEUX } from '../contenu/lieux/index.js';
 import { TEXTES } from '../contenu/textes.js';
 import { VERSION } from '../moteur/partie.js';
 
-export var FINS = ['sans-preuve', 'verite', 'compagnon', 'marche'];
+export var FINS = ['sans-preuve', 'verite', 'compagnon', 'delivree', 'marche'];
 
 export function lire(cle, defaut) {
   try { var v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; }

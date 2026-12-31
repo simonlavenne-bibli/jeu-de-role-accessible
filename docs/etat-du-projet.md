@@ -80,7 +80,7 @@ Mis à jour le 31 décembre 2026.
 - Publié sur https://simonlavenne-bibli.github.io/jeu-de-role-accessible/jeu/
 - **Combat « karma et son »** : mélange des systèmes D et C. Avant chaque assaut, la créature fait entendre un son ; la bonne réponse donne 1 point de karma, qui corrige un dé raté. Le héros a 3 points de vie et garde ses blessures d'un lieu à l'autre.
 - **Aventure** : deux actes, 5 lieux (dont l'antre du démon), tirés parmi 8 lieux écrits. À chaque porte, on choisit à l'oreille. Chaque lieu propose des actions, certaines avec un dé, et peut livrer une information.
-- **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
+- **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 5 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
 - **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
 - **Animation** : les six créatures sont animées en six phases (arrivée, coup porté, coup reçu, parade, coup dans le vide, fin), chacune avec ses gestes et sa fin : les os du squelette tombent en tas, le farfadet disparaît et laisse son bonnet, le loup-garou s'écroule, la macralle fond en encre, la robe du Blanc Moussi s'affaisse et son masque roule, le démon part en cendres. « Réduire les mouvements » montre des images fixes. Les réglages de chaque créature sont dans sa fiche (`animation`), le découpage des dessins dans `outils/decouper_creatures.py`. Vérifié dans Chromium au format iPhone pour les 36 combinaisons, pas encore sur un vrai iPhone. Quand un monstre est touché, une gerbe de sang à l'encre noire jaillit ; le squelette, qui n'a pas de sang, perd des éclats d'os. Effet changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
 - **Voix** : 560 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
@@ -133,12 +133,22 @@ Mis à jour le 31 décembre 2026.
 - **Mains nues** : 1 de plus au dé pour toucher, un 6 ne compte pas double. Phrases, bruit et image propres (ni lame, ni sang).
 - **Bouclier** : trois coups arrêtés, avec trois bruits d'usure (`bouclier-2`, `bouclier-1`, `bouclier-0` dans `jeu/interface/bruits.js`), puis il se brise. Sans lui, 6 au dé pour éviter un coup. Son état est dans les compteurs et dans « Où j'en suis ».
 - **Coup sur le bouclier** (en ligne) : enregistrement fourni par Simon, `jeu/sons/commun/parade.mp3`, à la place du bruit fabriqué.
-- **« Il » ou « elle »** (branche `accord-des-creatures`) : `genre` dans la fiche de la créature, et une version « .m » de 26 phrases communes (`accorder` dans `jeu/contenu/textes.js`), avec leur voix.
+- **« Il » ou « elle »** (en ligne) : `genre` dans la fiche de la créature, et une version « .m » des phrases communes (`accorder` dans `jeu/contenu/textes.js`), avec leur voix.
 - **Après chaque gardien** : bouclier neuf ou amulette (arrête d'elle-même un coup mortel, une fois). Qui a déjà l'amulette reçoit le bouclier.
-- **Difficulté** : 47 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (53 % avant). C'est attendu : l'aide des compagnons doit ramener vers 5 ou 6 sur 10. Le test accepte 42 % en attendant ; à remonter à 50 % à l'étape des compagnons.
+- **Difficulté** : 47 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (53 % avant). Remontée à 57 % par l'aide des compagnons (voir ci-dessous).
 - **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 17 écrans nouveaux ou modifiés, avec et sans la voix : tout tient sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits du bouclier à l'oreille.
-- **Suite** : les compagnons, puis l'arrestation et les fins.
+
+### Compagnons (branche `compagnons`, à tester par Simon après la fusion)
+
+- **Deuxième étape de la nouvelle structure.** Après un gardien vaincu, l'écran « Ta piste » demande quoi chercher : une preuve ou une trace. Les faiblesses du démon ne se trouvent plus que dans les lieux. Chaque trace annonce qui elle permet de retrouver.
+- **Libération** : après le deuxième gardien, avant l'antichambre, on entend le signal de la compagnie (trois coups, une pause, deux coups). Avec 2 traces on libère Isaure, avec 3 Gilles aussi, avec 4 Bertrand aussi. Avec une seule, on entend frapper sans savoir où creuser. Sans trace, rien.
+- **Contre le démon** : chaque compagnon libéré lui enlève 1 point de vie à son arrivée. Le démon propose alors un marché à toute la compagnie.
+- **Fins** : le choix forcé entre Isaure et les preuves est retiré. Nouvelle fin « Legia délivrée » (2 preuves et au moins un compagnon). Il y a cinq fins dans le carnet, et la fin dit qui remonte.
+- **Difficulté** : 57 % de parties gagnées par le robot en reconnaissant trois sons sur quatre, 69 % avec tous, 18 % au hasard. Le test exige de nouveau au moins 50 %.
+- **Sauvegardes** : une partie en cours se reprend, sauf si elle est arrêtée sur un écran dont le texte a disparu.
+- **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 30 écrans avec et sans la voix, sans défiler à la taille normale ; les nouveaux bruits (signal, pierres) sont bien joués. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
+- **Suite** : l'arrestation (3 preuves sur 4) et les fins.
 
 ### Son qui se coupe sur iPhone (31 décembre, en ligne ; « Le son semble ok », Simon)
 
@@ -148,7 +158,7 @@ Mis à jour le 31 décembre 2026.
 
 ## En cours
 
-- Test par Simon de l'équipement, avant l'étape des compagnons.
+- Test par Simon des compagnons, avant l'étape de l'arrestation.
 
 - Test par Simon de l'écran « Ses trois sons », voix coupée, du dé dans les épreuves, puis du lancer au doigt.
 
@@ -174,5 +184,5 @@ Mis à jour le 31 décembre 2026.
 - **Dés de chance :** réussite à 4 ou plus, ou à 5 ou plus ? Les deux sont testés.
 - **Ton des monstres :** sombre seulement, ou une touche d'humour ?
 - **Intrigue :** nom du démon, nom et rôle du frère hospitalier, sort des compagnons, fin de l'aventure (voir `docs/intrigue.md`).
-- **Fins et compagnons (provisoire) :** dans le jeu, la compagne retrouvée vivante est Isaure, et il y a quatre fins (la vérité éclate, un compagnon sauvé, sortir sans preuve, le marché du démon). À confirmer par Simon.
+- **Fins et compagnons (provisoire) :** dans le jeu, la première compagne retrouvée est Isaure, puis Gilles, puis Bertrand, et il y a cinq fins (Legia délivrée, la vérité, les compagnons, sans preuve, le marché du démon). À confirmer par Simon.
 - **Cris provisoires :** ceux du farfadet, de la macralle et du Blanc Moussi sont fabriqués par le programme.
