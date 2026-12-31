@@ -57,7 +57,7 @@ export default [
   },
   {
     id: 'chapelle', titre: 'La chapelle murée', acte: 1, sonPorte: 'chant',
-    porte: 'Une note tenue, très faible, comme un chant oublié.',
+    porte: 'Une note ténue comme un chant oublié.',
     entree: 'Une chapelle murée, plus vieille que la cathédrale. Sur l\'autel, un cierge que personne n\'a allumé. Le vent chante dans une fissure.',
     choix: [
       { id: 'inscription', texte: 'Suivre l\'inscription de l\'autel. Il faut 4 ou plus au dé.', epreuve: 4,
