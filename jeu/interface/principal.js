@@ -248,8 +248,12 @@ var DECOR = 'images/commun/decor.webp';
 // Deux portes, ou deux passages gardés : les deux côtés sont identiques, l'image ne donne aucun indice.
 var CHOIX_DE_PORTE = { 'titre.portes': 'images/lieux/deux-portes.webp', 'titre.gardiens': 'images/lieux/passage-garde.webp' };
 $('illustration').addEventListener('load', function () { $('cadre').classList.remove('charge'); });
-// Les fins illustrées. L'image est vue par les yeux du héros : elle ne montre pas les compagnons, dont le nombre varie.
-var FINS_ILLUSTREES = { 'titre.fin.delivree': 'images/fins/legia-delivree.webp' };
+// Les fins illustrées. Quand le nombre de compagnons libérés varie, l'image ne les montre pas.
+var FINS_ILLUSTREES = {
+  'titre.fin.delivree': 'images/fins/legia-delivree.webp', 'titre.fin.verite': 'images/fins/verite.webp',
+  'titre.fin.compagnon': 'images/fins/compagnon.webp', 'titre.fin.sans-preuve': 'images/fins/sans-preuve.webp',
+  'titre.fin.marche': 'images/fins/marche.webp', 'titre.mort': 'images/fins/mort.webp'
+};
 // Sous la grille : la messe, puis l'arrestation une fois les preuves glissées.
 var GRILLE = 'titre.arrestation', DESSIN_GRILLE = 'images/lieux/grille.webp', DESSIN_ARRESTATION = 'images/lieux/arrestation.webp';
 // Dans un lieu, son dessin, champ « image » de sa fiche. Une action réussie peut en montrer un autre

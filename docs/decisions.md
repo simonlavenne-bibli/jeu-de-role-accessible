@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 31/12/2026 | Toutes les fins ont leur illustration, d'après leur texte. |
 | 31/12/2026 | Les écrans « Sous la grille » et « Legia délivrée » ont aussi leur illustration. |
 | 31/12/2026 | Les écrans « Deux portes » et « Le passage est gardé » ont aussi leur illustration. |
 | 31/12/2026 | Quand la macralle gagne son combat, elle rit : enregistrement fourni par Simon, à la place du cri de victoire commun. |
