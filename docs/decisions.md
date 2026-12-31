@@ -4,6 +4,11 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 31/12/2026 | Nouvelle structure du jeu validée, à construire en trois étapes testées une à une : l'équipement, puis les compagnons, puis l'arrestation et les fins. |
+| 31/12/2026 | Équipement : départ sans arme, avec un bouclier ; un premier combat à mains nues, contre un adversaire affaibli, donne l'épée ; après chaque gardien, un bouclier neuf ou une amulette qui arrête un coup mortel. |
+| 31/12/2026 | Le bouclier se brise au troisième coup arrêté, et on l'entend s'user. Sans lui, il faut un 6 pour éviter un coup. |
+| 31/12/2026 | Étape suivante, compagnons : ils sont libérés avant le démon, sans pacte (2, 3 ou 4 traces pour un, deux ou trois compagnons), et l'affaiblissent. Après un gardien, le joueur choisit de chercher une preuve ou une trace. |
+| 31/12/2026 | Étape suivante, arrestation : 3 preuves sur 4 font arrêter le frère hospitalier pendant la partie. Avec un compagnon libéré, c'est la victoire complète. Le pacte du démon est annoncé comme une défaite. Le choix forcé entre Isaure et les preuves disparaît. |
 | 30/12/2026 | À la taille « Normale », chaque écran de la partie tient sans défiler sur un iPhone courant : case « Toi » sur une ligne sans image, texte à la même taille qu'en combat, image réduite si le texte est long. Voix coupée, devant les portes, chaque phrase est le bouton de son bruit. |
 | 30/12/2026 | Plus de case « Lancer le dé » à l'écran : le dé est lui-même le bouton. Réglage « Lancer du dé » : « Avec le dé » (au départ ; glisser, ou appuyer dessus) ou « Automatique ». Appuyer à côté du dé ne fait rien. |
 | 30/12/2026 | Le dé peut rouler sur toute l'image, y compris par-dessus les compteurs du haut. Il ne s'arrête jamais sur le visage d'un ennemi : il finit à sa gauche, à sa droite ou sous ses pieds. |

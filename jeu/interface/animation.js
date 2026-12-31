@@ -9,6 +9,7 @@
  *
  *   Animation.installer(canvas, 'macralle', fiche.animation);   // promesse : calques chargés
  *   Animation.jouer('touche');     // joue une phase, puis revient au repos
+ *   Animation.equiper(true, false);   // le héros a son épée, mais plus de bouclier
  *   Animation.arreter();
  *   Animation.reduire(true);       // une image fixe par phase, sans mouvement
  */
@@ -38,6 +39,7 @@ export var Animation = (function () {
   var atelier = null, a2 = null;              // toile de travail : la créature assemblée, avec une marge
   var MARGE = 200;
   var reduit = false;
+  var epee = true, bouclier = true;          // ce que le héros tient (voir equiper)
 
   // ---- Outils de temps -------------------------------------------------
   function borne(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -112,6 +114,21 @@ export var Animation = (function () {
         e.s.e *= cle(t, [[0.62, 1], [0.95, 0.66, vif], [1.2, 0.9], [1.9, 1]]);
         e.secousse = cle(t, [[0.56, 0], [0.58, 15], [0.9, 0]]);
         if (t > 0.56) { e.eclat = { t: t - 0.56, x: 790, y: 470 }; }
+      } },
+    // Le bouclier arrête le coup et vole en éclats.
+    brise: { duree: 2.1, pose: 0.8,
+      jeu: function (e, t) {
+        PHASES.parade.jeu(e, t);
+        e.brise = t > 0.6 ? 2 : 1;            // 1 : encore entier ; 2 : en morceaux
+        if (t > 0.56) { e.effet = { t: t - 0.56, x: 790, y: 470, nom: 'esquilles' }; }
+      } },
+    // Sans bouclier : le regard se jette de côté, le coup passe.
+    evite: { duree: 2.0, pose: 0.6,
+      jeu: function (e, t) {
+        bond(e, t, 1 + (f.bond - 1) * 0.65);
+        e.cam.z = cle(t, [[0.25, 1.03], [0.5, 1.4, vif], [1.0, 1.4], [1.7, 1.03]]);
+        e.cam.x = cle(t, [[0.3, 800], [0.55, 1000, vif], [1.0, 1000], [1.7, 800]]);
+        e.cam.r = cle(t, [[0.3, 0], [0.55, 0.09, vif], [1.0, 0.09], [1.7, 0]]);
       } },
     rate: { duree: 1.9, pose: 0.5,
       jeu: function (e, t) {
@@ -492,11 +509,13 @@ export var Animation = (function () {
     }
     if (e.s.ombre < 1) { creature(e, false, 1); }
     if (e.s.ombre) { assembler(e, '#000'); creature(e, true, e.s.ombre); yeux(e, e.s.ombre * borne((T0(e) - 0.15) / 0.4)); c.save(); placer(e); pieces(c, e, 'feux'); c.restore(); }
-    if (e.arc) { arc(e.arc); }
-    if (e.effet) { EFFETS[e.effet.nom || f.effet](e.effet); }
-    calque(communs.epee, 1100, -500, 1760, 1420, e.p);
+    if (e.arc && epee) { arc(e.arc); }
+    // Un coup de poing : un choc, sans sang ni trace de lame.
+    if (e.effet && !e.effet.nom && !epee) { eclat({ t: e.effet.t, x: e.effet.x, y: e.effet.y }); }
+    else if (e.effet) { EFFETS[e.effet.nom || f.effet](e.effet); }
+    if (epee) { calque(communs.epee, 1100, -500, 1760, 1420, e.p); }
     if (e.griffes) { griffes(e.griffes); }
-    calque(communs.bouclier, -400, 0, 130, 1160, e.b);
+    if (e.brise ? e.brise === 1 : bouclier) { calque(communs.bouclier, -400, 0, 130, 1160, e.b); }
     if (e.eclat) { eclat(e.eclat); }
     c.restore();
     if (e.bord) {
@@ -558,6 +577,7 @@ export var Animation = (function () {
       requestAnimationFrame(boucle);
     },
     arreter: function () { actif = false; tours += 1; phase = null; },
+    equiper: function (e, b) { epee = e; bouclier = b; },
     reduire: function (v) { reduit = v; },
     image: image,      // une image précise, pour les essais : image(phase, seconde, horloge)
     PHASES: PHASES

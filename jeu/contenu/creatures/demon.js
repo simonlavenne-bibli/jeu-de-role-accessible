@@ -27,7 +27,7 @@ export default {
     rate: 'Ta lame ripe sur ses écailles.',
     attaque: 'Le démon lève un poing de pierre.',
     manque: 'Le poing du démon fait éclater une colonne, à un pas de toi.',
-    parade: 'Ton bouclier plie sous le choc, mais il tient.',
+    parade: 'Son poing de pierre s\'écrase sur ton bouclier.',
     recu: ['Son poing t\'écrase l\'épaule.', 'Ses griffes brûlantes te lacèrent.'],
     mort: 'Le démon s\'effondre et se dissout en cendres.',
     victoire: 'Le démon referme ses ailes sur toi. Les braseros s\'éteignent un à un.'

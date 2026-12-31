@@ -45,6 +45,19 @@ var RECETTES = {
     s.note(t, { type: 'sawtooth', f1: 190, f2: 330, duree: 0.6, volume: 0.08, attaque: 0.1, filtre: 1200, vibrato: [18, 25] });
     s.sourd(t + 0.65, 0.4);
   },
+  // --- L'équipement : le bouclier s'use à l'oreille ----------------------
+  'bouclier-2': function (t, s) { craquer(t, s, 3, 0.35); },
+  'bouclier-1': function (t, s) { craquer(t, s, 8, 0.5); s.sourd(t + 0.05, 0.25); },
+  'bouclier-0': function (t, s) {
+    s.sourd(t, 0.5);
+    craquer(t, s, 16, 0.6);
+    s.souffle(t, { type: 'bandpass', f1: 1800, f2: 300, q: 0.8, duree: 0.5, volume: 0.4, attaque: 0.003 });
+    [0.45, 0.62, 0.74, 0.95].forEach(function (d) { s.clic(t + d, s.entre(500, 1100), 0.5); });   // les morceaux retombent
+  },
+  amulette: function (t, s) {
+    [1568, 2093, 2637, 3136].forEach(function (f, i) { s.note(t + i * 0.05, { type: 'sine', f1: f, f2: f, duree: 0.9 - i * 0.1, volume: 0.14, attaque: 0.003 }); });
+    for (var i = 0; i < 8; i += 1) { s.clic(t + 0.3 + i * 0.05, s.entre(4000, 6000), 0.25); }
+  },
   choc: function (t, s) { s.sourd(t, 0.45); },
   decouverte: function (t, s) { [523, 784, 1047].forEach(function (f, i) { s.note(t + i * 0.11, { type: 'triangle', f1: f, f2: f, duree: 0.4, volume: 0.14 }); }); },
   bienfait: function (t, s) { [659, 880].forEach(function (f, i) { s.note(t + i * 0.1, { type: 'sine', f1: f, f2: f, duree: 0.45, volume: 0.16 }); }); },
@@ -77,6 +90,10 @@ var RECETTES = {
   'mort-blanc-moussi': function (t, s) { s.lame(t); s.souffle(t + 0.15, { type: 'bandpass', f1: 1600, f2: 200, q: 1, duree: 1.4, volume: 0.4, attaque: 0.02 }); s.clic(t + 1.5, 700, 0.5); }
 };
 
+function craquer(t, s, eclats, volume) {
+  for (var i = 0; i < eclats; i += 1) { s.clic(t + i * s.entre(0.02, 0.045), s.entre(700, 1900), volume); }
+}
+
 function rire(t, s, base, eclats, onde, volume) {
   for (var i = 0; i < eclats; i += 1) {
     var f = base * (1.15 - i * 0.05);
@@ -103,6 +120,13 @@ export function jouerBruit(nom, cote) {
   Sons.jouer(nom, null, { cote: cote });
 }
 
+// Les deux bruits d'un coup porté. LAME est le même que dans essais/sons.js.
+function LAME(t, s) {
+  s.souffle(t, { type: 'highpass', f1: 1200, f2: 5000, duree: 0.1, volume: 0.18, attaque: 0.02 });
+  s.souffle(t + 0.08, { type: 'lowpass', f1: 1200, f2: 300, duree: 0.08, volume: 0.3 });
+}
+function POING(t, s) { s.sourd(t + 0.05, 0.5); }
+
 /**
  * Ce qu'un événement du moteur fait entendre. Rend le temps (en ms) à laisser avant la voix.
  * retard : secondes avant le choc, quand le combat est animé.
@@ -110,12 +134,15 @@ export function jouerBruit(nom, cote) {
 export function jouerEvenement(e, retard) {
   var cri = e.creature ? CREATURES[e.creature].cri : null, d = retard || 0;
   var plus = d * 1000;
+  // À mains nues, un coup sourd remplace le bruit de la lame.
+  if (e.creature) { Sons.definir('lame', e.mains ? POING : LAME); }
   switch (e.nom) {
     case 'arrivee': Sons.jouer('apparition', cri); return 1500;
     case 'touche': Sons.jouer('douleur', cri, { delai: d }); return 900 + plus;
     case 'recu': Sons.jouer('touche-heros', null, { delai: d }); return 800 + plus;
-    case 'parade': Sons.jouer('parade', null, { delai: d }); return 500 + plus;
-    case 'rate': case 'manque': Sons.jouer('rate', null, { delai: d }); return 400 + plus;
+    case 'brise': case 'parade': Sons.jouer('parade', null, { delai: d }); return 500 + plus;
+    case 'bouclier-2': case 'bouclier-1': case 'bouclier-0': case 'amulette': Sons.jouer(e.nom, null, { delai: d + 0.12 }); return 1300 + plus;
+    case 'evite': case 'rate': case 'manque': Sons.jouer('rate', null, { delai: d }); return 400 + plus;
     case 'attaque': if (attaquer(e.creature)) { return 1000; } Sons.jouer('rage', cri, { fureur: 0.6 }); return 700;
     case 'mort':
       var duree = mourir(e.creature, d);

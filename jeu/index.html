@@ -103,7 +103,7 @@
   /* Bornés par la fenêtre, pour ne pas couvrir l'animation quand le texte est très agrandi. */
   .scene .compteur span:not(.valeur) { font-size: min(0.95rem, 5vmin); }
   :root .scene .compteur .valeur { font-size: min(1.8rem, 9vmin); }
-  .scene .compteur .unite, .scene.sans-titre #titre, .scene:not(.attend-de) #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .scene .compteur .unite, .sans-image .compteur .unite, .scene.sans-titre #titre, .scene:not(.attend-de) #roule { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .scene #recit { flex: 1 0 auto; margin-bottom: 0.3rem; font-size: 1.2rem; line-height: 1.4; }
   .scene #recit p { margin-bottom: 0.4rem; }
   .scene #recit .son { min-height: 3rem; margin-bottom: 0.4rem; padding: 0.3rem 0.6rem; }

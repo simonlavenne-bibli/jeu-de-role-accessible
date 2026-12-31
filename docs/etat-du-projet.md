@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 29 décembre 2026.
+Mis à jour le 31 décembre 2026.
 
 **En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
@@ -83,7 +83,7 @@ Mis à jour le 29 décembre 2026.
 - **Rejouable** : 12 informations (preuves, traces des compagnons, faiblesses), 4 fins, un carnet gardé d'une partie à l'autre, et les lieux jamais vus proposés d'abord.
 - **Créatures** : squelette, farfadet, loup-garou, macralle, Blanc Moussi, démon. Une fiche par créature dans `jeu/contenu/creatures/`.
 - **Animation** : les six créatures sont animées en six phases (arrivée, coup porté, coup reçu, parade, coup dans le vide, fin), chacune avec ses gestes et sa fin : les os du squelette tombent en tas, le farfadet disparaît et laisse son bonnet, le loup-garou s'écroule, la macralle fond en encre, la robe du Blanc Moussi s'affaisse et son masque roule, le démon part en cendres. « Réduire les mouvements » montre des images fixes. Les réglages de chaque créature sont dans sa fiche (`animation`), le découpage des dessins dans `outils/decouper_creatures.py`. Vérifié dans Chromium au format iPhone pour les 36 combinaisons, pas encore sur un vrai iPhone. Quand un monstre est touché, une gerbe de sang à l'encre noire jaillit ; le squelette, qui n'a pas de sang, perd des éclats d'os. Effet changeable en une ligne (`EFFET_DU_COUP` dans `jeu/interface/animation.js`).
-- **Voix** : 499 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
+- **Voix** : 534 phrases en voix de synthèse provisoire, remplaçables une par une (`docs/voix.md`).
 - **Introduction** (26 décembre) : les cinq parties du prologue se lisent et s'écoutent depuis le menu, juste après « Nouvelle partie ». À la fin, un bouton lance la partie.
 - **Façons de jouer** : à l'oreille (toucher une fois pour entendre, deux fois pour choisir), avec l'écran et la voix, ou avec son lecteur d'écran. Aussi au clavier. Sauvegarde à chaque action, jeu hors ligne.
 - **Mises à jour** (29 décembre) : le jeu demande toujours la dernière version au site. Avant, le navigateur pouvait garder l'ancienne 10 minutes après une mise en ligne.
@@ -127,7 +127,20 @@ Mis à jour le 29 décembre 2026.
 - **Corrigé au passage** : si le téléphone se verrouillait pendant que le dé roulait, l'écran restait bloqué.
 - **Vérifié** dans Chrome, au toucher simulé et à la souris : quatre directions et diagonales, appui, bouton, clavier. **Pas vérifié** : le geste sur un vrai iPhone.
 
+### Équipement (31 décembre, branche `equipement`, à tester par Simon)
+
+- **Première étape de la nouvelle structure** (`docs/decisions.md`). Le héros part à mains nues, avec un bouclier. Entre les deux premiers lieux, un premier combat contre une créature affaiblie (1 point de vie en moins) donne l'épée. Fuir ce combat laisse sans épée jusqu'à la victoire suivante.
+- **Mains nues** : 1 de plus au dé pour toucher, un 6 ne compte pas double. Phrases, bruit et image propres (ni lame, ni sang).
+- **Bouclier** : trois coups arrêtés, avec trois bruits d'usure (`bouclier-2`, `bouclier-1`, `bouclier-0` dans `jeu/interface/bruits.js`), puis il se brise. Sans lui, 6 au dé pour éviter un coup. Son état est dans les compteurs et dans « Où j'en suis ».
+- **Après chaque gardien** : bouclier neuf ou amulette (arrête d'elle-même un coup mortel, une fois). Qui a déjà l'amulette reçoit le bouclier.
+- **Difficulté** : 47 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (53 % avant). C'est attendu : l'aide des compagnons doit ramener vers 5 ou 6 sur 10. Le test accepte 42 % en attendant ; à remonter à 50 % à l'étape des compagnons.
+- **Sauvegardes** : une partie commencée avant cette version ne peut pas être reprise. Le carnet est gardé.
+- **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 17 écrans nouveaux ou modifiés, avec et sans la voix : tout tient sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits du bouclier à l'oreille.
+- **Suite** : les compagnons, puis l'arrestation et les fins.
+
 ## En cours
+
+- Test par Simon de l'équipement (branche `equipement`), avant l'étape des compagnons.
 
 - Test par Simon de l'écran « Ses trois sons », voix coupée, du dé dans les épreuves, puis du lancer au doigt.
 
