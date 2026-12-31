@@ -4,6 +4,7 @@
  */
 import { nouvellePartie, agir, faireLePoint } from '../moteur/partie.js';
 import { CREATURES } from '../contenu/creatures/index.js';
+import { LIEUX } from '../contenu/lieux/index.js';
 import { accorder } from '../contenu/textes.js';
 import { HISTOIRE } from '../../essais/combats/interface/histoire.js';
 import { lire, ecrire, lirePartie, garderPartie, effacerPartie, lireCarnet, completerCarnet, compterPartie, FINS } from './memoire.js';
@@ -244,16 +245,27 @@ function compteurs() {
 }
 
 var DECOR = 'images/commun/decor.webp';
+// Dans un lieu, son dessin, champ « image » de sa fiche. Une action réussie peut en montrer un autre
+// (le cierge allumé). Sans dessin, ou ailleurs que dans un lieu : le décor des catacombes.
+function decorDuLieu() {
+  var lieu = LIEUX[partie.lieu], resultat = partie.ecran.titre === 'titre.resultat';
+  if (!lieu || !(resultat || /^lieu\./.test(partie.ecran.titre))) { return DECOR; }
+  var a = resultat && lieu.choix.filter(function (x) {
+    return x.id === partie.action && partie.ecran.lignes.indexOf('lieu.' + lieu.id + '.' + x.id + '.reussite') >= 0;
+  })[0];
+  return (a && a.reussite.image) || lieu.image || DECOR;
+}
 function image(evenements) {
   var id = partie.combat ? partie.combat.creature : (evenements[0] && evenements[0].creature);
-  // Hors combat, dans un lieu : le décor des catacombes, pour que le dé roule aussi sur une image.
+  // Hors combat, dans un lieu : son dessin ou le décor des catacombes, pour que le dé roule aussi sur une image.
   // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
   var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });
   if (!id && reglage('illustrations') && (fuite || /^(lieu\.|titre\.(resultat|piste|liberation))/.test(partie.ecran.titre))) {
     Animation.arreter();
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
-    if ($('illustration').getAttribute('src') !== DECOR) { $('illustration').src = DECOR; }
+    var dessin = fuite ? DECOR : decorDuLieu();
+    if ($('illustration').getAttribute('src') !== dessin) { $('illustration').src = dessin; }
     miseEnScene(true, !fuite);   // même hauteur d'image avant et après la fuite : le dé ne bouge pas
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
