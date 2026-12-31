@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v12';
+var CACHE = 'jeu-v13';
 var FICHIERS = [
   './',
   './index.html',
@@ -77,6 +77,7 @@ var FICHIERS = [
   './sons/commun/proteger.mp3',
   './sons/commun/tourner.mp3',
   './sons/loup-garou/attaque.mp3',
+  './sons/macralle/victoire.mp3',
   '../essais/audio.js',
   '../essais/sons.js',
   '../essais/musique.js',

@@ -2,7 +2,7 @@
  * principal.js — Point d'entrée du jeu : menus, partie en cours, carnet, commandes.
  * Les règles sont dans ../moteur/, les phrases dans ../contenu/, l'affichage dans ecran.js.
  */
-import { nouvellePartie, agir, faireLePoint } from '../moteur/partie.js';
+import { nouvellePartie, agir, faireLePoint, creatureEnScene } from '../moteur/partie.js';
 import { CREATURES } from '../contenu/creatures/index.js';
 import { LIEUX } from '../contenu/lieux/index.js';
 import { accorder } from '../contenu/textes.js';
@@ -216,7 +216,7 @@ function jouer(sansDes) {
   else { Musique.arreter(); Sons.ambiance(true); }
   var e = partie.ecran, k = partie.combat;
   // Celle dont parlent les phrases : dans un combat, ou celle qu'on vient de quitter.
-  var id = k ? k.creature : (e.evenements[0] && e.evenements[0].creature) || partie.rencontres[partie.rencontres.length - 1];
+  var id = creatureEnScene(partie, e.evenements) || partie.rencontres[partie.rencontres.length - 1];
   $('outils').hidden = false;
   afficher({
     titre: e.titre,
@@ -258,7 +258,7 @@ function decorDuLieu() {
   return (a && a.reussite.image) || lieu.image || DECOR;
 }
 function image(evenements) {
-  var id = partie.combat ? partie.combat.creature : (evenements[0] && evenements[0].creature);
+  var id = creatureEnScene(partie, evenements);
   // Hors combat, dans un lieu : son dessin ou le décor des catacombes, pour que le dé roule aussi sur une image.
   // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
   var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });

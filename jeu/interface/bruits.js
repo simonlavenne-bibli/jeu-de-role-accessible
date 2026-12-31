@@ -4,7 +4,7 @@
  * remplacer chacun d'eux plus tard, sans rien changer d'autre.
  */
 import { CREATURES } from '../contenu/creatures/index.js';
-import { attaquer, mourir, parer } from './sons-creatures.js';
+import { attaquer, mourir, parer, triompher } from './sons-creatures.js';
 import { ajouterVoix } from '../../essais/combats/interface/signes-sonores.js';
 
 // Hauteur du cri enregistré pour les créatures qui n'ont pas encore le leur.
@@ -160,7 +160,12 @@ export function jouerEvenement(e, retard) {
       if (!duree) { Sons.jouer('mort', cri, { delai: d }); duree = 1.5; }
       Sons.jouer('victoire', null, { delai: d + duree });
       return 800 + duree * 1000 + plus;
-    case 'mort-heros': Sons.jouer('touche-heros', null, { delai: d }); Sons.jouer('victoire-monstre', null, { delai: d + 0.5 }); return 1900 + plus;
+    case 'mort-heros':
+      Sons.jouer('touche-heros', null, { delai: d });
+      var triomphe = triompher(e.creature, d + 0.5);
+      if (triomphe) { return 600 + triomphe * 1000 + plus; }   // la voix attend la fin du rire
+      Sons.jouer('victoire-monstre', null, { delai: d + 0.5 });
+      return 1900 + plus;
     case 'fin': return 300;
     case 'fuite': case 'porte': case 'antichambre': Sons.jouer(e.nom); return 1000;
     default: Sons.jouer(e.nom); return 500;

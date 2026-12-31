@@ -164,8 +164,19 @@ Mis à jour le 31 décembre 2026.
 - **Originaux** dans Canva : MAHfTIUzTDI (cierge éteint), MAHfTDMFG_g (cierge allumé). L'export a remplacé l'inscription par des lettres d'imprimerie : `outils/graver_autel.py` grave à la place des signes inventés.
 - **Vérifié** dans Chrome à 390 × 675 : entrée, cierge allumé, épreuve avec le dé, trois jeux de couleurs, sans défiler. **Pas vérifié** : sur un vrai iPhone.
 - **Les sept autres lieux** ont aussi leur dessin. Originaux dans Canva : MAHfTgSiiCA (ossuaire), MAHfTq0ip6g (puits), MAHfTn_bsoc (dortoir), MAHfTiKKm54 (infirmerie), MAHfTmOtYts (cloches), MAHfTnIVjNw (cellules), MAHfTiYBdNY (offrandes). Vérifiés dans Chrome à 390 × 675, à l'entrée et avec le dé.
-- **Les deux portes** (branche `dessin-deux-portes`, à tester par Simon) : l'écran « Deux portes » a son dessin, deux portes identiques, pour ne donner aucun indice par l'image. Les compteurs y sont sur une ligne, en haut, pour ne pas cacher la porte de droite (classe `portes`). Original dans Canva : MAHfT27CFw0. Vérifié dans Chrome avec les deux phrases les plus longues : tout tient à 390 × 675, avec et sans la voix, et à 375 × 553 sans la voix. À 200 %, ou téléphone couché, la page défile.
+- **Les deux portes** (en ligne depuis le 31 décembre, à tester par Simon) : l'écran « Deux portes » a son dessin, deux portes identiques, pour ne donner aucun indice par l'image. Les compteurs y sont sur une ligne, en haut, pour ne pas cacher la porte de droite (classe `portes`). Original dans Canva : MAHfT27CFw0. Vérifié dans Chrome avec les deux phrases les plus longues : tout tient à 390 × 675, avec et sans la voix, et à 375 × 553 sans la voix. À 200 %, ou téléphone couché, la page défile.
 - **Plus de cadre blanc pendant le chargement** : le temps de charger un dessin, le cadre prend la couleur du fond (classe `charge`).
+
+### Cadre vide à la fin d'un combat (corrigé en ligne le 31 décembre, à tester par Simon)
+
+- **Vu sur une capture de Simon** : après une défaite décidée par un dé de chance, l'image disparaissait et il restait un cadre vide, celui du dé.
+- **Cause** : l'écran cherchait la créature dans le premier événement, or c'était le dé de chance, qui n'en nomme aucune. `creatureEnScene` (`jeu/moteur/partie.js`) cherche maintenant dans tous, et sert aussi à choisir « il » ou « elle », qui pouvait se tromper dans le même cas.
+
+### Rire de la macralle (31 décembre, demande de fusion ouverte)
+
+- **Demande de Simon** : la macralle rit quand elle gagne son combat. Enregistrement fourni par lui, `jeu/sons/macralle/victoire.mp3`, à la place du cri de victoire commun. Les autres créatures gardent ce cri.
+- La voix attend la fin du rire (environ 3 secondes) avant de lire l'écran.
+- Le fichier vient de Pixabay. **Pas vérifié** : à l'oreille, sur un vrai iPhone, avec VoiceOver.
 
 ## En cours
 

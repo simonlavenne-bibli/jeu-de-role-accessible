@@ -251,6 +251,13 @@ function acteSuivant(c) {
 // ---------------------------------------------------------------------
 // Deux traces : Isaure. Trois : Isaure et Gilles. Quatre : tous les trois.
 var COMPAGNONS = ['isaure', 'gilles', 'bertrand'];
+// La créature présente à l'écran : celle du combat, ou celle que nomment les événements quand il vient de finir.
+// Le premier événement peut être un dé de chance, qui n'en nomme aucune : on cherche dans tous.
+export function creatureEnScene(p, evenements) {
+  if (p.combat) { return p.combat.creature; }
+  return evenements.reduce(function (id, ev) { return id || ev.creature; }, null);
+}
+
 export function nombreLiberes(p) { return (p.liberes || []).length; }
 
 function signal(c) {
