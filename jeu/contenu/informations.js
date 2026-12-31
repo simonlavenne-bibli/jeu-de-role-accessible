@@ -3,7 +3,7 @@
  *
  * Trois familles, comme les « mots-clés » des livres dont vous êtes le héros :
  *   preuve     deux preuves permettent de faire éclater la vérité ;
- *   trace      deux traces permettent de retrouver un compagnon ;
+ *   trace      deux traces libèrent Isaure, trois Gilles aussi, quatre Bertrand aussi ;
  *   faiblesse  chacune donne 1 karma contre le démon.
  * titre : pour le carnet. texte : ce qu'on découvre.
  */

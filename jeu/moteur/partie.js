@@ -1,5 +1,5 @@
 /**
- * partie.js — L'aventure : deux actes à embranchements, l'antichambre, le démon, une fin.
+ * partie.js — L'aventure : deux actes à embranchements, les compagnons, l'antichambre, le démon, une fin.
  *
  *   var p = nouvellePartie({ graine: 12, connus: ['trace-gilles'], lieuxVus: ['puits'] });
  *   p.ecran                       // ce que l'interface montre et fait entendre
@@ -37,6 +37,7 @@ export function nouvellePartie(options) {
     rencontres: [],
     infos: [],
     portes: null,
+    liberes: null,                // compagnons libérés, juste avant l'antichambre
     heros: { vie: VIE_MAX, karma: 1, chance: 2, epee: false, bouclier: SOLIDITE, amulette: false },
     essai: null,
     combat: null,
@@ -162,7 +163,9 @@ function apprendre(c, id) {
   if (c.p.infos.indexOf(id) >= 0) { c.dire('info.deja'); appliquer(c, 'karma:1'); return; }
   c.p.infos.push(id);
   c.evenement('decouverte');
-  c.dire('info.' + id, 'famille.' + INFORMATIONS[id].famille);
+  // Une trace dit aussi ce qui manque pour retrouver quelqu'un.
+  var famille = INFORMATIONS[id].famille;
+  c.dire('info.' + id, famille === 'trace' ? 'trace.compte.' + compter(c.p, 'trace') : 'famille.' + famille);
 }
 
 // ---------------------------------------------------------------------
@@ -189,14 +192,14 @@ function objet(c) {
     c.evenement('bienfait');
     c.dire('objet.epee');
     h.epee = true;
-    c.continuer(avantLeSecondLieu(c.p) ? 'acte-suivant' : 'butin');
+    if (avantLeSecondLieu(c.p)) { c.continuer('acte-suivant'); } else { piste(c); }
     return;
   }
   if (h.amulette) {
     h.bouclier = SOLIDITE;
     c.evenement('bienfait');
     c.dire('objet.bouclier-seul');
-    c.continuer('butin');
+    piste(c);
     return;
   }
   c.dire('objet.choix', 'objet.offre-bouclier', 'objet.offre-amulette', 'bouclier.etat.' + h.bouclier);
@@ -207,27 +210,68 @@ function objet(c) {
 function prendre(c, choix) {
   if (choix === 'amulette') { c.h.amulette = true; } else { c.h.bouclier = SOLIDITE; }
   c.dire('objet.' + choix);
-  butin(c);
+  piste(c);
 }
 
-// La créature gardait une information, de préférence une que le carnet ne connaît pas.
-function butin(c) {
+// La piste : le joueur choisit ce qu'il cherche, une preuve ou une trace de ses compagnons.
+var PISTES = { 'piste-preuve': 'preuve', 'piste-trace': 'trace' };
+function restantes(p, famille) {
+  return Object.keys(INFORMATIONS).filter(function (i) { return INFORMATIONS[i].famille === famille && p.infos.indexOf(i) < 0; });
+}
+
+function piste(c) {
   var p = c.p;
-  c.titre('titre.resultat');
-  var libres = Object.keys(INFORMATIONS).filter(function (i) { return p.infos.indexOf(i) < 0; });
-  var nouvelles = libres.filter(function (i) { return p.connus.indexOf(i) < 0; });
-  c.dire('combat.butin');
+  p.etape = 'piste';
+  c.titre('titre.piste');
+  c.dire('piste.question', 'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'));
+  c.proposer(Object.keys(PISTES).filter(function (x) { return restantes(p, PISTES[x]).length; }).map(function (x) { return [x, 'choix.' + x]; }));
+}
+
+// Dans la famille choisie, de préférence une information que le carnet ne connaît pas.
+function suivre(c, choix) {
+  var libres = restantes(c.p, PISTES[choix]);
+  var nouvelles = libres.filter(function (i) { return c.p.connus.indexOf(i) < 0; });
+  c.titre('titre.piste');
+  c.dire('piste.trouve');
   apprendre(c, c.auHasard(nouvelles.length ? nouvelles : libres));
   c.continuer('acte-suivant');
 }
 
 function acteSuivant(c) {
   if (avantLeSecondLieu(c.p)) { portes(c); return; }
-  if (c.p.acte === 2) { antichambre(c); return; }
+  if (c.p.acte === 2) { if (c.p.liberes) { antichambre(c); } else { signal(c); } return; }
   c.p.acte = 2;
   c.titre('titre.acte2');
   c.dire('acte2.debut');
   c.continuer('portes');
+}
+
+// ---------------------------------------------------------------------
+// LA LIBÉRATION DES COMPAGNONS, avant le démon
+// ---------------------------------------------------------------------
+// Deux traces : Isaure. Trois : Isaure et Gilles. Quatre : tous les trois.
+var COMPAGNONS = ['isaure', 'gilles', 'bertrand'];
+export function nombreLiberes(p) { return (p.liberes || []).length; }
+
+function signal(c) {
+  var traces = compter(c.p, 'trace');
+  if (!traces) { c.p.liberes = []; antichambre(c); return; }
+  c.titre('titre.liberation');
+  c.evenement('signal');
+  if (traces < TRACES_UTILES) { c.p.liberes = []; c.dire('liberation.perdu'); c.continuer('acte-suivant'); return; }
+  c.dire('liberation.signal');
+  c.p.etape = 'liberation';
+  c.proposer([['degager', 'choix.degager']]);
+}
+
+function liberer(c) {
+  var p = c.p;
+  p.liberes = COMPAGNONS.slice(0, compter(p, 'trace') - TRACES_UTILES + 1);
+  c.titre('titre.liberation');
+  c.evenement('liberation');
+  p.liberes.forEach(function (qui) { c.dire('liberation.' + qui); });
+  c.dire('liberation.aide.' + p.liberes.length);
+  c.continuer('acte-suivant');
 }
 
 // ---------------------------------------------------------------------
@@ -238,7 +282,7 @@ function antichambre(c) {
   c.titre('titre.antichambre');
   c.evenement('antichambre');
   c.dire('antichambre.1');
-  c.dire('antichambre.2');
+  c.dire(nombreLiberes(c.p) ? 'antichambre.2.amis' : 'antichambre.2');
   c.proposer([['refuser', 'choix.refuser'], ['marche', 'choix.marche']]);
 }
 
@@ -250,17 +294,10 @@ function refuser(c) {
   c.continuer('demon');
 }
 
+// La fin dépend de deux choses : les preuves réunies, et les compagnons libérés.
 function denouement(c) {
-  var verite = compter(c.p, 'preuve') >= PREUVES_UTILES;
-  var compagnon = compter(c.p, 'trace') >= TRACES_UTILES;
-  if (verite && compagnon) {
-    c.p.etape = 'choix-fin';
-    c.titre('titre.choix-fin');
-    c.dire('choix-fin.1');
-    c.proposer([['sauver', 'choix.sauver'], ['temoigner', 'choix.temoigner']]);
-    return;
-  }
-  finir(c, verite ? 'verite' : compagnon ? 'compagnon' : 'sans-preuve');
+  var verite = compter(c.p, 'preuve') >= PREUVES_UTILES, amis = nombreLiberes(c.p) > 0;
+  finir(c, verite && amis ? 'delivree' : verite ? 'verite' : amis ? 'compagnon' : 'sans-preuve');
 }
 
 function finir(c, fin) {
@@ -269,9 +306,9 @@ function finir(c, fin) {
   c.titre('titre.fin.' + fin);
   c.evenement('fin');
   c.dire('fin.' + fin + '.1', 'fin.' + fin + '.2');
-  // Un indice sur ce qui manquait, sauf si le joueur l'avait et a choisi.
-  var tout = compter(c.p, 'preuve') >= PREUVES_UTILES && compter(c.p, 'trace') >= TRACES_UTILES;
-  if (fin !== 'marche' && !tout) { c.dire('fin.' + fin + '.3'); }
+  if (fin === 'delivree' || fin === 'compagnon') { c.dire('fin.liberes.' + nombreLiberes(c.p)); }
+  // Un indice sur ce qui manquait.
+  if (fin !== 'marche' && fin !== 'delivree') { c.dire('fin.' + fin + '.3'); }
   c.proposer([['bilan', 'choix.continuer']]);
 }
 
@@ -303,11 +340,12 @@ export function agir(avant, choix) {
     case 'rattrapage': rattrapage(c, choix); apresCombat(c); break;
     case 'objet': objet(c); break;
     case 'choisir-objet': prendre(c, choix); break;
-    case 'butin': butin(c); break;
+    case 'butin': piste(c); break;   // une partie enregistrée avant le choix de la piste
+    case 'piste': suivre(c, choix); break;
+    case 'liberation': liberer(c); break;
     case 'acte-suivant': acteSuivant(c); break;
     case 'antichambre': if (choix === 'marche') { finir(c, 'marche'); } else { refuser(c); } break;
     case 'denouement': denouement(c); break;
-    case 'choix-fin': finir(c, choix === 'sauver' ? 'compagnon' : 'verite'); break;
     case 'mort': mourir(c); break;
     default: throw new Error('Étape inconnue : ' + etape);
   }
@@ -343,6 +381,8 @@ export function faireLePoint(p) {
   lignes.push(p.heros.epee ? 'point.epee' : 'point.mains', 'bouclier.etat.' + p.heros.bouclier);
   if (p.heros.amulette) { lignes.push('point.amulette'); }
   lignes.push('heros.karma.' + p.heros.karma, 'heros.chance.' + p.heros.chance,
-    'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'), 'point.faiblesses.' + compter(p, 'faiblesse'), 'point.sauvegarde');
+    'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'), 'point.faiblesses.' + compter(p, 'faiblesse'));
+  if (nombreLiberes(p)) { lignes.push('point.liberes.' + nombreLiberes(p)); }
+  lignes.push('point.sauvegarde');
   return lignes;
 }

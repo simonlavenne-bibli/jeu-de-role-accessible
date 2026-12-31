@@ -33,17 +33,17 @@ function variante(c, cle) {
 
 export function commencer(c, creature) {
   var affaiblie = !c.h.epee && creature !== BOSS;
-  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie - (affaiblie ? VIE_AFFAIBLIE : 0), tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
-  arrivee(c, true);
+  var amis = creature === BOSS ? (c.p.liberes || []).length : 0;   // chacun enlève 1 point de vie au démon
+  c.p.combat = { creature: creature, vie: CREATURES[creature].chiffres.vie - (affaiblie ? VIE_AFFAIBLIE : 0) - amis, tour: 0, intention: null, surprise: false, phase: 'arrivee', issue: null };
+  arrivee(c, amis);
 }
 
-function arrivee(c, premiere) {
+function arrivee(c, amis) {
   c.titre(phrase(c, 'nom'));
-  if (premiere) {
-    c.evenement('arrivee', c.p.combat.creature);
-    c.dire(phrase(c, 'arrivee'));
-    if (!c.h.epee) { c.dire(c.p.combat.creature === BOSS ? 'combat.mains' : 'combat.mains.affaiblie'); }
-  }
+  c.evenement('arrivee', c.p.combat.creature);
+  c.dire(phrase(c, 'arrivee'));
+  if (amis) { c.evenement('aide', c.p.combat.creature); c.dire('aide.' + amis); }
+  if (!c.h.epee) { c.dire(c.p.combat.creature === BOSS ? 'combat.mains' : 'combat.mains.affaiblie'); }
   c.dire('seuil.' + seuilPourToucher(c), 'seuil-fuite.' + chiffres(c).fuite);
   c.p.combat.phase = 'arrivee';
   c.proposer([['combattre', 'choix.combattre'], ['sons', 'choix.sons']]);

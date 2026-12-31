@@ -58,6 +58,14 @@ var RECETTES = {
     [1568, 2093, 2637, 3136].forEach(function (f, i) { s.note(t + i * 0.05, { type: 'sine', f1: f, f2: f, duree: 0.9 - i * 0.1, volume: 0.14, attaque: 0.003 }); });
     for (var i = 0; i < 8; i += 1) { s.clic(t + 0.3 + i * 0.05, s.entre(4000, 6000), 0.25); }
   },
+  // --- Les compagnons : trois coups, une pause, deux coups, puis les pierres ---
+  signal: function (t, s) { [0, 0.4, 0.8, 1.75, 2.15].forEach(function (d) { s.sourd(t + d, 0.5); s.clic(t + d, 900, 0.5); }); },
+  liberation: function (t, s) {
+    s.souffle(t, { type: 'lowpass', f1: 500, f2: 150, duree: 1.4, volume: 0.35, attaque: 0.15 });
+    for (var i = 0; i < 14; i += 1) { s.clic(t + i * 0.09 + s.entre(0, 0.05), s.entre(400, 1300), 0.45); }
+    [0.2, 0.65, 1.15].forEach(function (d) { s.sourd(t + d, 0.4); });
+    [523, 659, 784].forEach(function (f, i) { s.note(t + 1.5 + i * 0.12, { type: 'triangle', f1: f, f2: f, duree: 0.6, volume: 0.14 }); });
+  },
   choc: function (t, s) { s.sourd(t, 0.45); },
   decouverte: function (t, s) { [523, 784, 1047].forEach(function (f, i) { s.note(t + i * 0.11, { type: 'triangle', f1: f, f2: f, duree: 0.4, volume: 0.14 }); }); },
   bienfait: function (t, s) { [659, 880].forEach(function (f, i) { s.note(t + i * 0.1, { type: 'sine', f1: f, f2: f, duree: 0.45, volume: 0.16 }); }); },
@@ -135,10 +143,13 @@ export function jouerEvenement(e, retard) {
   var cri = e.creature ? CREATURES[e.creature].cri : null, d = retard || 0;
   var plus = d * 1000;
   // À mains nues, un coup sourd remplace le bruit de la lame.
-  if (e.creature) { Sons.definir('lame', e.mains ? POING : LAME); }
+  if (e.creature) { Sons.definir('lame', e.mains && e.nom !== 'aide' ? POING : LAME); }
   switch (e.nom) {
     case 'arrivee': Sons.jouer('apparition', cri); return 1500;
     case 'touche': Sons.jouer('douleur', cri, { delai: d }); return 900 + plus;
+    case 'aide': Sons.jouer('douleur', cri, { delai: 1.4 }); return 2400;   // après l'arrivée du démon
+    case 'signal': Sons.jouer('signal'); return 2700;
+    case 'liberation': Sons.jouer('liberation'); return 2100;
     case 'recu': Sons.jouer('touche-heros', null, { delai: d }); return 800 + plus;
     case 'brise': case 'parade': if (!parer(d)) { Sons.jouer('parade', null, { delai: d }); } return 500 + plus;
     case 'bouclier-2': case 'bouclier-1': case 'bouclier-0': case 'amulette': Sons.jouer(e.nom, null, { delai: d + 0.12 }); return 1300 + plus;

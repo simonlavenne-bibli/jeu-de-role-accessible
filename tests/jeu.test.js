@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { jouerPartie } from './robot-jeu.js';
-import { nouvellePartie, agir, faireLePoint, compter } from '../jeu/moteur/partie.js';
+import { nouvellePartie, agir, faireLePoint, compter, nombreLiberes } from '../jeu/moteur/partie.js';
 import { VIE_MAX, KARMA_MAX } from '../jeu/moteur/outils.js';
 import { TEXTES, texte, accorder } from '../jeu/contenu/textes.js';
 import { CREATURES } from '../jeu/contenu/creatures/index.js';
@@ -36,26 +36,58 @@ test('1 000 parties se terminent, et chaque écran a ses phrases et ses choix', 
 });
 
 test('chaque lieu, chaque créature, chaque information et chaque fin se rencontrent', function () {
-  var vus = { lieux: {}, creatures: {}, infos: {}, fins: {}, etapes: {} };
+  var vus = { lieux: {}, creatures: {}, infos: {}, fins: {} };
   parties.forEach(function (r) {
     r.partie.lieux.forEach(function (x) { vus.lieux[x] = 1; });
     r.partie.infos.forEach(function (x) { vus.infos[x] = 1; });
     vus.fins[r.partie.fin] = 1;
-    r.parties.forEach(function (p) { vus.etapes[p.etape] = 1; if (p.combat) { vus.creatures[p.combat.creature] = 1; } });
+    r.parties.forEach(function (p) { if (p.combat) { vus.creatures[p.combat.creature] = 1; } });
   });
   assert.deepEqual(Object.keys(vus.lieux).sort(), Object.keys(LIEUX).sort());
   assert.deepEqual(Object.keys(vus.creatures).sort(), Object.keys(CREATURES).sort());
   assert.deepEqual(Object.keys(vus.infos).sort(), Object.keys(INFORMATIONS).sort());
-  assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'marche', 'mort', 'sans-preuve', 'verite']);
-  assert.ok(vus.etapes['choix-fin'], 'le dernier choix, preuves ou compagnon');
+  assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'delivree', 'marche', 'mort', 'sans-preuve', 'verite']);
 });
 
-test('la fin correspond aux informations réunies', function () {
+test('la fin correspond aux preuves réunies et aux compagnons libérés', function () {
   parties.forEach(function (r) {
-    if (r.partie.fin === 'verite') { assert.ok(compter(r.partie, 'preuve') >= 2); }
-    if (r.partie.fin === 'compagnon') { assert.ok(compter(r.partie, 'trace') >= 2); }
-    if (r.partie.fin === 'sans-preuve') { assert.ok(compter(r.partie, 'preuve') < 2 && compter(r.partie, 'trace') < 2); }
+    var p = r.partie, preuves = compter(p, 'preuve') >= 2, amis = nombreLiberes(p) > 0;
+    if (p.fin === 'mort' || p.fin === 'marche') { return; }
+    assert.equal(p.fin, preuves && amis ? 'delivree' : preuves ? 'verite' : amis ? 'compagnon' : 'sans-preuve');
   });
+});
+
+test('les compagnons : libérés avant le démon selon les traces, ils l\'affaiblissent d\'autant', function () {
+  var vus = {};
+  parties.forEach(function (r) {
+    r.parties.forEach(function (p, i) {
+      if (!i) { return; }
+      var avant = r.parties[i - 1], traces = compter(p, 'trace');
+      if (p.ecran.titre === 'titre.antichambre' && p.etape === 'antichambre') {
+        assert.deepEqual(p.liberes, ['isaure', 'gilles', 'bertrand'].slice(0, Math.max(0, traces - 1)));
+        vus[p.liberes.length] = (vus[p.liberes.length] || 0) + 1;
+      }
+      if (p.combat && p.combat.creature === 'demon' && !avant.combat) {
+        assert.equal(p.combat.vie, CREATURES.demon.chiffres.vie - p.liberes.length);
+        assert.equal(p.ecran.lignes.includes('aide.' + p.liberes.length), p.liberes.length > 0);
+      }
+    });
+  });
+  [0, 1, 2, 3].forEach(function (n) { assert.ok(vus[n] > 0, n + ' compagnon(s)'); });
+});
+
+test('la piste : le joueur trouve ce qu\'il a choisi de chercher', function () {
+  var vus = 0;
+  parties.forEach(function (r) {
+    r.actions.forEach(function (a, i) {
+      if (a.indexOf('piste-') !== 0) { return; }
+      var famille = a.slice(6), avant = r.parties[i], apres = r.parties[i + 1];
+      assert.equal(compter(apres, famille), compter(avant, famille) + 1);
+      assert.equal(apres.infos.length, avant.infos.length + 1);
+      vus += 1;
+    });
+  });
+  assert.ok(vus > 100);
 });
 
 test('une partie enregistrée puis reprise continue à l\'identique', function () {
@@ -74,8 +106,7 @@ test('la mort termine la partie, et elle seule laisse le héros sans vie', funct
 test('difficulté : 5 à 6 parties gagnées sur 10 pour un joueur qui écoute bien', function () {
   var gagnees = 0, n = 2000;
   for (var g = 1; g <= n; g += 1) { if (jouerPartie({ graine: g * 7, choisir: 'joueur', ecoute: 0.8 }).partie.fin !== 'mort') { gagnees += 1; } }
-  // 0,42 et non 0,5 : l'équipement seul rend le jeu un peu plus dur, en attendant l'aide des compagnons (étape 2).
-  assert.ok(gagnees / n > 0.42 && gagnees / n < 0.65, Math.round(100 * gagnees / n) + ' % (voir npm run simulation-jeu)');
+  assert.ok(gagnees / n > 0.5 && gagnees / n < 0.65, Math.round(100 * gagnees / n) + ' % (voir npm run simulation-jeu)');
 });
 
 test('l\'équipement : épée au premier combat gagné, bouclier brisé au troisième coup arrêté, amulette une seule fois', function () {
