@@ -30,22 +30,31 @@ if ('serviceWorker' in navigator) {
 // ---------------------------------------------------------------------
 // ÉCRAN-TITRE
 // ---------------------------------------------------------------------
-// Le nom du jeu, la cathédrale et un court texte, avant la couverture. iPhone refuse le son avant un
-// appui : la musique et la voix partent avec « Écouter l'introduction », un appui ailleurs ou une touche.
-// La couverture s'affiche à la fin. « Passer au menu » n'émet aucun son : un lecteur d'écran reste seul à parler.
+// Le nom du jeu, la cathédrale et sa devise, avant la couverture. iPhone refuse le son avant un appui :
+// la musique et la voix partent avec « Entrer en musique », un appui ailleurs ou une touche. La couverture
+// s'affiche ensuite. « Passer au menu » n'émet aucun son : un lecteur d'écran reste seul à parler.
+var MUSIQUE_AVANT = 2000, MUSIQUE_APRES = 4000;   // on entend le début de la musique avant et après la devise
 var introLancee = false;
 var arriveeCouverture = 0;
 
-function ecouterIntro() {
+function entrer() {
+  if (introLancee) { return; }
   introLancee = true;
   debloquer();
   Voix.activer(true);   // demandé par le joueur, même s'il a coupé la voix la fois d'avant
-  if (reglage('musique')) { Musique.jouer(); }
-  Voix.dire('voix/intro.cathedrale.mp3').then(function () {
-    if ($('ecran-titre').hidden) { return; }
-    ouvrirCouverture();
-    Voix.dire('voix/intro.suite.mp3');   // qui ne voit pas l'écran sait alors quoi faire
-  });
+  var musique = reglage('musique');
+  if (musique) { Musique.jouer(); }
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, musique ? ms : 0); }); }
+  function encoreLa() { return !$('ecran-titre').hidden; }
+  Voix.precharger('voix/intro.devise.mp3');
+  pause(MUSIQUE_AVANT)
+    .then(function () { return encoreLa() ? Voix.dire('voix/intro.devise.mp3') : null; })
+    .then(function () { return pause(MUSIQUE_APRES); })
+    .then(function () {
+      if (!encoreLa()) { return; }
+      ouvrirCouverture();
+      Voix.dire('voix/intro.suite.mp3');   // qui ne voit pas l'écran sait alors quoi faire
+    });
 }
 function passerIntro() { Voix.taire(); ouvrirCouverture(); }
 
@@ -67,13 +76,13 @@ function toucheDuTitre(e) {
   if (toucheSansEffet(e)) { return; }
   e.preventDefault();
   e.stopImmediatePropagation();
-  if (e.key === 'Escape') { passerIntro(); } else if (!introLancee) { ecouterIntro(); }
+  if (e.key === 'Escape') { passerIntro(); } else { entrer(); }
 }
 $('cathedrale').hidden = !reglage('illustrations');
 $('ecran-titre').classList.toggle('sans-dessin', !reglage('illustrations'));
-$('ecouter-intro').addEventListener('click', function (e) { e.stopPropagation(); ecouterIntro(); });
+$('entrer').addEventListener('click', function (e) { e.stopPropagation(); entrer(); });
 $('passer-intro').addEventListener('click', function (e) { e.stopPropagation(); passerIntro(); });
-$('ecran-titre').addEventListener('click', function () { if (!introLancee) { ecouterIntro(); } });
+$('ecran-titre').addEventListener('click', entrer);
 document.addEventListener('keydown', toucheDuTitre);
 
 // ---------------------------------------------------------------------
@@ -87,7 +96,7 @@ document.addEventListener('keydown', toucheDuTitre);
 //   'refaire'  le parcours de réglages, depuis le début
 function commencer(mode) {
   if (Date.now() - arriveeCouverture < 400) { return; }   // un double appui sur l'écran-titre ne choisit pas ici
-  appliquerSons();   // l'introduction a pu parler alors que la voix est coupée
+  appliquerSons();   // l'écran-titre a pu parler alors que la voix est coupée
   debloquer();
   $('couverture').hidden = true;
   $('ecran').hidden = false;

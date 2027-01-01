@@ -104,10 +104,9 @@ Mis à jour le 1er janvier 2027.
 
 ### Écran-titre (1er janvier, branche `ecran-titre`, à tester par Simon)
 
-- **Demande de Simon** : la cathédrale, le nom « Legia », le début de la musique et un texte d'introduction, puis la page d'accueil, sur un écran séparé. Le jeu s'appelle « Legia » partout, au lieu de « Les catacombes de Legia ».
-- **Déroulement** : « Écouter l'introduction », ou un appui ailleurs, lance la musique (`essais/musique.js`) et la voix, environ 8 secondes ; la page d'accueil s'affiche à la fin et la voix dit comment commencer. « Passer au menu » n'émet aucun son, pour ne pas couvrir un lecteur d'écran. iPhone refuse le son avant un premier appui : rien ne peut donc partir tout seul.
-- **Où** : `#ecran-titre` dans `jeu/index.html`, « ÉCRAN-TITRE » dans `jeu/interface/principal.js`, phrases `intro.cathedrale` et `intro.suite`, image `jeu/images/titre/cathedrale.webp`. Original dans Canva : MAHfZox_GWA.
-- **Provisoire** : le texte court a été choisi par Claude, Simon n'a pas encore tranché entre lui, la première partie de l'histoire (37 secondes) et les cinq parties (3 minutes).
+- **Demande de Simon** : la cathédrale, le nom « Legia », le début de la musique et la phrase « De l'Obscurité à la Lumière », sans autre texte, puis la page d'accueil, sur un écran séparé. Le jeu s'appelle « Legia » partout, au lieu de « Les catacombes de Legia ».
+- **Déroulement** : « Entrer en musique », ou un appui ailleurs, lance la musique (`essais/musique.js`), puis la voix dit la phrase ; la page d'accueil s'affiche après environ 8 secondes et la voix dit comment commencer. « Passer au menu » n'émet aucun son, pour ne pas couvrir un lecteur d'écran. iPhone refuse le son avant un premier appui : rien ne peut donc partir tout seul.
+- **Où** : `#ecran-titre` dans `jeu/index.html`, « ÉCRAN-TITRE » dans `jeu/interface/principal.js`, phrases `intro.devise` et `intro.suite`, image `jeu/images/titre/cathedrale.webp`. Original dans Canva : MAHfZox_GWA.
 - **Vérifié** dans Chrome : tout tient sans défiler à 390 × 675, 375 × 553, téléphone couché et ordinateur, à la taille normale ; à 200 et 250 %, la page défile. Appui, double appui, clavier, voix coupée auparavant, sans illustrations. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 
 ### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)

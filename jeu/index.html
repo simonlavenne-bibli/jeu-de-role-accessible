@@ -43,7 +43,7 @@
   main { --contour: var(--encre); }
   button:focus { outline: 4px dashed var(--contour); outline-offset: 3px; }
   button:active { background: var(--encre); color: var(--fond); }
-  /* ÉCRAN-TITRE : le nom, la cathédrale, le texte et deux boutons dans une seule fenêtre. L'image prend la place
+  /* ÉCRAN-TITRE : le nom, la cathédrale, la devise et deux boutons dans une seule fenêtre. L'image prend la place
      qui reste ; texte très agrandi, elle garde un tiers de la hauteur et la page défile. */
   #ecran-titre { display: flex; flex-direction: column; gap: 0.5rem; min-height: calc(100vh - 1rem); min-height: calc(100svh - 1rem); }
   main:has(#ecran-titre:not([hidden])) { max-width: none; padding: 0.5rem; }
@@ -54,9 +54,9 @@
   #cathedrale img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 0; mix-blend-mode: multiply; }
   :root[data-couleurs="noir-sur-blanc"] #cathedrale img { filter: invert(1); }
   #intro { display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.4; }
-  #intro p { margin: 0; }
+  #intro p { margin: 0.2rem 0 0.4rem; text-align: center; font-size: 1.35rem; }
   #intro button { min-height: 3.2rem; padding: 0.4rem min(0.8rem, 4vw); }
-  /* Écran plus large que haut : la cathédrale à gauche, entière ; le nom, le texte et les boutons à droite. */
+  /* Écran plus large que haut : la cathédrale à gauche, entière ; le nom, la devise et les boutons à droite. */
   @media (min-aspect-ratio: 1/1) {
     #ecran-titre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1rem; }
     #ecran-titre.sans-dessin { grid-template-columns: minmax(0, 42rem); justify-content: center; }
@@ -204,8 +204,8 @@
   <h1 id="nom-du-jeu" aria-label="Legia">Legia</h1>
   <div id="cathedrale" class="charge" aria-hidden="true"><img src="images/titre/cathedrale.webp" alt="" onload="this.parentNode.classList.remove('charge')"></div>
   <div id="intro">
-    <p>La cathédrale se voit de partout. Elle domine la ville comme une promesse. Des pèlerins y montent prier la Lumière, et personne ne les revoit.</p>
-    <button type="button" id="ecouter-intro">Écouter l'introduction</button>
+    <p>De l'Obscurité à la Lumière</p>
+    <button type="button" id="entrer">Entrer en musique</button>
     <button type="button" id="passer-intro">Passer au menu</button>
   </div>
 </section>
