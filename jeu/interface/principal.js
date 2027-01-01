@@ -30,14 +30,14 @@ if ('serviceWorker' in navigator) {
 // ---------------------------------------------------------------------
 // ÉCRAN-TITRE
 // ---------------------------------------------------------------------
-// Le nom du jeu et la cathédrale, avant la couverture. iPhone refuse le son avant un appui : un appui
-// n'importe où, ou une touche, lance la musique, et la couverture s'ouvre 5 secondes après. Un second appui
-// n'attend pas la fin. Sans aucun appui, la couverture s'ouvre quand même : personne ne reste bloqué ici.
+// Le nom du jeu, la cathédrale et un bouton, avant la couverture. iPhone refuse le son avant un appui : le
+// bouton, un appui ailleurs ou une touche lance la musique, et la couverture s'ouvre 5 secondes après. Un
+// second appui n'attend pas la fin. Sans appui, l'écran attend : le bouton dit quoi faire.
 // Aucune voix : celle du jeu couvrirait un lecteur d'écran.
-var MUSIQUE_DU_TITRE = 5000, SANS_APPUI = 10000, DOUBLE_APPUI = 600;
+var MUSIQUE_DU_TITRE = 5000, DOUBLE_APPUI = 600;
 var entree = 0;              // instant de l'appui qui a lancé la musique
 var arriveeCouverture = 0;
-var minuteurTitre = setTimeout(ouvrirCouverture, SANS_APPUI);
+var minuteurTitre = null;
 
 function entrer() {
   if (entree) { if (Date.now() - entree > DOUBLE_APPUI) { ouvrirCouverture(); } return; }
@@ -45,7 +45,6 @@ function entrer() {
   debloquer();
   if (!reglage('musique')) { ouvrirCouverture(); return; }
   Musique.jouer();
-  clearTimeout(minuteurTitre);
   minuteurTitre = setTimeout(ouvrirCouverture, MUSIQUE_DU_TITRE);
 }
 
@@ -71,7 +70,7 @@ function toucheDuTitre(e) {
   if (e.key === 'Escape') { ouvrirCouverture(); } else { entrer(); }
 }
 $('cathedrale').hidden = !reglage('illustrations');
-$('entrer').addEventListener('click', entrer);
+$('ecran-titre').addEventListener('click', entrer);   // le bouton en fait partie
 document.addEventListener('keydown', toucheDuTitre);
 
 // ---------------------------------------------------------------------
