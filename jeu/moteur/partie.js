@@ -19,6 +19,7 @@ import * as combat from './combat.js';
 
 export var VERSION = 3;
 var LIEUX_PAR_ACTE = 2;
+var SEUIL_FOUILLE = 3;   // le dé à obtenir pour trouver un indice après un gardien (dit par « choix.fouiller »)
 
 function copier(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -193,14 +194,14 @@ function objet(c) {
     c.evenement('bienfait');
     c.dire('objet.epee');
     h.epee = true;
-    if (avantLeSecondLieu(c.p)) { c.continuer('acte-suivant'); } else { piste(c); }
+    if (avantLeSecondLieu(c.p)) { c.continuer('acte-suivant'); } else { fouille(c); }
     return;
   }
   if (h.amulette) {
     h.bouclier = SOLIDITE;
     c.evenement('bienfait');
     c.dire('objet.bouclier-seul');
-    piste(c);
+    fouille(c);
     return;
   }
   c.dire('objet.choix', 'objet.offre-bouclier', 'objet.offre-amulette', 'bouclier.etat.' + h.bouclier);
@@ -211,30 +212,34 @@ function objet(c) {
 function prendre(c, choix) {
   if (choix === 'amulette') { c.h.amulette = true; } else { c.h.bouclier = SOLIDITE; }
   c.dire('objet.' + choix);
-  piste(c);
+  fouille(c);
 }
 
-// La piste : le joueur choisit ce qu'il cherche, une preuve ou une trace de ses compagnons.
-var PISTES = { 'piste-preuve': 'preuve', 'piste-trace': 'trace' };
-function restantes(p, famille) {
-  return Object.keys(INFORMATIONS).filter(function (i) { return INFORMATIONS[i].famille === famille && p.infos.indexOf(i) < 0; });
+// La fouille : un dé décide si le héros trouve quelque chose, et le hasard décide quoi,
+// une preuve ou une trace de ses compagnons. Les faiblesses du démon ne sont que dans les lieux.
+function fouille(c) {
+  c.p.etape = 'fouille';
+  c.titre('titre.fouille');
+  c.dire('fouille.entree');
+  c.proposer([['fouiller', 'choix.fouiller']]);
 }
 
-function piste(c) {
-  var p = c.p;
-  p.etape = 'piste';
-  c.titre('titre.piste');
-  c.dire('piste.question', 'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'));
-  c.proposer(Object.keys(PISTES).filter(function (x) { return restantes(p, PISTES[x]).length; }).map(function (x) { return [x, 'choix.' + x]; }));
+function fouiller(c) {
+  var d = c.de();
+  c.titre('titre.fouille');
+  c.dire('de.heros.' + d);
+  if (d >= SEUIL_FOUILLE) { finFouille(c, true); return; }
+  if (!c.rattraper({ genre: 'fouille', de: d, seuil: SEUIL_FOUILLE, grave: true })) { finFouille(c, false); }
 }
 
-// Dans la famille choisie, de préférence une information que le carnet ne connaît pas.
-function suivre(c, choix) {
-  var libres = restantes(c.p, PISTES[choix]);
-  var nouvelles = libres.filter(function (i) { return c.p.connus.indexOf(i) < 0; });
-  c.titre('titre.piste');
-  c.dire('piste.trouve');
-  apprendre(c, c.auHasard(nouvelles.length ? nouvelles : libres));
+// De préférence une information que le carnet ne connaît pas.
+function finFouille(c, reussi) {
+  if (reussi) {
+    var libres = Object.keys(INFORMATIONS).filter(function (i) { return INFORMATIONS[i].famille !== 'faiblesse' && c.p.infos.indexOf(i) < 0; });
+    var nouvelles = libres.filter(function (i) { return c.p.connus.indexOf(i) < 0; });
+    c.dire('fouille.trouve');
+    apprendre(c, c.auHasard(nouvelles.length ? nouvelles : libres));
+  } else { c.dire('fouille.rien'); }
   c.continuer('acte-suivant');
 }
 
@@ -376,8 +381,8 @@ export function agir(avant, choix) {
     case 'rattrapage': rattrapage(c, choix); apresCombat(c); break;
     case 'objet': objet(c); break;
     case 'choisir-objet': prendre(c, choix); break;
-    case 'butin': piste(c); break;   // une partie enregistrée avant le choix de la piste
-    case 'piste': suivre(c, choix); break;
+    case 'butin': fouille(c); break;   // une partie enregistrée par une version plus ancienne
+    case 'fouille': fouiller(c); break;
     case 'grille': arreter(c); break;
     case 'liberation': liberer(c); break;
     case 'acte-suivant': acteSuivant(c); break;
@@ -393,7 +398,7 @@ export function agir(avant, choix) {
 function rattrapage(c, choix) {
   var essai = c.p.essai, reussi = false;
   c.p.essai = null;
-  c.titre('titre.resultat');
+  c.titre(essai.genre === 'fouille' ? 'titre.fouille' : 'titre.resultat');
   if (choix === 'karma') {
     c.karma(essai.de - essai.seuil);
     c.dire('karma.corrige');
@@ -407,7 +412,7 @@ function rattrapage(c, choix) {
     c.dire(reussi ? 'chance.reussie' : 'chance.ratee');
     if (!reussi && c.rattraper(essai)) { return; }
   }
-  if (essai.genre === 'epreuve') { resultat(c, reussi); } else { combat.resoudre(c, essai.genre, reussi); }
+  if (essai.genre === 'epreuve') { resultat(c, reussi); } else if (essai.genre === 'fouille') { finFouille(c, reussi); } else { combat.resoudre(c, essai.genre, reussi); }
 }
 
 // « Où j'en suis » : des identifiants de phrases, sans rien changer à la partie.

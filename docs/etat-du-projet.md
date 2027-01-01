@@ -164,7 +164,7 @@ Mis à jour le 1er janvier 2027.
 - **Sauvegardes** : une partie en cours se reprend, sauf si elle est arrêtée sur un écran dont le texte a disparu.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 675, 30 écrans avec et sans la voix, sans défiler à la taille normale ; les nouveaux bruits (signal, pierres) sont bien joués. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
 
-### Arrestation et fins (branche `arrestation`, à tester par Simon après la fusion)
+### Arrestation et fins (en ligne depuis le 31 décembre, à tester par Simon)
 
 - **Troisième et dernière étape de la nouvelle structure.** Chaque preuve annonce combien il en manque. Avec 3 preuves (`PREUVES_UTILES`), après le deuxième gardien et avant la libération, une grille donne sur la cathédrale pendant la messe : on y glisse les preuves, et les gardes du mayeur arrêtent le frère hospitalier.
 - **Contre le démon** : l'arrestation lui enlève 2 points de vie, en plus de 1 par compagnon libéré. Il en a donc entre 2 et 6. Son marché change aussi : il ne demande plus de se taire, mais de lui trouver un nouveau serviteur.
@@ -214,7 +214,16 @@ Mis à jour le 1er janvier 2027.
 - La voix attend la fin du rire (environ 3 secondes) avant de lire l'écran.
 - Le fichier vient de Pixabay. **Pas vérifié** : à l'oreille, sur un vrai iPhone, avec VoiceOver.
 
+### La fouille au dé (en ligne depuis le 1er janvier, à tester par Simon)
+
+- **Demande de Simon** : plus de mystère et de hasard. L'écran « Ta piste », où l'on choisissait entre une preuve et une trace, est supprimé.
+- **Après chaque gardien**, le héros fouille la pièce : 3 ou plus au dé (`SEUIL_FOUILLE` dans `jeu/moteur/partie.js`). Réussie, la fouille donne au hasard une preuve ou une trace, de préférence inconnue du carnet. Ratée, rien. Karma et dé de chance peuvent rattraper le dé, comme dans les autres épreuves. Les faiblesses du démon restent dans les lieux.
+- **Difficulté** : 54 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (59 % avant). La victoire complète devient plus rare : 24 % des parties d'un robot qui cherche les indices dans les lieux (43 % avant).
+- **Vérifié** : `npm test` ; dans Chrome à 390 × 664, 15 écrans avec et sans la voix, sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver. Une partie enregistrée juste sur l'écran « Ta piste » ne se reprend pas.
+
 ## En cours
+
+- Test par Simon de la fouille au dé.
 
 - Test par Simon des faiblesses du démon.
 

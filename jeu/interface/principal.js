@@ -319,7 +319,7 @@ function image(evenements) {
   // Hors combat, dans un lieu : son dessin ou le décor des catacombes, pour que le dé roule aussi sur une image.
   // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
   var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });
-  if (!id && reglage('illustrations') && (fuite || partie.ecran.titre in FINS_ILLUSTREES || /^(lieu\.|titre\.(portes|gardiens|resultat|piste|arrestation|liberation))/.test(partie.ecran.titre))) {
+  if (!id && reglage('illustrations') && (fuite || partie.ecran.titre in FINS_ILLUSTREES || /^(lieu\.|titre\.(portes|gardiens|resultat|fouille|arrestation|liberation))/.test(partie.ecran.titre))) {
     Animation.arreter();
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';

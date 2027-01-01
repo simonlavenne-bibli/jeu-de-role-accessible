@@ -68,8 +68,7 @@ export var TEXTES = {
   'choix.faiblesse-nom': 'Dire son nom : ton prochain coup touche.',
   'choix.faiblesse-cloche': 'Faire sonner les cloches : il devient plus facile à toucher.',
   'choix.marche': 'Accepter son marché',
-  'choix.piste-preuve': 'Une preuve contre le frère hospitalier',
-  'choix.piste-trace': 'Une trace de tes compagnons',
+  'choix.fouiller': 'Fouiller la pièce. Il faut 3 ou plus.',
   'choix.denoncer': 'Glisser les preuves par la grille',
   'choix.degager': 'Dégager les pierres',
   'choix.rejouer': 'Jouer une autre partie',
@@ -111,10 +110,11 @@ export var TEXTES = {
   'effet.chance.1': 'Tu gagnes 1 dé de chance.',
   'info.deja': 'Tu le savais déjà, mais cette confirmation te donne du courage.',
 
-  // --- La piste et les compagnons ------------------------------------------
-  'titre.piste': 'Ta piste',
-  'piste.question': 'Avant de repartir, tu fouilles l\'endroit. Que cherches-tu ?',
-  'piste.trouve': 'Tu cherches à tâtons, et tu trouves.',
+  // --- La fouille, l'arrestation et les compagnons ------------------------------------------
+  'titre.fouille': 'La fouille',
+  'fouille.entree': 'Avant de repartir, tu fouilles la pièce.',
+  'fouille.trouve': 'Tu cherches à tâtons, et tes doigts s\'arrêtent.',
+  'fouille.rien': 'Tu cherches à tâtons, longtemps. Rien. Si cette pièce a un secret, elle le garde.',
   'preuve.compte.1': 'C\'est une preuve contre le frère hospitalier. Il t\'en faut trois pour le faire arrêter.',
   'preuve.compte.2': 'C\'est ta deuxième preuve. Encore une, et tu pourras faire arrêter le frère hospitalier.',
   'preuve.compte.3': 'C\'est ta troisième preuve. Elle suffit pour faire arrêter le frère hospitalier.',
