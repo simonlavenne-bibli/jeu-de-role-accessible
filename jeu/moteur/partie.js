@@ -20,6 +20,7 @@ import * as combat from './combat.js';
 export var VERSION = 3;
 var LIEUX_PAR_ACTE = 2;
 var SEUIL_FOUILLE = 4, SEUIL_FOUILLE_DES = 3;   // le dé à obtenir, sans et avec les dés de feu d'Isaure
+var SEUIL_COULOIR = 2;                           // au départ : avec 1, l'obscurité avale le héros
 var CHANCE_DES_DE_FEU = 1 / 3;                   // à chaque fouille réussie, tant qu'on ne les a pas
 
 function copier(o) { return JSON.parse(JSON.stringify(o)); }
@@ -52,12 +53,39 @@ export function nouvellePartie(options) {
   var c = creerOutils(p);
   c.titre('titre.depart');
   c.dire('depart.1', 'depart.2', 'depart.3');
-  c.continuer('portes');
+  c.continuer('couloir');
   return p;
 }
 
 export function compter(p, famille) {
   return p.infos.filter(function (i) { return INFORMATIONS[i].famille === famille; }).length;
+}
+
+// ---------------------------------------------------------------------
+// LE COULOIR : pourquoi on ne revient jamais en arrière
+// ---------------------------------------------------------------------
+function couloir(c) {
+  c.p.etape = 'observer';
+  c.titre('titre.couloir');
+  c.dire('couloir.entree');
+  c.proposer([['observer', 'choix.observer']]);
+}
+
+// Ni karma ni dé de chance ici : le karma du départ suffirait toujours, et le danger n'existerait pas.
+function observer(c) {
+  var d = c.de();
+  c.titre('titre.couloir');
+  c.dire('de.heros.' + d);
+  if (d >= SEUIL_COULOIR) {
+    c.evenement('torche-eteinte');
+    c.dire('couloir.1', 'couloir.2');
+    c.continuer('portes');
+    return;
+  }
+  c.vie(-VIE_MAX);
+  c.evenement('obscurite');
+  c.dire('couloir.avale');
+  c.continuer('mort');
 }
 
 // ---------------------------------------------------------------------
@@ -399,6 +427,8 @@ export function agir(avant, choix) {
   if (avant.etape === 'fin') { return avant; }   // la suite appartient à l'interface : bilan et carnet
   var p = copier(avant), etape = p.etape, c = creerOutils(p);
   switch (etape) {
+    case 'couloir': couloir(c); break;
+    case 'observer': observer(c); break;
     case 'portes': portes(c); break;
     case 'porte': entrer(c, choisie(p, choix)); break;
     case 'lieu': tenter(c, choix); break;

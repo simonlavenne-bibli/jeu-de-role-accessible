@@ -51,6 +51,21 @@ test('chaque lieu, chaque créature, chaque information et chaque fin se rencont
   assert.deepEqual(Object.keys(vus.fins).sort(), ['compagnon', 'delivree', 'marche', 'mort', 'sans-preuve', 'verite']);
 });
 
+test('le couloir : avec 1, l\'obscurité avale le héros ; avec 2 ou plus, il apprend pourquoi on ne revient pas', function () {
+  var vus = { avale: 0, sauf: 0 };
+  assert.ok(texte('choix.observer').includes('Il faut 2 ou plus'));
+  parties.forEach(function (r) {
+    var p = r.parties[2], avale = p.ecran.des[0] === 1;
+    assert.deepEqual(r.actions.slice(0, 2), ['continuer', 'observer']);
+    assert.equal(p.etape, avale ? 'mort' : 'portes');
+    assert.equal(p.ecran.lignes.includes('couloir.avale'), avale);
+    assert.equal(p.ecran.lignes.includes('couloir.2'), !avale);
+    if (avale) { assert.equal(r.partie.fin, 'mort'); assert.equal(r.partie.lieux.length, 0); }
+    vus[avale ? 'avale' : 'sauf'] += 1;
+  });
+  assert.ok(vus.avale > N / 8 && vus.avale < N / 5, JSON.stringify(vus));
+});
+
 test('l\'arrestation : trois preuves la déclenchent, une seule fois, avant la libération', function () {
   var vues = 0;
   parties.forEach(function (r) {
@@ -179,7 +194,7 @@ test('l\'équipement : épée au premier combat gagné, bouclier brisé au trois
 });
 
 test('le premier combat vient après le premier lieu, à mains nues, et le fuir laisse sans épée', function () {
-  var p = nouvellePartie({ graine: 5 });
+  var p = nouvellePartie({ graine: 6 });
   while (!p.combat) { p = agir(p, p.ecran.choix[0].id); }
   assert.equal(p.lieux.length, 1);
   assert.equal(p.acte, 1);
@@ -229,7 +244,9 @@ test('les faiblesses du démon : chacune sert une fois, seulement si on la conna
 
 test('une nouvelle partie propose d\'abord un lieu jamais visité', function () {
   for (var g = 1; g <= 100; g += 1) {
-    var p = agir(nouvellePartie({ graine: g, lieuxVus: ['ossuaire', 'puits', 'dortoir'] }), 'continuer');
+    var p = agir(agir(nouvellePartie({ graine: g, lieuxVus: ['ossuaire', 'puits', 'dortoir'] }), 'continuer'), 'observer');
+    if (!p.heros.vie) { continue; }   // avalé par l'obscurité
+    p = agir(p, 'continuer');
     assert.ok(p.portes.includes('chapelle'), p.portes.join());
   }
 });
