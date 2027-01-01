@@ -5,6 +5,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 | Date | Décision |
 |---|---|
 | 01/01/2027 | Plus de mystère et de hasard : après un gardien, le joueur ne choisit plus entre une preuve et une trace. Il fouille la pièce ; si la fouille réussit, il trouve un des indices, au hasard. Remplace le choix de la piste du 31/12/2026. |
+| 01/01/2027 | Les quatre faiblesses du démon s'exploitent contre lui, une seule fois chacune : la torche, son nom, les cloches et le refus. Elles remplacent le karma qu'elles donnaient. |
 | 01/01/2027 | Écran-titre : un bouton visible « Touchez l'écran pour démarrer ». |
 | 01/01/2027 | Page d'accueil du jeu : sans la phrase sur le mode silencieux de l'iPhone. |
 | 01/01/2027 | Écran-titre avant la page d'accueil, sur un écran séparé : la cathédrale dessinée, le nom « Legia » et 5 secondes de musique, puis la page d'accueil. |

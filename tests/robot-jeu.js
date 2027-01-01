@@ -22,7 +22,9 @@ export function jouerPartie(o) {
     if (!ids.length) { throw new Error('Aucun choix, graine ' + o.graine + ' : ' + JSON.stringify(p.ecran)); }
     var id;
     if (o.choisir !== 'joueur') { id = auHasard(ids); }
+    else if (ids.includes('faiblesse')) { id = 'faiblesse'; }   // il s'en sert dès qu'il peut
     else if (p.ecran.signe) { id = h() < (o.ecoute === undefined ? 0.75 : o.ecoute) ? REPONSES[p.ecran.signe] : auHasard(['attaquer', 'esquiver', 'parer']); }
+    else if (p.combat && p.combat.phase === 'faiblesse') { id = ids[0]; }
     else if (ids.includes('karma')) { id = 'karma'; }
     else if (ids.includes('chance')) { id = 'chance'; }
     else if (ids.includes('refuser')) { id = 'refuser'; }

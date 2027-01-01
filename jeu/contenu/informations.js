@@ -4,7 +4,7 @@
  * Trois familles, comme les « mots-clés » des livres dont vous êtes le héros :
  *   preuve     trois preuves font arrêter le frère hospitalier ;
  *   trace      deux traces libèrent Isaure, trois Gilles aussi, quatre Bertrand aussi ;
- *   faiblesse  chacune donne 1 karma contre le démon.
+ *   faiblesse  chacune sert une fois contre le démon : le refus au moment du marché, les autres pendant le combat.
  * titre : pour le carnet. texte : ce qu'on découvre.
  */
 export var PREUVES_UTILES = 3;

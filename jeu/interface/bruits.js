@@ -81,6 +81,25 @@ var RECETTES = {
     [0.2, 0.65, 1.15].forEach(function (d) { s.sourd(t + d, 0.4); });
     [523, 659, 784].forEach(function (f, i) { s.note(t + 1.5 + i * 0.12, { type: 'triangle', f1: f, f2: f, duree: 0.6, volume: 0.14 }); });
   },
+  // --- Les faiblesses du démon ------------------------------------------
+  'faiblesse-flamme': function (t, s) {   // la torche fend l'air, puis crépite
+    s.souffle(t, { type: 'bandpass', f1: 300, f2: 2200, q: 0.8, duree: 0.7, volume: 0.5, attaque: 0.12 });
+    for (var i = 0; i < 12; i += 1) { s.clic(t + 0.35 + i * s.entre(0.05, 0.08), s.entre(1500, 3800), 0.35); }
+  },
+  'faiblesse-nom': function (t, s) {      // un accord grave, puis un silence net
+    [73, 110, 147].forEach(function (f) { s.note(t, { type: 'sawtooth', f1: f, f2: f, duree: 1.1, volume: 0.16, attaque: 0.25, filtre: 700, vibrato: [4, 3] }); });
+    s.sourd(t + 1.15, 0.6);
+  },
+  'faiblesse-cloche': function (t, s) {   // le coup sur la colonne, puis trois cloches
+    s.sourd(t, 0.5);
+    [0.35, 0.95, 1.55].forEach(function (d, n) {
+      [131, 262, 330, 523].forEach(function (f, i) { s.note(t + d, { type: 'sine', f1: f * (n === 1 ? 1.19 : 1), f2: f * (n === 1 ? 1.185 : 0.995), duree: 1.5 - i * 0.2, volume: 0.26 - i * 0.05, attaque: 0.004 }); });
+    });
+  },
+  brulure: function (t, s) {              // la peau qui grésille
+    s.souffle(t, { type: 'highpass', f1: 3500, f2: 1800, duree: 1.1, volume: 0.3, attaque: 0.02 });
+    for (var i = 0; i < 10; i += 1) { s.clic(t + i * 0.09, s.entre(2500, 5000), 0.3); }
+  },
   choc: function (t, s) { s.sourd(t, 0.45); },
   decouverte: function (t, s) { [523, 784, 1047].forEach(function (f, i) { s.note(t + i * 0.11, { type: 'triangle', f1: f, f2: f, duree: 0.4, volume: 0.14 }); }); },
   bienfait: function (t, s) { [659, 880].forEach(function (f, i) { s.note(t + i * 0.1, { type: 'sine', f1: f, f2: f, duree: 0.45, volume: 0.16 }); }); },
@@ -165,6 +184,9 @@ export function jouerEvenement(e, retard) {
     case 'aide': Sons.jouer('douleur', cri, { delai: 1.4 }); return 2400;   // après l'arrivée du démon
     case 'signal': Sons.jouer('signal'); return 2700;
     case 'liberation': Sons.jouer('liberation'); return 2100;
+    case 'faiblesse-flamme': case 'faiblesse-nom': Sons.jouer(e.nom); Sons.jouer('rage', cri, { fureur: 0.8, delai: 1.2 }); return 2200;
+    case 'faiblesse-cloche': Sons.jouer(e.nom); return 2600;
+    case 'brulure': Sons.jouer('brulure'); Sons.jouer('rage', CREATURES.demon.cri, { fureur: 0.8, delai: 0.7 }); return 1900;
     case 'messe': Sons.jouer('messe'); return 2200;
     case 'arrestation': Sons.jouer('arrestation'); return 2400;
     case 'defaite': Sons.jouer('defaite'); return 2600;
