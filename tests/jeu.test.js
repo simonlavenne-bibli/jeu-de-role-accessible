@@ -190,6 +190,10 @@ test('le bouton d\'une épreuve annonce le bon dé, et ses effets existent', fun
   });
 });
 
+test('le texte de l\'écran-titre est le même dans la page et dans la voix', function () {
+  assert.ok(readFileSync('jeu/index.html', 'utf8').includes('<p>' + TEXTES['intro.cathedrale'] + '</p>'));
+});
+
 test('chaque phrase a son fichier de voix, à jour avec le texte', function () {
   var notes = JSON.parse(readFileSync('jeu/voix/textes.json', 'utf8'));
   Object.keys(TEXTES).forEach(function (id) {

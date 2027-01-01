@@ -200,7 +200,7 @@ export function afficher(e, options) {
   e.evenements = e.evenements || [];
   if (e.signe) { variante = tirerVariante(); }
   el.titre.textContent = phrase(e.titre);
-  document.title = phrase(e.titre) + ' — Les catacombes de Legia';
+  document.title = phrase(e.titre) + ' — Legia';
   // Le nom de la créature est déjà écrit avec ses points de vie.
   el.ecran.classList.toggle('sans-titre', /^creature\./.test(e.titre));
   ecrireLignes(e);

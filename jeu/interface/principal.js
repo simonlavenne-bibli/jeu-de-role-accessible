@@ -28,6 +28,55 @@ if ('serviceWorker' in navigator) {
 }
 
 // ---------------------------------------------------------------------
+// ÉCRAN-TITRE
+// ---------------------------------------------------------------------
+// Le nom du jeu, la cathédrale et un court texte, avant la couverture. iPhone refuse le son avant un
+// appui : la musique et la voix partent avec « Écouter l'introduction », un appui ailleurs ou une touche.
+// La couverture s'affiche à la fin. « Passer au menu » n'émet aucun son : un lecteur d'écran reste seul à parler.
+var introLancee = false;
+var arriveeCouverture = 0;
+
+function ecouterIntro() {
+  introLancee = true;
+  debloquer();
+  Voix.activer(true);   // demandé par le joueur, même s'il a coupé la voix la fois d'avant
+  if (reglage('musique')) { Musique.jouer(); }
+  Voix.dire('voix/intro.cathedrale.mp3').then(function () {
+    if ($('ecran-titre').hidden) { return; }
+    ouvrirCouverture();
+    Voix.dire('voix/intro.suite.mp3');   // qui ne voit pas l'écran sait alors quoi faire
+  });
+}
+function passerIntro() { Voix.taire(); ouvrirCouverture(); }
+
+function ouvrirCouverture() {
+  Musique.arreter();
+  $('ecran-titre').hidden = true;
+  $('couverture').hidden = false;
+  arriveeCouverture = Date.now();
+  document.removeEventListener('keydown', toucheDuTitre);
+  document.addEventListener('keydown', toucheDeCouverture);
+  window.scrollTo(0, 0);
+  $('titre-couverture').focus({ preventScroll: true });
+}
+function toucheSansEffet(e) {
+  if (e.key === 'Tab' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey) { return true; }
+  return !!document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ');
+}
+function toucheDuTitre(e) {
+  if (toucheSansEffet(e)) { return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.key === 'Escape') { passerIntro(); } else if (!introLancee) { ecouterIntro(); }
+}
+$('cathedrale').hidden = !reglage('illustrations');
+$('ecran-titre').classList.toggle('sans-dessin', !reglage('illustrations'));
+$('ecouter-intro').addEventListener('click', function (e) { e.stopPropagation(); ecouterIntro(); });
+$('passer-intro').addEventListener('click', function (e) { e.stopPropagation(); passerIntro(); });
+$('ecran-titre').addEventListener('click', function () { if (!introLancee) { ecouterIntro(); } });
+document.addEventListener('keydown', toucheDuTitre);
+
+// ---------------------------------------------------------------------
 // COUVERTURE ET FAÇON DE JOUER
 // ---------------------------------------------------------------------
 // Toucher la couverture ailleurs que sur un bouton, ou presser une touche, vaut « Commencer
@@ -37,6 +86,8 @@ if ('serviceWorker' in navigator) {
 //   'muet'     sans la voix, pour qui l'a coupée la fois d'avant
 //   'refaire'  le parcours de réglages, depuis le début
 function commencer(mode) {
+  if (Date.now() - arriveeCouverture < 400) { return; }   // un double appui sur l'écran-titre ne choisit pas ici
+  appliquerSons();   // l'introduction a pu parler alors que la voix est coupée
   debloquer();
   $('couverture').hidden = true;
   $('ecran').hidden = false;
@@ -56,8 +107,7 @@ function commencer(mode) {
   if (mode === 'refaire' || !connu || connu === 'lecteur') { parcours(montrerMenu, menu); } else { menu(); }
 }
 function toucheDeCouverture(e) {
-  if (e.key === 'Tab' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey) { return; }
-  if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { return; }
+  if (toucheSansEffet(e)) { return; }
   e.preventDefault();
   e.stopImmediatePropagation();
   commencer('');
@@ -69,7 +119,6 @@ $('refaire').addEventListener('click', function (e) { e.stopPropagation(); comme
 $('refaire').hidden = !dejaRegle();
 $('muet').hidden = !(dejaRegle() && !reglage('jeu-voix') && lire('jeu-mode', '') !== 'lecteur');
 $('couverture').addEventListener('click', function () { commencer(''); });
-document.addEventListener('keydown', toucheDeCouverture);
 
 // ---------------------------------------------------------------------
 // MENUS
