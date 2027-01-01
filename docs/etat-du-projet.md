@@ -109,6 +109,13 @@ Mis à jour le 1er janvier 2027.
 - **Où** : `#ecran-titre` dans `jeu/index.html`, « ÉCRAN-TITRE » dans `jeu/interface/principal.js`, image `jeu/images/titre/cathedrale.webp`. Original dans Canva : MAHfZox_GWA.
 - **Vérifié** dans Chrome : tout tient sans défiler à 390 × 675, 375 × 553, téléphone couché, ordinateur et texte à 250 %. Bouton, appui ailleurs, double appui, clavier, sans appui, sans musique, sans illustrations. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 
+### Police Luciole et titre gothique (1er janvier, branche `police-luciole`, à tester par Simon)
+
+- **Demande de Simon** : tout le jeu en Luciole, sauf le nom « Legia » de l'écran-titre, dans une police comme Cloister Black.
+- **Luciole** remplace Verdana dans le jeu, la page d'accueil du site et les deux pages d'essai. Les fichiers sont dans le dépôt (`polices/`) : mêmes lettres sur tous les appareils, et hors ligne.
+- **« Legia »** est en Manufacturing Consent, gothique du même style que Cloister Black, à la licence libre claire (`docs/polices.md`). Il s'écrit en minuscules après le L, car des capitales gothiques côte à côte sont difficiles à lire. Le « Legia » de la page d'accueil du jeu reste en Luciole.
+- **Vérifié** dans Chrome : écran-titre sans défilement à 390 × 675, 375 × 553, téléphone couché, ordinateur et texte à 250 % ; une partie de 89 écrans différents à 390 × 675, où seuls défilent le résumé des réglages, les règles et l'introduction, comme avant. **Pas vérifié** : sur un vrai iPhone.
+
 ### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)
 
 - **Sons fournis par Simon** (pris sur Pixabay) pour trois signaux (cherche une faille, saut, se protège) et la mort de la créature, joués par les six créatures, chacune à sa hauteur. Mode d'emploi : `docs/sons.md`.

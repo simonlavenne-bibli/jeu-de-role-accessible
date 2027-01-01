@@ -257,6 +257,19 @@ test('hors ligne : chaque fichier du jeu est gardé par son service worker, et e
   });
 });
 
+test('les polices s\'affichent hors ligne, et chaque page du site les charge', function () {
+  ['index.html', 'jeu/index.html', 'essais/combats.html', 'essais/des.html'].forEach(function (page) {
+    assert.match(readFileSync(page, 'utf8'), /<link rel="stylesheet" href="(\.\.\/)?polices\/polices\.css">/, page);
+  });
+  ['jeu/', 'essais/'].forEach(function (dossier) {
+    var sw = readFileSync(dossier + 'sw.js', 'utf8');
+    ['polices.css', 'luciole.woff2', 'luciole-grasse.woff2'].concat(dossier === 'jeu/' ? ['manufacturing-consent.woff2'] : []).forEach(function (f) {
+      assert.ok(existsSync('polices/' + f), 'police introuvable : ' + f);
+      assert.ok(sw.includes("'../polices/" + f + "'"), f + ' manque dans ' + dossier + 'sw.js');
+    });
+  });
+});
+
 test('chaque créature a sa hauteur pour les sons communs, et les fichiers existent', function () {
   ['tourner', 'bondir', 'proteger', 'mort', 'parade'].forEach(function (nom) {
     assert.ok(existsSync('jeu/sons/commun/' + nom + '.mp3'), 'son manquant : ' + nom);

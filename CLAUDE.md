@@ -28,6 +28,7 @@ Jeu de rôle « porte, monstre, trésor » pour un public aveugle ou malvoyant, 
 | Animations de combat | `jeu/interface/animation.js`, réglages dans le champ `animation` de chaque fiche, calques dans `jeu/images/<créature>/` et `jeu/images/commun/`, découpage par `outils/decouper_creatures.py` |
 | Sons propres à chaque créature | `jeu/sons/<créature>/`, joués par `jeu/interface/sons-creatures.js`, montés par `outils/fabriquer_sons.py`, mode d'emploi et licences dans `docs/sons.md` |
 | Voix du jeu | `jeu/voix/<id de la phrase>.mp3`, mode d'emploi dans `docs/voix.md` |
+| Polices (Luciole partout, gothique pour le nom « Legia » de l'écran-titre) | `polices/`, auteurs et licences dans `docs/polices.md` |
 | Tests et simulation du jeu | `tests/jeu.test.js`, `tests/robot-jeu.js`, `outils/simulation-jeu.js` |
 | Page d'essai des combats (texte seul, systèmes A à G) | `essais/combats.html`, publiée sur https://simonlavenne-bibli.github.io/jeu-de-role-accessible/essais/combats.html |
 | Moteur des combats (règles, sans page, sans son, sans texte) | `essais/combats/moteur/` : `combat.js` (déroulement commun, liste des demandes à l'interface), `systemes/a.js` à `g.js`, `donnees.js` (chiffres du héros et des monstres, équilibrage) |
