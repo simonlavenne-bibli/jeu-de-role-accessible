@@ -15,9 +15,6 @@ import { INFORMATIONS } from './informations.js';
 export var TEXTES = {
   // --- Accueil et menus -------------------------------------------------
   'titre.accueil': 'Legia',
-  // Écran-titre : la devise est aussi écrite dans index.html (un test vérifie qu'ils sont pareils).
-  'intro.devise': 'De l\'Obscurité à la Lumière',
-  'intro.suite': 'Touche l\'écran pour commencer avec la voix du jeu.',
   'titre.entree': 'Réglons le jeu à ta façon',
   'mode.question': 'Comment veux-tu jouer ? Ici, touche une fois un bouton pour l\'entendre, et une deuxième fois pour le choisir. Au clavier, les flèches et la touche Entrée suffisent.',
   'mode.voix': 'Je joue à l\'oreille',
