@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 01/01/2027 | Page d'accueil du jeu : « Commencer avec la voix du jeu » n'est pas plus grand que les autres boutons. |
 | 31/12/2026 | Toutes les fins ont leur illustration, d'après leur texte. |
 | 31/12/2026 | Les écrans « Sous la grille » et « Legia délivrée » ont aussi leur illustration. |
 | 31/12/2026 | Les écrans « Deux portes » et « Le passage est gardé » ont aussi leur illustration. |
