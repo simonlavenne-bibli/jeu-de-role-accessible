@@ -28,6 +28,53 @@ if ('serviceWorker' in navigator) {
 }
 
 // ---------------------------------------------------------------------
+// ÉCRAN-TITRE
+// ---------------------------------------------------------------------
+// Le nom du jeu et la cathédrale, avant la couverture. iPhone refuse le son avant un appui : un appui
+// n'importe où, ou une touche, lance la musique, et la couverture s'ouvre 5 secondes après. Un second appui
+// n'attend pas la fin. Sans aucun appui, la couverture s'ouvre quand même : personne ne reste bloqué ici.
+// Aucune voix : celle du jeu couvrirait un lecteur d'écran.
+var MUSIQUE_DU_TITRE = 5000, SANS_APPUI = 10000, DOUBLE_APPUI = 600;
+var entree = 0;              // instant de l'appui qui a lancé la musique
+var arriveeCouverture = 0;
+var minuteurTitre = setTimeout(ouvrirCouverture, SANS_APPUI);
+
+function entrer() {
+  if (entree) { if (Date.now() - entree > DOUBLE_APPUI) { ouvrirCouverture(); } return; }
+  entree = Date.now();
+  debloquer();
+  if (!reglage('musique')) { ouvrirCouverture(); return; }
+  Musique.jouer();
+  clearTimeout(minuteurTitre);
+  minuteurTitre = setTimeout(ouvrirCouverture, MUSIQUE_DU_TITRE);
+}
+
+function ouvrirCouverture() {
+  clearTimeout(minuteurTitre);
+  Musique.arreter();
+  $('ecran-titre').hidden = true;
+  $('couverture').hidden = false;
+  arriveeCouverture = Date.now();
+  document.removeEventListener('keydown', toucheDuTitre);
+  document.addEventListener('keydown', toucheDeCouverture);
+  window.scrollTo(0, 0);
+  $('titre-couverture').focus({ preventScroll: true });
+}
+function toucheSansEffet(e) {
+  if (e.key === 'Tab' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey) { return true; }
+  return !!document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ');
+}
+function toucheDuTitre(e) {
+  if (toucheSansEffet(e)) { return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.key === 'Escape') { ouvrirCouverture(); } else { entrer(); }
+}
+$('cathedrale').hidden = !reglage('illustrations');
+$('entrer').addEventListener('click', entrer);
+document.addEventListener('keydown', toucheDuTitre);
+
+// ---------------------------------------------------------------------
 // COUVERTURE ET FAÇON DE JOUER
 // ---------------------------------------------------------------------
 // Toucher la couverture ailleurs que sur un bouton, ou presser une touche, vaut « Commencer
@@ -37,6 +84,7 @@ if ('serviceWorker' in navigator) {
 //   'muet'     sans la voix, pour qui l'a coupée la fois d'avant
 //   'refaire'  le parcours de réglages, depuis le début
 function commencer(mode) {
+  if (Date.now() - arriveeCouverture < 400) { return; }   // un double appui sur l'écran-titre ne choisit pas ici
   debloquer();
   $('couverture').hidden = true;
   $('ecran').hidden = false;
@@ -56,8 +104,7 @@ function commencer(mode) {
   if (mode === 'refaire' || !connu || connu === 'lecteur') { parcours(montrerMenu, menu); } else { menu(); }
 }
 function toucheDeCouverture(e) {
-  if (e.key === 'Tab' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey) { return; }
-  if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { return; }
+  if (toucheSansEffet(e)) { return; }
   e.preventDefault();
   e.stopImmediatePropagation();
   commencer('');
@@ -69,7 +116,6 @@ $('refaire').addEventListener('click', function (e) { e.stopPropagation(); comme
 $('refaire').hidden = !dejaRegle();
 $('muet').hidden = !(dejaRegle() && !reglage('jeu-voix') && lire('jeu-mode', '') !== 'lecteur');
 $('couverture').addEventListener('click', function () { commencer(''); });
-document.addEventListener('keydown', toucheDeCouverture);
 
 // ---------------------------------------------------------------------
 // MENUS

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les catacombes de Legia</title>
+<title>Legia</title>
 <meta name="description" content="Un jeu de rôle court, jouable à l'oreille ou à l'écran.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
@@ -43,6 +43,25 @@
   main { --contour: var(--encre); }
   button:focus { outline: 4px dashed var(--contour); outline-offset: 3px; }
   button:active { background: var(--encre); color: var(--fond); }
+  /* ÉCRAN-TITRE : le nom et la cathédrale, rien d'autre. Le bouton, transparent, couvre tout l'écran. */
+  #ecran-titre { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; min-height: calc(100vh - 1rem); min-height: calc(100svh - 1rem); }
+  main:has(#ecran-titre:not([hidden])) { max-width: none; padding: 0.5rem; }
+  #nom-du-jeu { margin: 0; text-align: center; text-transform: uppercase; font: bold min(3.6rem, 17vw)/1 Georgia, "DejaVu Serif", serif; letter-spacing: 0.14em; text-indent: 0.14em; hyphens: none; -webkit-hyphens: none; }
+  #entrer { position: absolute; inset: 0; z-index: 1; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+  #entrer:focus { outline-offset: -4px; }
+  #entrer:focus:not(:focus-visible) { outline: none; }
+  #cathedrale { flex: 1 0 33vh; position: relative; overflow: hidden; background: var(--teinte); isolation: isolate; }
+  #cathedrale.charge { background: var(--fond); }
+  #cathedrale.charge img { visibility: hidden; }
+  #cathedrale img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 0; mix-blend-mode: multiply; }
+  :root[data-couleurs="noir-sur-blanc"] #cathedrale img { filter: invert(1); }
+  /* Écran plus large que haut : la cathédrale à gauche, entière ; le nom à droite. */
+  @media (min-aspect-ratio: 1/1) {
+    #ecran-titre { flex-direction: row-reverse; align-items: center; gap: 1rem; }
+    #nom-du-jeu { flex: 1; font-size: min(5rem, 8vw); }
+    #cathedrale { flex: 0 1 auto; height: calc(100vh - 1rem); height: calc(100svh - 1rem); aspect-ratio: 1200 / 1480; }
+  }
+  #titre-couverture:focus { outline: none; }
   #couverture { min-height: calc(100vh - 2rem); min-height: calc(100dvh - 2rem); display: flex; flex-direction: column; gap: 1rem; }
   /* La même taille que le récit du jeu, et quatre boutons pareils : tout tient sur un iPhone sans défiler. */
   #couverture { font-size: 1.35rem; }
@@ -177,8 +196,15 @@
 </head>
 <body>
 <main>
-<section id="couverture" aria-labelledby="titre-couverture">
-  <h1 id="titre-couverture">Les catacombes de Legia</h1>
+<section id="ecran-titre" aria-labelledby="nom-du-jeu">
+  <!-- « Legia » est écrit en capitales par le style ; l'étiquette évite qu'un lecteur d'écran l'épelle. -->
+  <h1 id="nom-du-jeu" aria-label="Legia">Legia</h1>
+  <div id="cathedrale" class="charge" aria-hidden="true"><img src="images/titre/cathedrale.webp" alt="" onload="this.parentNode.classList.remove('charge')"></div>
+  <button type="button" id="entrer" aria-label="Entrer dans le jeu"></button>
+</section>
+
+<section id="couverture" hidden aria-labelledby="titre-couverture">
+  <h1 id="titre-couverture" tabindex="-1">Legia</h1>
   <p>Un jeu de rôle court, à l'oreille ou à l'écran, qui s'adapte à ta vue. Sur iPhone, coupe le mode silencieux.</p>
   <button type="button" id="lecteur">J'utilise un lecteur d'écran</button>
   <button type="button" id="refaire" hidden>Refaire mes réglages</button>

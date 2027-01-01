@@ -75,7 +75,7 @@ Mis à jour le 1er janvier 2027.
 
 - Profil du testeur (3 décembre, branche `profil-testeur`, à valider par Simon) : au premier « Jouer un combat », deux écrans demandent « Comment vois-tu ? » (je ne vois pas, je vois mal, je vois bien, je préfère ne pas répondre) et « Joues-tu avec un lecteur d'écran ? » (oui, non, je ne sais pas). Réponses gardées sur l'appareil et modifiables dans Réglages. Sans changer le script Google, chaque combat et chaque avis envoyés commencent par « Profil : malvoyant, lecteur d'écran » (colonne « Détail du combat » et commentaire d'avis).
 
-### Le jeu « Les catacombes de Legia » (26 décembre, `jeu/`, à tester par Simon)
+### Le jeu « Legia » (26 décembre, `jeu/`, à tester par Simon)
 
 - Publié sur https://simonlavenne-bibli.github.io/jeu-de-role-accessible/jeu/
 - **Combat « karma et son »** : mélange des systèmes D et C. Avant chaque assaut, la créature fait entendre un son ; la bonne réponse donne 1 point de karma, qui corrige un dé raté. Le héros a 3 points de vie et garde ses blessures d'un lieu à l'autre.
@@ -101,6 +101,13 @@ Mis à jour le 1er janvier 2027.
 - **Vérifié** dans Chrome au format iPhone (390 et 320 points de large) : les quatre parcours, au toucher et au clavier, et 45 écrans de jeu à 250 % sans texte qui dépasse. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 - **Couverture** (1er janvier, branche `accueil-boutons`, à tester par Simon) : les quatre boutons ont la même taille de texte, le même alignement et le même cadre. Le texte passe à la taille du récit, pour que tout tienne sur un iPhone sans défiler. Toucher en dehors des boutons lance toujours la voix.
 - **Suite prévue**, une étape à la fois : bouton « Réglages » pendant la partie et explications dans les réglages ; puis vitesse de la voix.
+
+### Écran-titre (1er janvier, branche `ecran-titre`, à tester par Simon)
+
+- **Demande de Simon** : la cathédrale, le nom « Legia » et rien d'autre, 5 secondes de musique, puis la page d'accueil, sur un écran séparé. Le jeu s'appelle « Legia » partout, au lieu de « Les catacombes de Legia ».
+- **Déroulement** : iPhone refuse le son avant un premier appui. Un appui n'importe où lance donc la musique (`essais/musique.js`), et la page d'accueil s'ouvre 5 secondes après ; un second appui n'attend pas. Sans appui, elle s'ouvre seule après 10 secondes, sans musique. Pour un lecteur d'écran, tout l'écran est un bouton « Entrer dans le jeu ».
+- **Où** : `#ecran-titre` dans `jeu/index.html`, « ÉCRAN-TITRE » dans `jeu/interface/principal.js`, image `jeu/images/titre/cathedrale.webp`. Original dans Canva : MAHfZox_GWA.
+- **Vérifié** dans Chrome : tout tient sans défiler à 390 × 675, 375 × 553, téléphone couché, ordinateur et texte à 250 %. Appui, double appui, clavier, sans appui, sans musique, sans illustrations. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 
 ### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)
 

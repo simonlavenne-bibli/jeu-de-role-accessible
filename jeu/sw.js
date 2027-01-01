@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v14';
+var CACHE = 'jeu-v15';
 var FICHIERS = [
   './',
   './index.html',
@@ -67,6 +67,7 @@ var FICHIERS = [
   './images/squelette/bras.webp',
   './images/squelette/corps.webp',
   './images/squelette/ecu.webp',
+  './images/titre/cathedrale.webp',
   './interface/animation.js',
   './interface/avis.js',
   './interface/bruits.js',
