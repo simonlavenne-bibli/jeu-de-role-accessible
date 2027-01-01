@@ -6,7 +6,7 @@
  *     un joueur crédible : il reconnaît le son trois fois sur quatre, paie avec son karma,
  *     tente sa chance, ne fuit pas et refuse le marché.
  */
-import { nouvellePartie, agir, compter } from '../jeu/moteur/partie.js';
+import { nouvellePartie, agir } from '../jeu/moteur/partie.js';
 import { creerHasard } from '../essais/combats/moteur/hasard.js';
 
 var REPONSES = { bondir: 'esquiver', proteger: 'attaquer', tourner: 'parer' };
@@ -25,9 +25,6 @@ export function jouerPartie(o) {
     else if (p.ecran.signe) { id = h() < (o.ecoute === undefined ? 0.75 : o.ecoute) ? REPONSES[p.ecran.signe] : auHasard(['attaquer', 'esquiver', 'parer']); }
     else if (ids.includes('karma')) { id = 'karma'; }
     else if (ids.includes('chance')) { id = 'chance'; }
-    // Deux traces pour libérer Isaure, puis des preuves.
-    else if (ids.includes('piste-trace') && compter(p, 'trace') < 2) { id = 'piste-trace'; }
-    else if (ids.includes('piste-preuve')) { id = 'piste-preuve'; }
     else if (ids.includes('refuser')) { id = 'refuser'; }
     // Un bouclier neuf si l'ancien va céder, sinon l'amulette.
     else if (ids.includes('amulette')) { id = p.heros.bouclier <= 1 ? 'bouclier-neuf' : 'amulette'; }

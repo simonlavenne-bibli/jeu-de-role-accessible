@@ -91,18 +91,19 @@ test('les compagnons : libérés avant le démon selon les traces, ils l\'affaib
   [0, 1, 2, 3].forEach(function (n) { assert.ok(vus[n] > 0, n + ' compagnon(s)'); });
 });
 
-test('la piste : le joueur trouve ce qu\'il a choisi de chercher', function () {
-  var vus = 0;
+test('la fouille : un dé décide, et le hasard donne une preuve ou une trace', function () {
+  var vus = { preuve: 0, trace: 0, rien: 0 };
+  assert.match(texte('choix.fouiller'), /Il faut 3 ou plus/);
   parties.forEach(function (r) {
-    r.actions.forEach(function (a, i) {
-      if (a.indexOf('piste-') !== 0) { return; }
-      var famille = a.slice(6), avant = r.parties[i], apres = r.parties[i + 1];
-      assert.equal(compter(apres, famille), compter(avant, famille) + 1);
-      assert.equal(apres.infos.length, avant.infos.length + 1);
-      vus += 1;
+    r.parties.forEach(function (p, i) {
+      if (!i) { return; }
+      var avant = r.parties[i - 1], L = p.ecran.lignes, neuves = p.infos.slice(avant.infos.length);
+      if (avant.etape === 'fouille') { assert.equal(L.includes('fouille.trouve'), p.ecran.des[0] >= 3); }
+      if (L.includes('fouille.rien')) { assert.equal(neuves.length, 0); vus.rien += 1; }
+      if (L.includes('fouille.trouve')) { assert.equal(neuves.length, 1); vus[INFORMATIONS[neuves[0]].famille] += 1; }
     });
   });
-  assert.ok(vus > 100);
+  assert.ok(vus.preuve > 100 && vus.trace > 100 && vus.rien > 20, JSON.stringify(vus));
 });
 
 test('une partie enregistrée puis reprise continue à l\'identique', function () {
