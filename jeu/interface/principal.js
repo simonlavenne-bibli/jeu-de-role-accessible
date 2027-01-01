@@ -124,7 +124,7 @@ $('couverture').addEventListener('click', function () { commencer(''); });
 function miseEnScene(oui, lieu) {
   $('ecran').classList.toggle('scene', oui);
   $('ecran').classList.toggle('lieu', !!lieu);
-  $('ecran').classList.remove('sans-image', 'portes');
+  $('ecran').classList.remove('sans-image', 'portes', 'large');
   $('ecran').parentNode.classList.toggle('en-scene', oui);
 }
 
@@ -301,6 +301,8 @@ var FINS_ILLUSTREES = {
 };
 // Sous la grille : la messe, puis l'arrestation une fois les preuves glissées.
 var GRILLE = 'titre.arrestation', DESSIN_GRILLE = 'images/lieux/grille.webp', DESSIN_ARRESTATION = 'images/lieux/arrestation.webp';
+// Les dessins en 16/9 ; tous les autres sont en 4/3. Le cadre en prend la forme sur tablette et ordinateur.
+var DESSINS_LARGES = /^images\/(fins\/|lieux\/(passage-garde|grille|arrestation)\.)/;
 // Dans un lieu, son dessin, champ « image » de sa fiche. Une action réussie peut en montrer un autre
 // (le cierge allumé). Sans dessin, ou ailleurs que dans un lieu : le décor des catacombes.
 function decorDuLieu() {
@@ -328,6 +330,7 @@ function image(evenements) {
     $('cadre').classList.toggle('charge', !$('illustration').complete || !$('illustration').naturalWidth);
     miseEnScene(true, !fuite);   // même hauteur d'image avant et après la fuite : le dé ne bouge pas
     $('ecran').classList.toggle('portes', partie.ecran.titre in CHOIX_DE_PORTE || partie.ecran.titre in FINS_ILLUSTREES);
+    $('ecran').classList.toggle('large', DESSINS_LARGES.test(dessin));
     evenements.forEach(function (ev) { if (VIBRATIONS[ev.nom]) { vibrer(VIBRATIONS[ev.nom]); } });
     return { retard: 0 };
   }
