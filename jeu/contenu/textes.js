@@ -62,6 +62,11 @@ export var TEXTES = {
   'choix.amulette': 'Prendre l\'amulette',
   'choix.lancer': 'Lancer le dé',
   'choix.refuser': 'Refuser, et te battre',
+  'choix.refuser.voix': 'Refuser à voix haute, et te battre',
+  'choix.faiblesse': 'Exploiter une faiblesse',
+  'choix.faiblesse-flamme': 'Brandir ta torche : sa prochaine attaque rate.',
+  'choix.faiblesse-nom': 'Dire son nom : ton prochain coup touche.',
+  'choix.faiblesse-cloche': 'Faire sonner les cloches : il devient plus facile à toucher.',
   'choix.marche': 'Accepter son marché',
   'choix.piste-preuve': 'Une preuve contre le frère hospitalier',
   'choix.piste-trace': 'Une trace de tes compagnons',
@@ -104,7 +109,6 @@ export var TEXTES = {
   'effet.karma.1': 'Tu gagnes 1 point de karma.',
   'effet.karma.2': 'Tu gagnes 2 points de karma.',
   'effet.chance.1': 'Tu gagnes 1 dé de chance.',
-  'famille.faiblesse': 'C\'est une faiblesse du démon.',
   'info.deja': 'Tu le savais déjà, mais cette confirmation te donne du courage.',
 
   // --- La piste et les compagnons ------------------------------------------
@@ -194,12 +198,30 @@ export var TEXTES = {
   'apprendre.proteger': 'Un son sourd : elle se protège. Attaque.',
   'apprendre.tourner': 'Un raclement : elle cherche une faille. Pare.',
 
+  // --- Les faiblesses du démon ---------------------------------------------
+  // usage : en la découvrant. coup et suite : quand on s'en sert.
+  'titre.faiblesse': 'Ses faiblesses',
+  'faiblesse.question': 'Chacune sert une seule fois, sans perdre ton tour.',
+  'faiblesse-flamme.usage': 'C\'est une faiblesse du démon. Il ne rate jamais son coup, sauf si tu brandis ta torche.',
+  'faiblesse-flamme.coup': 'Tu brandis ta torche devant ses yeux. La flamme claire l\'aveugle, et il hurle.',
+  'faiblesse-flamme.suite': 'Il ratera sa prochaine attaque.',
+  'faiblesse-flamme.aveugle': 'Aveuglé, il frappe au hasard.',
+  'faiblesse-nom.usage': 'C\'est une faiblesse du démon. Face à lui, tu pourras dire son nom.',
+  'faiblesse-nom.coup': 'Tu dis le nom gravé sur l\'autel. Le démon se fige, le temps d\'un souffle.',
+  'faiblesse-nom.suite': 'Ton prochain coup le touchera à coup sûr.',
+  'faiblesse-nom.obeit': 'Mais il obéit encore à son nom, et ne peut rien éviter.',
+  'faiblesse-cloche.usage': 'C\'est une faiblesse du démon. Face à lui, tu pourras faire sonner les cloches.',
+  'faiblesse-cloche.coup': 'Tu frappes une colonne de toutes tes forces. La pierre vibre jusqu\'à la tour, et les cloches répondent.',
+  'faiblesse-cloche.suite': 'Le démon recule et baisse sa garde, jusqu\'à la fin du combat.',
+  'faiblesse-refus.usage': 'C\'est une faiblesse du démon. S\'il te propose un marché, refuse : ce refus le blessera.',
+
   // --- Règles -----------------------------------------------------------
   'regle.1': 'Avant chaque assaut, la créature fait entendre un son. Choisis la bonne réponse : tu gagnes 1 point de karma. Avec une mauvaise réponse, elle te surprend, et son attaque part à coup sûr.',
   'regle.2': 'Ensuite, un seul dé décide si tu touches. S\'il te manque un ou plusieurs points, ton karma peut les payer.',
   'regle.3': 'Puis la créature attaque. Ton bouclier l\'arrête sur 4 ou plus, mais il se brise au troisième coup arrêté. Sans bouclier, il faut un 6. Là aussi, le karma peut corriger le dé.',
   'regle.4': 'Contre un coup mortel, une fuite ratée ou un piège, il te reste tes dés de chance.',
   'regle.5': 'Si tu n\'as plus de points de vie, la partie est finie. Tes blessures ne guérissent que dans certains lieux.',
+  'regle.6': 'Si tu découvres une faiblesse du démon, tu pourras t\'en servir une fois contre lui, sans perdre ton tour.',
 
   // --- Antichambre et fins ----------------------------------------------
   'titre.antichambre': 'L\'antichambre',
@@ -209,7 +231,9 @@ export var TEXTES = {
   'antichambre.2.arret': 'Une voix te parle, sans bouche et sans écho. « Tu m\'as pris mon serviteur. Je peux te rendre tes amis. Il suffit que tu m\'en trouves un autre. »',
   'antichambre.2.amis.arret': 'Une voix vous parle, sans bouche et sans écho. « Vous m\'avez pris mon serviteur. Je peux vous laisser remonter, tous les quatre. Il suffit que vous m\'en trouviez un autre. »',
   'antichambre.refus': '« Non. » Le mot résonne sous la voûte.',
-  'antichambre.faiblesses': 'Tu te souviens de ce que tu as appris sur le démon. Ton karma grandit.',
+  'antichambre.conseil': 'Tu te souviens : un refus dit à voix haute lui brûle la peau.',
+  'antichambre.brulure': 'Le démon hurle. Ton refus lui brûle la peau : il aura 1 point de vie en moins.',
+  'antichambre.faiblesses': 'Tu connais ses faiblesses. Pendant le combat, tu pourras les exploiter.',
   'titre.fin.sans-preuve': 'Sans preuve',
   'fin.sans-preuve.1': 'Le démon n\'est plus que cendres. Tu remontes vers le jour, et personne ne marche à côté de toi.',
   'fin.sans-preuve.2': 'Le mayeur t\'écoute sans te regarder. « Je ne vous connais pas », dit-il. À l\'hospice, le frère hospitalier accueille déjà d\'autres pauvres.',

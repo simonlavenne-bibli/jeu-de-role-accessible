@@ -179,7 +179,7 @@ function regles(retour, creature) {
   var id = creature || 'squelette';
   montrerMenu({ titre: 'titre.regles',
     lignes: ['regle.1', { signe: 'bondir', creature: id }, 'apprendre.bondir', { signe: 'proteger', creature: id }, 'apprendre.proteger',
-      { signe: 'tourner', creature: id }, 'apprendre.tourner', 'regle.2', 'regle.3', 'regle.4', 'regle.5'],
+      { signe: 'tourner', creature: id }, 'apprendre.tourner', 'regle.2', 'regle.3', 'regle.4', 'regle.5', 'regle.6'],
     choix: [{ texte: retour === menu ? 'choix.menu' : 'choix.continuer', agir: retour }] });
 }
 
@@ -253,7 +253,7 @@ function choisir(id) {
 
 // PHASES : l'animation qui correspond à chaque événement, et le moment du choc (en secondes).
 var PHASES = { arrivee: ['arrivee', 0], touche: ['touche', 0.3], recu: ['recu', 0.55], parade: ['parade', 0.55], brise: ['brise', 0.55], evite: ['evite', 0.55], rate: ['rate', 0.3], mort: ['mort', 0.3], 'mort-heros': ['recu', 0.55] };
-var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30], signal: [40, 200, 40, 200, 40, 600, 40, 200, 40], liberation: [80, 60, 40, 40, 120], arrestation: [60, 80, 60, 80, 200] };
+var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30], brulure: [100, 50, 200], 'faiblesse-flamme': [200], 'faiblesse-nom': [300], 'faiblesse-cloche': [80, 400, 80, 400, 80], signal: [40, 200, 40, 200, 40, 600, 40, 200, 40], liberation: [80, 60, 40, 40, 120], arrestation: [60, 80, 60, 80, 200] };
 
 function jouer(sansDes) {
   dernierEcran = function () { jouer(true); };

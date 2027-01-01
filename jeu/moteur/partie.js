@@ -166,7 +166,7 @@ function apprendre(c, id) {
   c.evenement('decouverte');
   // Une trace ou une preuve dit aussi ce qui manque pour atteindre le seuil.
   var famille = INFORMATIONS[id].famille;
-  c.dire('info.' + id, famille === 'faiblesse' ? 'famille.faiblesse' : famille + '.compte.' + compter(c.p, famille));
+  c.dire('info.' + id, famille === 'faiblesse' ? id + '.usage' : famille + '.compte.' + compter(c.p, famille));
 }
 
 // ---------------------------------------------------------------------
@@ -316,14 +316,18 @@ function antichambre(c) {
   c.dire('antichambre.1');
   // Le démon ne demande plus de se taire si tout Legia sait déjà : il veut un nouveau serviteur.
   c.dire('antichambre.2' + (nombreLiberes(c.p) ? '.amis' : '') + (preuvesSuffisantes(c.p) ? '.arret' : ''));
-  c.proposer([['refuser', 'choix.refuser'], ['marche', 'choix.marche']]);
+  // Qui connaît le pouvoir du refus sait, ici même, à quoi il sert.
+  if (connaitLeRefus(c.p)) { c.dire('antichambre.conseil'); }
+  c.proposer([['refuser', connaitLeRefus(c.p) ? 'choix.refuser.voix' : 'choix.refuser'], ['marche', 'choix.marche']]);
 }
 
+function connaitLeRefus(p) { return p.infos.indexOf('faiblesse-refus') >= 0; }
+
 function refuser(c) {
-  var n = compter(c.p, 'faiblesse');
   c.titre('titre.antichambre');
   c.dire('antichambre.refus');
-  if (n) { c.dire('antichambre.faiblesses'); c.karma(Math.min(n, KARMA_MAX - c.h.karma)); c.dire('heros.karma.' + c.h.karma); }
+  if (connaitLeRefus(c.p)) { c.evenement('brulure'); c.dire('antichambre.brulure'); }
+  if (combat.coupsPossibles(c.p).length) { c.dire('antichambre.faiblesses'); }
   c.continuer('demon');
 }
 
@@ -367,7 +371,7 @@ export function agir(avant, choix) {
     case 'porte': entrer(c, choisie(p, choix)); break;
     case 'lieu': tenter(c, choix); break;
     case 'gardien': combat.commencer(c, choisie(p, choix)); p.etape = 'combat'; break;
-    case 'demon': combat.commencer(c, BOSS, { amis: nombreLiberes(p), arrestation: preuvesSuffisantes(p) }); p.etape = 'combat'; break;
+    case 'demon': combat.commencer(c, BOSS, { amis: nombreLiberes(p), arrestation: preuvesSuffisantes(p), refus: connaitLeRefus(p) }); p.etape = 'combat'; break;
     case 'combat': combat.agir(c, choix); apresCombat(c); break;
     case 'rattrapage': rattrapage(c, choix); apresCombat(c); break;
     case 'objet': objet(c); break;
