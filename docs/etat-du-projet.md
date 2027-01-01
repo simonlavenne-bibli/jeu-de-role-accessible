@@ -102,12 +102,12 @@ Mis à jour le 1er janvier 2027.
 - **Couverture** (1er janvier, branche `accueil-boutons`, en ligne) : les quatre boutons ont la même taille de texte, le même alignement et le même cadre. Le texte passe à la taille du récit, pour que tout tienne sur un iPhone sans défiler. Toucher en dehors des boutons lance toujours la voix. La phrase sur le mode silencieux de l'iPhone est enlevée (branche `accueil-sans-mode-silencieux`).
 - **Suite prévue**, une étape à la fois : bouton « Réglages » pendant la partie et explications dans les réglages ; puis vitesse de la voix.
 
-### Écran-titre (1er janvier, branche `ecran-titre`, à tester par Simon)
+### Écran-titre (en ligne depuis le 1er janvier ; bouton sur la branche `bouton-demarrer`, à tester par Simon)
 
-- **Demande de Simon** : la cathédrale, le nom « Legia » et rien d'autre, 5 secondes de musique, puis la page d'accueil, sur un écran séparé. Le jeu s'appelle « Legia » partout, au lieu de « Les catacombes de Legia ».
-- **Déroulement** : iPhone refuse le son avant un premier appui. Un appui n'importe où lance donc la musique (`essais/musique.js`), et la page d'accueil s'ouvre 5 secondes après ; un second appui n'attend pas. Sans appui, elle s'ouvre seule après 10 secondes, sans musique. Pour un lecteur d'écran, tout l'écran est un bouton « Entrer dans le jeu ».
+- **Demande de Simon** : la cathédrale, le nom « Legia », un bouton « Touchez l'écran pour démarrer », 5 secondes de musique, puis la page d'accueil, sur un écran séparé. Le jeu s'appelle « Legia » partout, au lieu de « Les catacombes de Legia ».
+- **Déroulement** : iPhone refuse le son avant un premier appui. Le bouton, ou un appui n'importe où, lance donc la musique (`essais/musique.js`), et la page d'accueil s'ouvre 5 secondes après ; un second appui n'attend pas. Sans appui, l'écran attend : l'ouverture automatique après 10 secondes a été retirée, car le bouton dit quoi faire.
 - **Où** : `#ecran-titre` dans `jeu/index.html`, « ÉCRAN-TITRE » dans `jeu/interface/principal.js`, image `jeu/images/titre/cathedrale.webp`. Original dans Canva : MAHfZox_GWA.
-- **Vérifié** dans Chrome : tout tient sans défiler à 390 × 675, 375 × 553, téléphone couché, ordinateur et texte à 250 %. Appui, double appui, clavier, sans appui, sans musique, sans illustrations. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
+- **Vérifié** dans Chrome : tout tient sans défiler à 390 × 675, 375 × 553, téléphone couché, ordinateur et texte à 250 %. Bouton, appui ailleurs, double appui, clavier, sans appui, sans musique, sans illustrations. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
 
 ### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)
 

@@ -4,8 +4,9 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 01/01/2027 | Écran-titre : un bouton visible « Touchez l'écran pour démarrer ». |
 | 01/01/2027 | Page d'accueil du jeu : sans la phrase sur le mode silencieux de l'iPhone. |
-| 01/01/2027 | Écran-titre avant la page d'accueil, sur un écran séparé : la cathédrale dessinée, le nom « Legia » pour seul texte et 5 secondes de musique, puis la page d'accueil. |
+| 01/01/2027 | Écran-titre avant la page d'accueil, sur un écran séparé : la cathédrale dessinée, le nom « Legia » et 5 secondes de musique, puis la page d'accueil. |
 | 01/01/2027 | Le jeu s'appelle « Legia ». |
 | 01/01/2027 | Page d'accueil du jeu : « Commencer avec la voix du jeu » n'est pas plus grand que les autres boutons. |
 | 31/12/2026 | Toutes les fins ont leur illustration, d'après leur texte. |
