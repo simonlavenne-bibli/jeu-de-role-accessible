@@ -9,6 +9,9 @@
  */
 var CACHE = 'combats-v4';
 var FICHIERS = [
+  '../polices/polices.css',
+  '../polices/luciole.woff2',
+  '../polices/luciole-grasse.woff2',
   './combats.html',
   './des.html',
   './manifest.webmanifest',

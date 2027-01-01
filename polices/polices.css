@@ -1,0 +1,6 @@
+/* Les polices du jeu, servies par le site : les mêmes sur tous les appareils, même hors ligne.
+   Luciole, conçue pour les personnes malvoyantes, pour tous les textes ; Manufacturing Consent, gothique,
+   pour le seul nom « Legia » de l'écran-titre. Auteurs et licences : docs/polices.md. */
+@font-face { font-family: Luciole; font-weight: 400; font-display: swap; src: url(luciole.woff2) format("woff2"); }
+@font-face { font-family: Luciole; font-weight: 700; font-display: swap; src: url(luciole-grasse.woff2) format("woff2"); }
+@font-face { font-family: "Manufacturing Consent"; font-weight: 400; font-display: swap; src: url(manufacturing-consent.woff2) format("woff2"); }

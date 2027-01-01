@@ -11,6 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Combats">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
+<link rel="preload" href="../polices/luciole.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/luciole-grasse.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../polices/polices.css">
 <script>
   // Panneau de diagnostic : les erreurs sont notées dès le chargement, pour les retrouver sur iPhone.
   window.__erreurs = [];
@@ -44,7 +47,7 @@
     margin: 0;
     background: var(--fond);
     color: var(--encre);
-    font-family: Verdana, "DejaVu Sans", system-ui, sans-serif;
+    font-family: Luciole, Verdana, "DejaVu Sans", system-ui, sans-serif;
     font-size: 1.2rem;
     line-height: 1.5;
   }
