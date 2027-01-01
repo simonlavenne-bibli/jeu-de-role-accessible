@@ -199,7 +199,8 @@ function objet(c) {
     c.evenement('bienfait');
     c.dire('objet.epee');
     h.epee = true;
-    if (avantLeSecondLieu(c.p)) { c.continuer('acte-suivant'); } else { c.titre('titre.fouille'); fouille(c, 'acte-suivant'); }
+    c.titre('titre.fouille');
+    fouille(c, 'acte-suivant');
     return;
   }
   if (h.amulette) {
@@ -223,7 +224,7 @@ function prendre(c, choix) {
 }
 
 // ---------------------------------------------------------------------
-// LA FOUILLE, dans chaque lieu et après chaque gardien
+// LA FOUILLE, dans chaque lieu et après chaque combat gagné, sauf le démon
 // ---------------------------------------------------------------------
 // Un dé décide si le héros trouve quelque chose, et le hasard décide quoi : une preuve, une trace
 // de ses compagnons, ou les dés de feu d'Isaure, qui rendent les fouilles suivantes plus faciles.

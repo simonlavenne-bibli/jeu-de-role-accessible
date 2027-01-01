@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 01/01/2027 | Une fouille après chaque combat gagné. Pas dans les autres pièces, sauf si les chances de trouver les preuves deviennent trop basses : mesurées trop basses, ces fouilles restent. |
 | 01/01/2027 | Chaque pièce visitée se fouille : 3 chances sur 6 de trouver un indice, 4 sur 6 avec les dés de feu d'Isaure, un objet à trouver, qui lui permettaient de voir l'avenir dans les flammes. L'arrestation reste à trois preuves. |
 | 01/01/2027 | Plus de mystère et de hasard : après un gardien, le joueur ne choisit plus entre une preuve et une trace. Il fouille la pièce ; si la fouille réussit, il trouve un des indices, au hasard. Remplace le choix de la piste du 31/12/2026. |
 | 01/01/2027 | Les quatre faiblesses du démon s'exploitent contre lui, une seule fois chacune : la torche, son nom, les cloches et le refus. Elles remplacent le karma qu'elles donnaient. |
