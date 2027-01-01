@@ -13,7 +13,7 @@ export var TRACES_UTILES = 2;
 export var INFORMATIONS = {
   'preuve-medailles': { famille: 'preuve', titre: 'Les médailles du puits', texte: 'Des dizaines de médailles de pèlerins, arrachées. On en donne une à chaque pauvre qui dort à l\'hospice.' },
   'preuve-registre': { famille: 'preuve', titre: 'Le registre de l\'hospice', texte: 'Un registre. Des noms rayés, et en face de chacun, une guérison accordée à quelqu\'un de riche.' },
-  'preuve-aveu': { famille: 'preuve', titre: 'Le témoignage du jeune frère', texte: 'Un témoin. Il a vu le frère hospitalier conduire des dormeurs vers les catacombes, une lanterne à la main.' },
+  'preuve-aveu': { famille: 'preuve', titre: 'Le témoignage du jeune frère', texte: 'Un témoignage. Quelqu\'un a vu le frère hospitalier conduire des dormeurs vers les catacombes, une lanterne à la main.' },
   'preuve-or': { famille: 'preuve', titre: 'Les reçus scellés', texte: 'Des reçus portant le sceau du frère hospitalier. Il a vendu chaque miracle, avec la date et le prix.' },
   'trace-gilles': { famille: 'trace', titre: 'Les crochets de Gilles', texte: 'La trousse de Gilles, avec tous ses crochets. Il ne l\'aurait jamais laissée. Il l\'a cachée pour toi.' },
   'trace-isaure': { famille: 'trace', titre: 'La torche d\'Isaure', texte: 'La torche d\'Isaure, éteinte depuis une heure à peine. Quelqu\'un a donc survécu à l\'éboulement.' },

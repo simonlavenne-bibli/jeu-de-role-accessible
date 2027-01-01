@@ -221,9 +221,20 @@ Mis à jour le 1er janvier 2027.
 - **Difficulté** : 54 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (59 % avant). La victoire complète devient plus rare : 24 % des parties d'un robot qui cherche les indices dans les lieux (43 % avant).
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 664, 15 écrans avec et sans la voix, sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver. Une partie enregistrée juste sur l'écran « Ta piste » ne se reprend pas.
 
+### Fouiller chaque pièce, et les dés de feu d'Isaure (branche `fouille-partout`, à tester par Simon après la fusion)
+
+- **Demande de Simon** : une fouille dans chaque pièce visitée, et un objet à trouver, les dés de feu d'Isaure, qui rendent les fouilles plus faciles.
+- **Fouille** : après l'action choisie dans chacun des quatre lieux, et toujours après chaque gardien. 4 ou plus au dé (`SEUIL_FOUILLE`), 3 ou plus avec les dés de feu (`SEUIL_FOUILLE_DES`). Ni karma ni dé de chance : le hasard seul décide, sinon la réussite dépassait de loin 3 et 4 chances sur 6.
+- **Dés de feu** : une fouille réussie sur trois les donne (`CHANCE_DES_DE_FEU`), à la place d'un indice ; le héros fouille alors la même pièce une seconde fois, avec eux. Bruit, vibration et ligne dans « Où j'en suis ».
+- **Démon** : 7 points de vie au lieu de 6, pour compenser les indices plus nombreux. Avec 6, le robot gagnait 68 % de ses parties.
+- **Difficulté** : 57 % de parties gagnées par le robot en reconnaissant trois sons sur quatre, 68 % avec tous, 19 % au hasard. Victoire complète : 44 % des parties d'un robot qui cherche les indices, 23 % s'il agit au hasard dans les lieux. Il trouve les dés de feu dans 7 parties terminées sur 10.
+- **Textes ajustés** : le témoignage du jeune frère peut se trouver ailleurs que dans sa cellule.
+- **Vérifié** : `npm test` ; dans Chrome à 390 × 664, 69 écrans avec et sans la voix, sans défiler à la taille normale ; le bruit des dés de feu est bien joué. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et le bruit à l'oreille.
+
 ## En cours
 
-- Test par Simon de la fouille au dé.
+- Test par Simon de la fouille dans chaque pièce et des dés de feu.
+
 
 - Test par Simon des faiblesses du démon.
 

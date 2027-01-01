@@ -37,7 +37,7 @@ export default [
     choix: [
       { id: 'forcer', texte: 'Forcer la grille. Il faut 4 ou plus au dé.', epreuve: 4,
         reussite: { texte: 'La grille cède. Le jeune frère te serre les mains, puis il parle.', effets: ['info:preuve-aveu'] },
-        echec: { texte: 'La grille tient bon. Des pas approchent, il te fait signe de partir.', effets: [] } },
+        echec: { texte: 'La grille tient bon. Des pas approchent, puis s\'éloignent.', effets: [] } },
       { id: 'crochets', si: 'trace-gilles', texte: 'Utiliser les crochets de Gilles.',
         reussite: { texte: 'La serrure s\'ouvre sans un bruit. Gilles serait fier. Le jeune frère parle sans reprendre son souffle.', effets: ['info:preuve-aveu', 'karma:1'] } },
       { id: 'pain', texte: 'Partager ton pain avec lui.',

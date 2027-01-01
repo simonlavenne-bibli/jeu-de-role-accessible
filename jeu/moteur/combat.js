@@ -22,7 +22,7 @@ export var INTENTIONS = Object.keys(REPONSES);
 var SEUIL_BOUCLIER = 4, SEUIL_SANS_BOUCLIER = 6;
 var MALUS_MAINS = 1;       // à mains nues : ce qu'il faut de plus au dé pour toucher
 var VIE_AFFAIBLIE = 1;     // et ce que la créature a de points de vie en moins (pas le démon)
-var VIE_PAR_AMI = 1, VIE_ARRESTATION = 2;   // ce que chaque aide enlève au démon, qui a 6 points de vie
+var VIE_PAR_AMI = 1, VIE_ARRESTATION = 2;   // ce que chaque aide enlève au démon, qui a 7 points de vie
 var VIE_REFUS = 1;         // et le refus dit à voix haute, quand on connaît cette faiblesse
 var BONUS_CLOCHE = 1;      // les cloches : ce qu'il faut de moins au dé pour le toucher, jusqu'à la fin
 

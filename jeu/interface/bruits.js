@@ -101,6 +101,12 @@ var RECETTES = {
     for (var i = 0; i < 10; i += 1) { s.clic(t + i * 0.09, s.entre(2500, 5000), 0.3); }
   },
   choc: function (t, s) { s.sourd(t, 0.45); },
+  // Deux dés roulent sur la pierre, puis une flamme s'élève.
+  'des-de-feu': function (t, s) {
+    [0, 0.09, 0.2, 0.27, 0.38, 0.5].forEach(function (d) { s.clic(t + d, s.entre(1800, 2800), 1); });
+    s.souffle(t + 0.5, { type: 'bandpass', f1: 300, f2: 1500, q: 0.8, duree: 1.1, volume: 0.9, attaque: 0.35 });
+    [392, 523, 659].forEach(function (f, i) { s.note(t + 0.8 + i * 0.14, { type: 'triangle', f1: f, f2: f, duree: 0.7, volume: 0.2 }); });
+  },
   decouverte: function (t, s) { [523, 784, 1047].forEach(function (f, i) { s.note(t + i * 0.11, { type: 'triangle', f1: f, f2: f, duree: 0.4, volume: 0.14 }); }); },
   bienfait: function (t, s) { [659, 880].forEach(function (f, i) { s.note(t + i * 0.1, { type: 'sine', f1: f, f2: f, duree: 0.45, volume: 0.16 }); }); },
   antichambre: function (t, s) {
@@ -187,6 +193,7 @@ export function jouerEvenement(e, retard) {
     case 'faiblesse-flamme': case 'faiblesse-nom': Sons.jouer(e.nom); Sons.jouer('rage', cri, { fureur: 0.8, delai: 1.2 }); return 2200;
     case 'faiblesse-cloche': Sons.jouer(e.nom); return 2600;
     case 'brulure': Sons.jouer('brulure'); Sons.jouer('rage', CREATURES.demon.cri, { fureur: 0.8, delai: 0.7 }); return 1900;
+    case 'des-de-feu': Sons.jouer('des-de-feu'); return 1900;
     case 'messe': Sons.jouer('messe'); return 2200;
     case 'arrestation': Sons.jouer('arrestation'); return 2400;
     case 'defaite': Sons.jouer('defaite'); return 2600;
