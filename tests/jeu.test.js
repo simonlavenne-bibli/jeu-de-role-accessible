@@ -115,6 +115,21 @@ test('la fouille : un dé décide, le hasard donne une preuve, une trace ou les 
   Object.keys(vus).forEach(function (k) { assert.ok(vus[k] > 100, JSON.stringify(vus)); });
 });
 
+test('chaque combat gagné, sauf le démon, est suivi d\'une fouille, tant qu\'il reste un indice à trouver', function () {
+  var vues = [0, 0, 0];
+  parties.forEach(function (r) {
+    r.parties.forEach(function (p, i) {
+      if (p.etape !== 'objet') { return; }
+      var q = r.parties[i + 1];
+      if (q && q.etape === 'choisir-objet') { q = r.parties[i + 2]; }
+      if (!q) { return; }
+      assert.equal(q.etape, compter(q, 'preuve') + compter(q, 'trace') < 8 ? 'fouille' : 'acte-suivant');
+      vues[p.rencontres.length - 1] += 1;
+    });
+  });
+  vues.forEach(function (n) { assert.ok(n > 100, vues.join()); });
+});
+
 test('chaque lieu visité se fouille, tant qu\'il reste un indice à trouver', function () {
   parties.forEach(function (r) {
     r.parties.forEach(function (p, i) {

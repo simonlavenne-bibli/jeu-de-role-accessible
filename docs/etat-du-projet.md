@@ -221,7 +221,7 @@ Mis à jour le 1er janvier 2027.
 - **Difficulté** : 54 % de parties gagnées par le robot en reconnaissant trois sons sur quatre (59 % avant). La victoire complète devient plus rare : 24 % des parties d'un robot qui cherche les indices dans les lieux (43 % avant).
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 664, 15 écrans avec et sans la voix, sans défiler à la taille normale. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver. Une partie enregistrée juste sur l'écran « Ta piste » ne se reprend pas.
 
-### Fouiller chaque pièce, et les dés de feu d'Isaure (branche `fouille-partout`, à tester par Simon après la fusion)
+### Fouiller chaque pièce, et les dés de feu d'Isaure (en ligne depuis le 1er janvier, à tester par Simon)
 
 - **Demande de Simon** : une fouille dans chaque pièce visitée, et un objet à trouver, les dés de feu d'Isaure, qui rendent les fouilles plus faciles.
 - **Fouille** : après l'action choisie dans chacun des quatre lieux, et toujours après chaque gardien. 4 ou plus au dé (`SEUIL_FOUILLE`), 3 ou plus avec les dés de feu (`SEUIL_FOUILLE_DES`). Ni karma ni dé de chance : le hasard seul décide, sinon la réussite dépassait de loin 3 et 4 chances sur 6.
@@ -230,6 +230,13 @@ Mis à jour le 1er janvier 2027.
 - **Difficulté** : 57 % de parties gagnées par le robot en reconnaissant trois sons sur quatre, 68 % avec tous, 19 % au hasard. Victoire complète : 44 % des parties d'un robot qui cherche les indices, 23 % s'il agit au hasard dans les lieux. Il trouve les dés de feu dans 7 parties terminées sur 10.
 - **Textes ajustés** : le témoignage du jeune frère peut se trouver ailleurs que dans sa cellule.
 - **Vérifié** : `npm test` ; dans Chrome à 390 × 664, 69 écrans avec et sans la voix, sans défiler à la taille normale ; le bruit des dés de feu est bien joué. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et le bruit à l'oreille.
+
+### Une fouille après chaque combat (branche `fouille-apres-combat`, à tester par Simon après la fusion)
+
+- **Demande de Simon** : une fouille après chaque combat, et pas dans les autres pièces, sauf si les chances de trouver les preuves sont trop basses.
+- **Mesuré** sans les fouilles des lieux : un joueur qui cherche les indices arrive au démon avec trois preuves dans 37 % des cas (71 % avant), et obtient la victoire complète dans 15 % de ses parties (45 % avant). Trop bas : les fouilles des lieux restent.
+- **Ajouté** : la fouille après le premier combat, à mains nues, la seule qui manquait.
+- **Résultat** : 79 % d'arrestations et 52 % de victoires complètes pour ce joueur ; environ 6 parties gagnées sur 10.
 
 ## En cours
 
