@@ -93,19 +93,35 @@ test('les compagnons : libérés avant le démon selon les traces, ils l\'affaib
   [0, 1, 2, 3].forEach(function (n) { assert.ok(vus[n] > 0, n + ' compagnon(s)'); });
 });
 
-test('la fouille : un dé décide, et le hasard donne une preuve ou une trace', function () {
-  var vus = { preuve: 0, trace: 0, rien: 0 };
-  assert.match(texte('choix.fouiller'), /Il faut 3 ou plus/);
+test('la fouille : un dé décide, le hasard donne une preuve, une trace ou les dés de feu', function () {
+  var vus = { preuve: 0, trace: 0, rien: 0, des: 0, lieu: 0, gardien: 0 };
+  [3, 4].forEach(function (n) { assert.ok(texte('choix.fouiller.' + n).includes('Il faut ' + n + ' ou plus')); });
   parties.forEach(function (r) {
     r.parties.forEach(function (p, i) {
       if (!i) { return; }
       var avant = r.parties[i - 1], L = p.ecran.lignes, neuves = p.infos.slice(avant.infos.length);
-      if (avant.etape === 'fouille') { assert.equal(L.includes('fouille.trouve'), p.ecran.des[0] >= 3); }
+      var trouve = L.includes('fouille.trouve'), des = L.includes('des-de-feu.trouves'), seuil = avant.heros.desDeFeu ? 3 : 4;
+      if (avant.etape === 'fouille') {
+        assert.equal(avant.ecran.choix[0].texte, 'choix.fouiller.' + seuil);
+        assert.equal(trouve || des, p.ecran.des[0] >= seuil);
+        vus[avant.suite === 'portes' ? 'lieu' : 'gardien'] += 1;
+      }
       if (L.includes('fouille.rien')) { assert.equal(neuves.length, 0); vus.rien += 1; }
-      if (L.includes('fouille.trouve')) { assert.equal(neuves.length, 1); vus[INFORMATIONS[neuves[0]].famille] += 1; }
+      if (trouve) { assert.equal(neuves.length, 1); vus[INFORMATIONS[neuves[0]].famille] += 1; }
+      if (des) { assert.ok(!avant.heros.desDeFeu && p.heros.desDeFeu && p.etape === 'fouille'); assert.equal(neuves.length, 0); vus.des += 1; }
+      else { assert.equal(p.heros.desDeFeu, avant.heros.desDeFeu); }
     });
   });
-  assert.ok(vus.preuve > 100 && vus.trace > 100 && vus.rien > 20, JSON.stringify(vus));
+  Object.keys(vus).forEach(function (k) { assert.ok(vus[k] > 100, JSON.stringify(vus)); });
+});
+
+test('chaque lieu visité se fouille, tant qu\'il reste un indice à trouver', function () {
+  parties.forEach(function (r) {
+    r.parties.forEach(function (p, i) {
+      if (!i || p.ecran.titre !== 'titre.resultat' || p.etape === 'rattrapage' || r.parties[i - 1].combat || !/^lieu/.test(p.ecran.lignes.find(function (l) { return /^lieu/.test(l); }) || '')) { return; }
+      assert.equal(p.etape, compter(p, 'preuve') + compter(p, 'trace') < 8 ? 'fouille' : 'portes');
+    });
+  });
 });
 
 test('une partie enregistrée puis reprise continue à l\'identique', function () {

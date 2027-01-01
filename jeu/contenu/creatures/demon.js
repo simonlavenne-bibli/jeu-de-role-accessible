@@ -2,7 +2,7 @@
 export default {
   id: 'demon',
   actes: [],
-  chiffres: { seuil: 5, vie: 6, attaque: 1, degats: 2, fuite: 0 },
+  chiffres: { seuil: 5, vie: 7, attaque: 1, degats: 2, fuite: 0 },
   image: '../essais/images/demon.jpg',
   // Repères du dessin animé, en 1600 x 1200 (voir interface/animation.js).
   animation: {

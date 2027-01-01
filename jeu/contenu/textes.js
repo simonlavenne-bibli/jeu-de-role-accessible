@@ -68,7 +68,8 @@ export var TEXTES = {
   'choix.faiblesse-nom': 'Dire son nom : ton prochain coup touche.',
   'choix.faiblesse-cloche': 'Faire sonner les cloches : il devient plus facile à toucher.',
   'choix.marche': 'Accepter son marché',
-  'choix.fouiller': 'Fouiller la pièce. Il faut 3 ou plus.',
+  'choix.fouiller.4': 'Fouiller. Il faut 4 ou plus.',
+  'choix.fouiller.3': 'Fouiller. Il faut 3 ou plus.',
   'choix.denoncer': 'Glisser les preuves par la grille',
   'choix.degager': 'Dégager les pierres',
   'choix.rejouer': 'Jouer une autre partie',
@@ -113,7 +114,11 @@ export var TEXTES = {
   // --- La fouille, l'arrestation et les compagnons ------------------------------------------
   'titre.fouille': 'La fouille',
   'fouille.entree': 'Avant de repartir, tu fouilles la pièce.',
-  'fouille.trouve': 'Tu cherches à tâtons, et tes doigts s\'arrêtent.',
+  'fouille.entree.des': 'Avant de repartir, tu jettes les dés de feu dans la flamme de ta torche. Elle se penche, et te montre où fouiller.',
+  'des-de-feu.trouves': 'Deux petits dés, chauds comme des braises. Les dés de feu d\'Isaure ! Elle y lisait l\'avenir, dans les flammes.',
+  'des-de-feu.usage': 'Désormais, tes fouilles réussissent sur 3 ou plus. Et tu peux encore fouiller ici.',
+  'point.des-de-feu': 'Tu portes les dés de feu d\'Isaure. Tes fouilles réussissent sur 3 ou plus.',
+  'fouille.trouve': 'Tu cherches à tâtons. Soudain, tu t\'arrêtes.',
   'fouille.rien': 'Tu cherches à tâtons, longtemps. Rien. Si cette pièce a un secret, elle le garde.',
   'preuve.compte.1': 'C\'est une preuve contre le frère hospitalier. Il t\'en faut trois pour le faire arrêter.',
   'preuve.compte.2': 'C\'est ta deuxième preuve. Encore une, et tu pourras faire arrêter le frère hospitalier.',
@@ -366,7 +371,7 @@ for (n = 3; n <= 6; n += 1) {
 }
 TEXTES['seuil-fuite.0'] = 'Cette fois, aucune fuite n\'est possible.';
 for (n = 1; n <= 2; n += 1) { TEXTES['perte.' + n] = 'Tu perds ' + points(n, 'vie') + '.'; }
-for (n = 1; n <= 6; n += 1) { TEXTES['creature.reste.' + n] = 'Il lui reste ' + points(n, 'vie') + '.'; }
+for (n = 1; n <= 7; n += 1) { TEXTES['creature.reste.' + n] = 'Il lui reste ' + points(n, 'vie') + '.'; }
 for (n = 1; n <= 3; n += 1) { TEXTES['heros.vie.' + n] = 'Tu as ' + points(n, 'vie') + ' sur 3.'; }
 for (n = 0; n <= 3; n += 1) { TEXTES['heros.karma.' + n] = n ? 'Tu as ' + points(n, 'karma') + '.' : 'Tu n\'as pas de karma.'; }
 for (n = 0; n <= 5; n += 1) {

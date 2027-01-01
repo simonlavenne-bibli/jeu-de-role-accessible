@@ -19,7 +19,8 @@ import * as combat from './combat.js';
 
 export var VERSION = 3;
 var LIEUX_PAR_ACTE = 2;
-var SEUIL_FOUILLE = 3;   // le dé à obtenir pour trouver un indice après un gardien (dit par « choix.fouiller »)
+var SEUIL_FOUILLE = 4, SEUIL_FOUILLE_DES = 3;   // le dé à obtenir, sans et avec les dés de feu d'Isaure
+var CHANCE_DES_DE_FEU = 1 / 3;                   // à chaque fouille réussie, tant qu'on ne les a pas
 
 function copier(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -34,13 +35,15 @@ export function nouvellePartie(options) {
     etape: 'portes',
     acte: 1,
     lieu: null,
+    reussie: false,               // l'action choisie dans ce lieu a réussi
+    suite: null,                  // l'étape qui suit la fouille en cours
     lieux: [],                    // lieux visités dans cette partie
     rencontres: [],
     infos: [],
     portes: null,
     arrete: false,                // le frère hospitalier, dénoncé avec assez de preuves
     liberes: null,                // compagnons libérés, juste avant l'antichambre
-    heros: { vie: VIE_MAX, karma: 1, chance: 2, epee: false, bouclier: SOLIDITE, amulette: false },
+    heros: { vie: VIE_MAX, karma: 1, chance: 2, epee: false, bouclier: SOLIDITE, amulette: false, desDeFeu: false },
     essai: null,
     combat: null,
     fin: null,
@@ -120,6 +123,7 @@ function action(p) { return LIEUX[p.lieu].choix.filter(function (x) { return x.i
 
 function tenter(c, choix) {
   c.p.action = choix;
+  c.p.reussie = false;
   var a = action(c.p);
   c.titre('titre.resultat');
   if (!a.epreuve) { resultat(c, true); return; }
@@ -134,7 +138,8 @@ function resultat(c, reussi) {
   c.titre('titre.resultat');
   c.dire('lieu.' + c.p.lieu + '.' + a.id + '.' + issue);
   a[issue].effets.forEach(function (e) { appliquer(c, e); });
-  c.continuer('portes');
+  c.p.reussie = reussi;
+  fouille(c, 'portes');
 }
 
 // ---------------------------------------------------------------------
@@ -194,14 +199,15 @@ function objet(c) {
     c.evenement('bienfait');
     c.dire('objet.epee');
     h.epee = true;
-    if (avantLeSecondLieu(c.p)) { c.continuer('acte-suivant'); } else { fouille(c); }
+    if (avantLeSecondLieu(c.p)) { c.continuer('acte-suivant'); } else { c.titre('titre.fouille'); fouille(c, 'acte-suivant'); }
     return;
   }
   if (h.amulette) {
     h.bouclier = SOLIDITE;
     c.evenement('bienfait');
     c.dire('objet.bouclier-seul');
-    fouille(c);
+    c.titre('titre.fouille');
+    fouille(c, 'acte-suivant');
     return;
   }
   c.dire('objet.choix', 'objet.offre-bouclier', 'objet.offre-amulette', 'bouclier.etat.' + h.bouclier);
@@ -211,36 +217,56 @@ function objet(c) {
 
 function prendre(c, choix) {
   if (choix === 'amulette') { c.h.amulette = true; } else { c.h.bouclier = SOLIDITE; }
+  c.titre('titre.fouille');
   c.dire('objet.' + choix);
-  fouille(c);
+  fouille(c, 'acte-suivant');
 }
 
-// La fouille : un dé décide si le héros trouve quelque chose, et le hasard décide quoi,
-// une preuve ou une trace de ses compagnons. Les faiblesses du démon ne sont que dans les lieux.
-function fouille(c) {
+// ---------------------------------------------------------------------
+// LA FOUILLE, dans chaque lieu et après chaque gardien
+// ---------------------------------------------------------------------
+// Un dé décide si le héros trouve quelque chose, et le hasard décide quoi : une preuve, une trace
+// de ses compagnons, ou les dés de feu d'Isaure, qui rendent les fouilles suivantes plus faciles.
+// Les faiblesses du démon ne se trouvent que par les actions des lieux.
+function seuilFouille(c) { return c.h.desDeFeu ? SEUIL_FOUILLE_DES : SEUIL_FOUILLE; }
+function cachees(p) {
+  return Object.keys(INFORMATIONS).filter(function (i) { return INFORMATIONS[i].famille !== 'faiblesse' && p.infos.indexOf(i) < 0; });
+}
+
+// suite : l'étape qui vient après la fouille. Elle dit aussi où l'on est : « portes » dans un lieu.
+function fouille(c, suite) {
+  c.p.suite = suite;
+  if (!cachees(c.p).length) { c.continuer(suite); return; }   // plus rien à trouver
   c.p.etape = 'fouille';
-  c.titre('titre.fouille');
-  c.dire('fouille.entree');
-  c.proposer([['fouiller', 'choix.fouiller']]);
+  c.dire(c.h.desDeFeu ? 'fouille.entree.des' : 'fouille.entree');
+  c.proposer([['fouiller', 'choix.fouiller.' + seuilFouille(c)]]);
 }
 
 function fouiller(c) {
-  var d = c.de();
+  var d = c.de(), seuil = seuilFouille(c);
   c.titre('titre.fouille');
   c.dire('de.heros.' + d);
-  if (d >= SEUIL_FOUILLE) { finFouille(c, true); return; }
-  if (!c.rattraper({ genre: 'fouille', de: d, seuil: SEUIL_FOUILLE, grave: true })) { finFouille(c, false); }
+  finFouille(c, d >= seuil);   // ni karma ni dé de chance ici : le hasard seul décide
 }
 
-// De préférence une information que le carnet ne connaît pas.
 function finFouille(c, reussi) {
+  var p = c.p;
+  if (reussi && !c.h.desDeFeu && c.tirer() < CHANCE_DES_DE_FEU) {
+    // Les dés ne remplacent pas un indice : le héros fouille encore la même pièce, avec eux.
+    c.h.desDeFeu = true;
+    c.evenement('des-de-feu');
+    c.dire('des-de-feu.trouves', 'des-de-feu.usage');
+    p.etape = 'fouille';
+    c.proposer([['fouiller', 'choix.fouiller.' + seuilFouille(c)]]);
+    return;
+  }
   if (reussi) {
-    var libres = Object.keys(INFORMATIONS).filter(function (i) { return INFORMATIONS[i].famille !== 'faiblesse' && c.p.infos.indexOf(i) < 0; });
-    var nouvelles = libres.filter(function (i) { return c.p.connus.indexOf(i) < 0; });
+    // De préférence une information que le carnet ne connaît pas.
+    var libres = cachees(p), nouvelles = libres.filter(function (i) { return p.connus.indexOf(i) < 0; });
     c.dire('fouille.trouve');
     apprendre(c, c.auHasard(nouvelles.length ? nouvelles : libres));
   } else { c.dire('fouille.rien'); }
-  c.continuer('acte-suivant');
+  c.continuer(p.suite || 'acte-suivant');   // sans suite : une partie enregistrée par une version plus ancienne
 }
 
 function acteSuivant(c) {
@@ -381,7 +407,7 @@ export function agir(avant, choix) {
     case 'rattrapage': rattrapage(c, choix); apresCombat(c); break;
     case 'objet': objet(c); break;
     case 'choisir-objet': prendre(c, choix); break;
-    case 'butin': fouille(c); break;   // une partie enregistrée par une version plus ancienne
+    case 'butin': c.titre('titre.fouille'); fouille(c, 'acte-suivant'); break;   // une partie enregistrée par une version plus ancienne
     case 'fouille': fouiller(c); break;
     case 'grille': arreter(c); break;
     case 'liberation': liberer(c); break;
@@ -398,7 +424,7 @@ export function agir(avant, choix) {
 function rattrapage(c, choix) {
   var essai = c.p.essai, reussi = false;
   c.p.essai = null;
-  c.titre(essai.genre === 'fouille' ? 'titre.fouille' : 'titre.resultat');
+  c.titre('titre.resultat');
   if (choix === 'karma') {
     c.karma(essai.de - essai.seuil);
     c.dire('karma.corrige');
@@ -412,7 +438,7 @@ function rattrapage(c, choix) {
     c.dire(reussi ? 'chance.reussie' : 'chance.ratee');
     if (!reussi && c.rattraper(essai)) { return; }
   }
-  if (essai.genre === 'epreuve') { resultat(c, reussi); } else if (essai.genre === 'fouille') { finFouille(c, reussi); } else { combat.resoudre(c, essai.genre, reussi); }
+  if (essai.genre === 'epreuve') { resultat(c, reussi); } else { combat.resoudre(c, essai.genre, reussi); }
 }
 
 // « Où j'en suis » : des identifiants de phrases, sans rien changer à la partie.
@@ -422,6 +448,7 @@ export function faireLePoint(p) {
   if (p.heros.vie) { lignes.push('heros.vie.' + p.heros.vie); }
   lignes.push(p.heros.epee ? 'point.epee' : 'point.mains', 'bouclier.etat.' + p.heros.bouclier);
   if (p.heros.amulette) { lignes.push('point.amulette'); }
+  if (p.heros.desDeFeu) { lignes.push('point.des-de-feu'); }
   lignes.push('heros.karma.' + p.heros.karma, 'heros.chance.' + p.heros.chance,
     'point.preuves.' + compter(p, 'preuve'), 'point.traces.' + compter(p, 'trace'), 'point.faiblesses.' + compter(p, 'faiblesse'));
   if (p.arrete) { lignes.push('point.arrete'); }
