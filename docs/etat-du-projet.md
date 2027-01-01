@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 31 décembre 2026.
+Mis à jour le 1er janvier 2027.
 
 **En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
@@ -99,6 +99,7 @@ Mis à jour le 31 décembre 2026.
 - **Résumé** : valider, changer la taille ou les couleurs, découvrir les autres options une par une avec leur explication, ou recommencer.
 - **Fois suivantes** : rien n'est redemandé. La couverture propose « Refaire mes réglages » (utile sur un appareil partagé) et, si la voix est coupée, « Commencer sans la voix ». Toucher ailleurs lance toujours la voix. Aussi dans Réglages : « Refaire mes réglages pas à pas ».
 - **Vérifié** dans Chrome au format iPhone (390 et 320 points de large) : les quatre parcours, au toucher et au clavier, et 45 écrans de jeu à 250 % sans texte qui dépasse. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et à l'oreille.
+- **Couverture** (1er janvier, branche `accueil-boutons`, à tester par Simon) : les quatre boutons ont la même taille de texte, le même alignement et le même cadre. Le texte passe à la taille du récit, pour que tout tienne sur un iPhone sans défiler. Toucher en dehors des boutons lance toujours la voix.
 - **Suite prévue**, une étape à la fois : bouton « Réglages » pendant la partie et explications dans les réglages ; puis vitesse de la voix.
 
 ### Sons des créatures en combat (en ligne depuis le 29 décembre, à tester par Simon sur iPhone)
