@@ -194,6 +194,15 @@ Mis à jour le 1er janvier 2027.
 - **Les cinq autres fins** (branche `dessins-des-fins`, à tester par Simon après la fusion) : « Sans preuve » (le mayeur détourne la tête, le frère accueille des pauvres par la fenêtre), « La vérité » (la foule en deuil, un vieil homme lit les noms), « Les compagnons » (une main sur l'épaule du héros, l'aube sur Legia), « Défaite : le marché » (les trois compagnons au sourire figé), « Tu tombes » (la torche au sol et le carnet). Originaux dans Canva : MAHfUKi3TB0, MAHfUDGMNzg, MAHfUGyf_u0, MAHfUF1JVVk, MAHfUN8NwSE. Vérifiés dans Chrome avec le texte le plus long rencontré pour chacune : tout tient à 390 × 675 et à 390 × 664 avec la voix ; à 375 × 553, « Les compagnons » et « Le marché » défilent un peu. **Pas vérifié** : sur un vrai iPhone.
 - **Plus de cadre blanc pendant le chargement** : le temps de charger un dessin, le cadre prend la couleur du fond (classe `charge`).
 
+### Faiblesses du démon (1er janvier, branche `faiblesses-du-demon`, à tester par Simon)
+
+- **Demande de Simon** : se servir des faiblesses découvertes. Avant, chacune donnait seulement 1 point de karma avant le démon. Chaque découverte dit maintenant à quoi elle servira.
+- **Pendant le combat** : sur l'écran « Écoute », « Exploiter une faiblesse » ouvre la liste de celles qu'on connaît. Chacune sert une fois, sans prendre le tour ; on revient ensuite au même son. La torche fait rater l'attaque de cet assaut. Le nom fait toucher le coup de cet assaut à coup sûr. Les cloches enlèvent 1 au dé nécessaire pour toucher, jusqu'à la fin.
+- **Le refus** sert au moment du marché : qui connaît cette faiblesse lit un rappel et le bouton « Refuser à voix haute, et te battre », et le démon perd 1 point de vie. Sans elle, on peut toujours refuser, sans ce bonus.
+- **Difficulté** : pour compenser, le démon ne rate plus jamais son attaque, sauf aveuglé (`attaque: 1` dans sa fiche ; avant, il ratait sur un 1). Robot : 59 % de parties gagnées avec trois sons reconnus sur quatre, comme avant ; 70 % avec tous, 19 % au hasard. Face au démon, 62 % de victoires sans faiblesse, 69 % avec une, 77 % avec deux.
+- **Où** : `COUPS` et `exploiter` dans `jeu/moteur/combat.js`, `antichambre` et `refuser` dans `jeu/moteur/partie.js`, quatre bruits fabriqués dans `jeu/interface/bruits.js`. Les coups n'ont pas de dessin propre : la torche s'entend et se lit, mais ne se voit pas.
+- **Vérifié** : `npm test` ; dans Chrome à 390 × 675 et 390 × 664, avec et sans la voix, tous les écrans tiennent sans défiler à la taille normale et chaque bruit est bien joué. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
+
 ### Cadre vide à la fin d'un combat (corrigé en ligne le 31 décembre, à tester par Simon)
 
 - **Vu sur une capture de Simon** : après une défaite décidée par un dé de chance, l'image disparaissait et il restait un cadre vide, celui du dé.
@@ -206,6 +215,8 @@ Mis à jour le 1er janvier 2027.
 - Le fichier vient de Pixabay. **Pas vérifié** : à l'oreille, sur un vrai iPhone, avec VoiceOver.
 
 ## En cours
+
+- Test par Simon des faiblesses du démon.
 
 - Test par Simon des dessins des huit lieux.
 

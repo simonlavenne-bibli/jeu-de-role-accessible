@@ -43,6 +43,8 @@ test('chaque lieu, chaque créature, chaque information et chaque fin se rencont
     vus.fins[r.partie.fin] = 1;
     r.parties.forEach(function (p) { if (p.combat) { vus.creatures[p.combat.creature] = 1; } });
   });
+  // « Sans preuve » est rare : moins d'une partie sur 500. On la cherche dans plus de parties.
+  for (var g = N + 1; g <= 3 * N; g += 1) { vus.fins[jouerPartie({ graine: g, choisir: g % 2 ? 'joueur' : 'hasard' }).partie.fin] = 1; }
   assert.deepEqual(Object.keys(vus.lieux).sort(), Object.keys(LIEUX).sort());
   assert.deepEqual(Object.keys(vus.creatures).sort(), Object.keys(CREATURES).sort());
   assert.deepEqual(Object.keys(vus.infos).sort(), Object.keys(INFORMATIONS).sort());
@@ -82,7 +84,7 @@ test('les compagnons : libérés avant le démon selon les traces, ils l\'affaib
         vus[p.liberes.length] = (vus[p.liberes.length] || 0) + 1;
       }
       if (p.combat && p.combat.creature === 'demon' && !avant.combat) {
-        assert.equal(p.combat.vie, CREATURES.demon.chiffres.vie - p.liberes.length - (p.arrete ? 2 : 0));
+        assert.equal(p.combat.vie, CREATURES.demon.chiffres.vie - p.liberes.length - (p.arrete ? 2 : 0) - (p.infos.includes('faiblesse-refus') ? 1 : 0));
         assert.equal(p.ecran.lignes.includes('aide.arrestation'), p.arrete);
         assert.equal(p.ecran.lignes.includes('aide.' + p.liberes.length), p.liberes.length > 0);
       }
@@ -160,10 +162,37 @@ test('une mauvaise réponse laisse la créature surprendre le héros, une bonne 
     r.actions.forEach(function (a, i) {
       var avant = r.parties[i], apres = r.parties[i + 1];
       if (avant.ecran.signe) { fausse = a !== 'fuir' && a !== REPONSES[avant.ecran.signe]; }
-      if (a === 'creature') { assert.equal(apres.ecran.lignes.includes('combat.surprise'), fausse); vues += fausse ? 1 : 0; }
+      if (a === 'creature') { assert.equal(apres.ecran.lignes.includes('combat.surprise'), fausse && !avant.combat.aveugle); vues += fausse ? 1 : 0; }
     });
   });
   assert.ok(vues > 100);
+});
+
+test('les faiblesses du démon : chacune sert une fois, seulement si on la connaît, et tient sa promesse', function () {
+  var vus = { 'faiblesse-flamme': 0, 'faiblesse-nom': 0, 'faiblesse-cloche': 0, refus: 0, aveugle: 0, obeit: 0 };
+  parties.forEach(function (r) {
+    var servies = [];
+    r.actions.forEach(function (a, i) {
+      var avant = r.parties[i], p = r.parties[i + 1], lignes = p.ecran.lignes;
+      if (a === 'faiblesse') { assert.equal(avant.combat.creature, 'demon'); }
+      if (a === 'reprendre') { assert.equal(p.ecran.signe, avant.combat.intention, 'le même son revient'); assert.equal(p.combat.tour, avant.combat.tour); }
+      if (/^faiblesse-/.test(a)) {
+        assert.ok(p.infos.includes(a) && !servies.includes(a));
+        servies.push(a);
+        vus[a] += 1;
+        assert.equal(lignes.includes('seuil.' + (p.heros.epee ? 4 : 5)), a === 'faiblesse-cloche');
+      }
+      if (a === 'creature' && avant.combat.aveugle) { assert.ok(lignes.includes('faiblesse-flamme.aveugle')); assert.equal(p.etape, 'combat'); assert.equal(p.combat.phase, 'fin-assaut'); vus.aveugle += 1; }
+      if (['attaquer', 'esquiver', 'parer'].includes(a) && avant.combat.obeit) { assert.ok(!p.combat || p.combat.vie < avant.combat.vie); vus.obeit += 1; }
+      if (a === 'refuser') {
+        assert.equal(avant.ecran.lignes.includes('antichambre.conseil'), p.infos.includes('faiblesse-refus'));
+        assert.equal(lignes.includes('antichambre.brulure'), p.infos.includes('faiblesse-refus'));
+        assert.equal(p.heros.karma, avant.heros.karma);
+        vus.refus += lignes.includes('antichambre.brulure') ? 1 : 0;
+      }
+    });
+  });
+  Object.keys(vus).forEach(function (k) { assert.ok(vus[k] > 5, k + ' : ' + vus[k]); });
 });
 
 test('une nouvelle partie propose d\'abord un lieu jamais visité', function () {
