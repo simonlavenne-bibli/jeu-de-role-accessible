@@ -45,6 +45,20 @@ var RECETTES = {
     s.note(t, { type: 'sawtooth', f1: 190, f2: 330, duree: 0.6, volume: 0.08, attaque: 0.1, filtre: 1200, vibrato: [18, 25] });
     s.sourd(t + 0.65, 0.4);
   },
+  // La torche vole, tombe sur la pierre, puis un souffle l'éteint d'un coup.
+  'torche-eteinte': function (t, s) {
+    s.souffle(t, { type: 'bandpass', f1: 400, f2: 1400, q: 0.8, duree: 0.55, volume: 0.35, attaque: 0.15 });
+    [0.6, 0.76, 0.86].forEach(function (d, i) { s.clic(t + d, s.entre(700, 1200), 0.6 - i * 0.15); });
+    for (var i = 0; i < 6; i += 1) { s.clic(t + 0.95 + i * 0.07, s.entre(1800, 3600), 0.25); }
+    s.souffle(t + 1.4, { type: 'lowpass', f1: 2200, f2: 120, duree: 0.7, volume: 0.9, attaque: 0.04 });
+    s.sourd(t + 1.45, 0.35);
+  },
+  // L'obscurité avale le héros : un souffle grave qui enfle, se jette sur lui, puis un coup sourd.
+  obscurite: function (t, s) {
+    s.note(t, { type: 'sawtooth', f1: 45, f2: 130, duree: 1.5, volume: 0.35, attaque: 0.9, filtre: 400 });
+    s.souffle(t, { type: 'lowpass', f1: 150, f2: 2400, duree: 1.5, volume: 0.8, attaque: 1.2 });
+    s.sourd(t + 1.5, 0.7);
+  },
   // --- L'équipement : le bouclier s'use à l'oreille ----------------------
   'bouclier-2': function (t, s) { craquer(t, s, 3, 0.35); },
   'bouclier-1': function (t, s) { craquer(t, s, 8, 0.5); s.sourd(t + 0.05, 0.25); },
@@ -194,6 +208,8 @@ export function jouerEvenement(e, retard) {
     case 'faiblesse-cloche': Sons.jouer(e.nom); return 2600;
     case 'brulure': Sons.jouer('brulure'); Sons.jouer('rage', CREATURES.demon.cri, { fureur: 0.8, delai: 0.7 }); return 1900;
     case 'des-de-feu': Sons.jouer('des-de-feu'); return 1900;
+    case 'torche-eteinte': Sons.jouer(e.nom); return 2300;
+    case 'obscurite': Sons.jouer(e.nom); return 2200;
     case 'messe': Sons.jouer('messe'); return 2200;
     case 'arrestation': Sons.jouer('arrestation'); return 2400;
     case 'defaite': Sons.jouer('defaite'); return 2600;

@@ -7,7 +7,7 @@
  *
  * Ajouter ici tout nouveau fichier du jeu, sauf les voix : un test le vérifie (npm test).
  */
-var CACHE = 'jeu-v20';
+var CACHE = 'jeu-v21';
 var FICHIERS = [
   './',
   './index.html',
@@ -51,7 +51,7 @@ var FICHIERS = [
   './images/lieux/chapelle.webp',
   './images/lieux/chapelle-cierge.webp',
   './images/lieux/cloches.webp',
-  './images/lieux/deux-portes.webp',
+  './images/lieux/couloir.webp',
   './images/lieux/dortoir.webp',
   './images/lieux/grille.webp',
   './images/lieux/hospice.webp',

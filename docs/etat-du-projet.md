@@ -238,7 +238,19 @@ Mis à jour le 1er janvier 2027.
 - **Ajouté** : la fouille après le premier combat, à mains nues, la seule qui manquait.
 - **Résultat** : 79 % d'arrestations et 52 % de victoires complètes pour ce joueur ; environ 6 parties gagnées sur 10.
 
+### Le couloir sans retour (branche `couloir-sans-retour`, à tester par Simon)
+
+- **Demande de Simon** : justifier qu'on ne puisse pas revenir en arrière. Après le réveil, un nouvel écran « Le couloir » : on observe l'obscurité, en lançant un dé.
+- **Avec 2 ou plus** : le héros jette une vieille torche, qui s'éteint ; il comprend que l'obscurité coupe tout retour. **Avec 1** : elle l'avale, la partie est finie. Le bouton annonce le danger avant le lancer.
+- **Ni karma ni dé de chance** sur ce dé : le karma du départ suffirait toujours à le corriger, et personne ne mourrait.
+- **Dessin** : un couloir, une porte de chaque côté. Il remplace celui des deux portes côte à côte sur tous les écrans « Deux portes ». Original dans Canva : MAHfbAfgHAk.
+- **Deux bruits** fabriqués par le programme : la torche qui s'éteint (`torche-eteinte`) et l'obscurité qui avale (`obscurite`).
+- **Difficulté** (robot, 3 000 parties) : 53 % de parties gagnées en reconnaissant trois sons sur quatre (60 % avant), 63 % avec tous (73 % avant), 20 % au hasard (22 % avant).
+- **Vérifié** : `npm test` ; dans Chrome, réussite et échec : tout tient à 390 × 664 avec la voix et, pour la réussite, à 390 × 675 sans elle. À 375 × 553, le texte de la réussite défile un peu. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
+
 ## En cours
+
+- Test par Simon du couloir sans retour.
 
 - Test par Simon de la fouille dans chaque pièce et des dés de feu.
 

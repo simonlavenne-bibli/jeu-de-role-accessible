@@ -4,6 +4,8 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 01/01/2027 | On ne revient jamais en arrière, et le jeu dit pourquoi : au départ, le héros observe l'obscurité d'un couloir. Avec 2 ou plus au dé, il comprend qu'elle gagne du terrain et coupe tout retour. Avec 1, elle l'avale et il meurt. |
+| 01/01/2027 | Les deux portes sont dessinées dans un couloir, une à gauche et une à droite, à la place des deux portes côte à côte. |
 | 01/01/2027 | Une fouille après chaque combat gagné. Pas dans les autres pièces, sauf si les chances de trouver les preuves deviennent trop basses : mesurées trop basses, ces fouilles restent. |
 | 01/01/2027 | Chaque pièce visitée se fouille : 3 chances sur 6 de trouver un indice, 4 sur 6 avec les dés de feu d'Isaure, un objet à trouver, qui lui permettaient de voir l'avenir dans les flammes. L'arrestation reste à trois preuves. |
 | 01/01/2027 | Plus de mystère et de hasard : après un gardien, le joueur ne choisit plus entre une preuve et une trace. Il fouille la pièce ; si la fouille réussit, il trouve un des indices, au hasard. Remplace le choix de la piste du 31/12/2026. |

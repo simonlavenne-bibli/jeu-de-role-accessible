@@ -253,7 +253,7 @@ function choisir(id) {
 
 // PHASES : l'animation qui correspond à chaque événement, et le moment du choc (en secondes).
 var PHASES = { arrivee: ['arrivee', 0], touche: ['touche', 0.3], recu: ['recu', 0.55], parade: ['parade', 0.55], brise: ['brise', 0.55], evite: ['evite', 0.55], rate: ['rate', 0.3], mort: ['mort', 0.3], 'mort-heros': ['recu', 0.55] };
-var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30], 'des-de-feu': [30, 60, 30, 60, 120], brulure: [100, 50, 200], 'faiblesse-flamme': [200], 'faiblesse-nom': [300], 'faiblesse-cloche': [80, 400, 80, 400, 80], signal: [40, 200, 40, 200, 40, 600, 40, 200, 40], liberation: [80, 60, 40, 40, 120], arrestation: [60, 80, 60, 80, 200] };
+var VIBRATIONS = { recu: [200], touche: [40], mort: [80, 60, 80], 'mort-heros': [500], choc: [150], 'torche-eteinte': [40, 500, 150], obscurite: [100, 60, 200, 60, 500], brise: [60, 40, 120], amulette: [40, 40, 40, 40, 200], 'chance-reussie': [30, 40, 30], decouverte: [30], 'des-de-feu': [30, 60, 30, 60, 120], brulure: [100, 50, 200], 'faiblesse-flamme': [200], 'faiblesse-nom': [300], 'faiblesse-cloche': [80, 400, 80, 400, 80], signal: [40, 200, 40, 200, 40, 600, 40, 200, 40], liberation: [80, 60, 40, 40, 120], arrestation: [60, 80, 60, 80, 200] };
 
 function jouer(sansDes) {
   dernierEcran = function () { jouer(true); };
@@ -290,8 +290,8 @@ function compteurs() {
 }
 
 var DECOR = 'images/commun/decor.webp';
-// Deux portes, ou deux passages gardés : les deux côtés sont identiques, l'image ne donne aucun indice.
-var CHOIX_DE_PORTE = { 'titre.portes': 'images/lieux/deux-portes.webp', 'titre.gardiens': 'images/lieux/passage-garde.webp' };
+// Le couloir et ses deux portes, ou deux passages gardés : les deux côtés sont identiques, l'image ne donne aucun indice.
+var CHOIX_DE_PORTE = { 'titre.couloir': 'images/lieux/couloir.webp', 'titre.portes': 'images/lieux/couloir.webp', 'titre.gardiens': 'images/lieux/passage-garde.webp' };
 $('illustration').addEventListener('load', function () { $('cadre').classList.remove('charge'); });
 // Les fins illustrées. Quand le nombre de compagnons libérés varie, l'image ne les montre pas.
 var FINS_ILLUSTREES = {
@@ -319,7 +319,7 @@ function image(evenements) {
   // Hors combat, dans un lieu : son dessin ou le décor des catacombes, pour que le dé roule aussi sur une image.
   // Après une fuite aussi : la créature a disparu, le dé reste posé sur le décor.
   var fuite = evenements.some(function (ev) { return ev.nom === 'fuite'; });
-  if (!id && reglage('illustrations') && (fuite || partie.ecran.titre in FINS_ILLUSTREES || /^(lieu\.|titre\.(portes|gardiens|resultat|fouille|arrestation|liberation))/.test(partie.ecran.titre))) {
+  if (!id && reglage('illustrations') && (fuite || partie.ecran.titre in FINS_ILLUSTREES || /^(lieu\.|titre\.(couloir|portes|gardiens|resultat|fouille|arrestation|liberation))/.test(partie.ecran.titre))) {
     Animation.arreter();
     $('cadre').hidden = false; $('cadre').classList.remove('grand');
     $('toile').hidden = true; $('illustration').hidden = false; $('illustration').className = '';
