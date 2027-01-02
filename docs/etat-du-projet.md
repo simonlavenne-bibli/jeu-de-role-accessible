@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 1er janvier 2027.
+Mis à jour le 2 janvier 2027.
 
 **En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
@@ -248,7 +248,16 @@ Mis à jour le 1er janvier 2027.
 - **Difficulté** (robot, 3 000 parties) : 53 % de parties gagnées en reconnaissant trois sons sur quatre (60 % avant), 63 % avec tous (73 % avant), 20 % au hasard (22 % avant).
 - **Vérifié** : `npm test` ; dans Chrome, réussite et échec : tout tient à 390 × 664 avec la voix et, pour la réussite, à 390 × 675 sans elle. À 375 × 553, le texte de la réussite défile un peu. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
 
+### Affichage sur tablette (en ligne depuis le 2 janvier, à tester par Simon)
+
+- **Demande de Simon** : sur iPad, les images sont coupées. Le jeu sera joué surtout sur téléphone ou tablette.
+- **Cause** : la hauteur de l'image était réglée pour un téléphone (42 % de l'écran au plus). Sur un écran plus large, le bas et le haut du dessin étaient cachés ; iPad couché, c'étaient les côtés.
+- **Correction** : à partir de 600 points de large (ou de haut, écran couché), le cadre prend la forme du dessin, 4/3 ou 16/9 (classe `large`, `DESSINS_LARGES` dans `jeu/interface/principal.js`). Les téléphones ne changent pas ; les ordinateurs en profitent aussi. Un nouveau dessin en 16/9 est à ajouter à `DESSINS_LARGES`.
+- **Vérifié** dans Chrome, 37 écrans de la partie : image entière et rien à faire défiler, à la taille normale, sur iPad droit (810 × 948, 744 × 1000, 1024 × 1230), iPad couché (1080 × 678) et ordinateur (1366 × 650) ; lancer du dé au doigt dans les deux sens ; aucun changement mesuré sur iPhone (390 × 664). iPad droit à 150 %, 6 écrans sur 37 gardent une image un peu coupée, pour laisser la place au texte ; à 250 %, l'image reste coupée mais moins qu'avant. **Pas vérifié** : sur un vrai iPad.
+
 ## En cours
+
+- Test par Simon de l'affichage sur iPad.
 
 - Test par Simon du couloir sans retour.
 
