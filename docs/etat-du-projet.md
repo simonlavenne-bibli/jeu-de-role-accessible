@@ -255,7 +255,18 @@ Mis à jour le 2 janvier 2027.
 - **Correction** : à partir de 600 points de large (ou de haut, écran couché), le cadre prend la forme du dessin, 4/3 ou 16/9 (classe `large`, `DESSINS_LARGES` dans `jeu/interface/principal.js`). Les téléphones ne changent pas ; les ordinateurs en profitent aussi. Un nouveau dessin en 16/9 est à ajouter à `DESSINS_LARGES`.
 - **Vérifié** dans Chrome, 37 écrans de la partie : image entière et rien à faire défiler, à la taille normale, sur iPad droit (810 × 948, 744 × 1000, 1024 × 1230), iPad couché (1080 × 678) et ordinateur (1366 × 650) ; lancer du dé au doigt dans les deux sens ; aucun changement mesuré sur iPhone (390 × 664). iPad droit à 150 %, 6 écrans sur 37 gardent une image un peu coupée, pour laisser la place au texte ; à 250 %, l'image reste coupée mais moins qu'avant. **Pas vérifié** : sur un vrai iPad.
 
+### Trouver le jeu sur Google (2 janvier, branche `referencement-google`, à tester par Simon)
+
+- **Titres et descriptions** de la page d'accueil du site et du jeu, avec les mots « jeu de rôle », « aveugles » et « malvoyantes ». L'écran-titre du jeu ne change pas.
+- **Page d'accueil du site** (`index.html`) : l'histoire, les façons de jouer, les appareils, La Lumière.
+- **Aperçu quand on partage le lien** : `partage.jpg`, avec le titre et la description.
+- **`sitemap.xml`** : liste des pages pour les moteurs de recherche, à déclarer dans Google Search Console. Pas de `robots.txt` : il n'est lu qu'à la racine du domaine, hors de ce dépôt.
+- **Pages d'essai** (`essais/`) : absentes des résultats de recherche (`noindex`), toujours accessibles par leur lien.
+- **Reste à faire, avec le compte Google de Simon, après la mise en ligne** : déclarer le site dans Google Search Console (adresse complète du site, code à ajouter dans `index.html`), envoyer `sitemap.xml`, demander la visite des pages. Et un lien vers le jeu sur le site de La Lumière.
+
 ## En cours
+
+- Test par Simon de la page d'accueil du site, puis déclaration dans Google Search Console.
 
 - Test par Simon de l'affichage sur iPad.
 

@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jeu de rôle accessible — Accueil</title>
+<title>Jeu de rôle pour personnes aveugles et malvoyantes : Legia</title>
+<meta name="description" content="Legia est un jeu de rôle en ligne, gratuit et en français, conçu pour les personnes aveugles et malvoyantes. Il se joue à l'oreille, à l'écran ou avec un lecteur d'écran.">
+<link rel="canonical" href="https://simonlavenne-bibli.github.io/jeu-de-role-accessible/">
+<!-- Aperçu affiché quand on partage le lien. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_BE">
+<meta property="og:title" content="Jeu de rôle pour personnes aveugles et malvoyantes : Legia">
+<meta property="og:description" content="Legia est un jeu de rôle en ligne, gratuit et en français, conçu pour les personnes aveugles et malvoyantes. Il se joue à l'oreille, à l'écran ou avec un lecteur d'écran.">
+<meta property="og:url" content="https://simonlavenne-bibli.github.io/jeu-de-role-accessible/">
+<meta property="og:image" content="https://simonlavenne-bibli.github.io/jeu-de-role-accessible/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Legia : une cathédrale gothique la nuit, dessinée à l'encre, au-dessus de catacombes.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="polices/luciole.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/luciole-grasse.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices/polices.css">
@@ -20,12 +33,14 @@
   }
   main { max-width: 42rem; margin: 0 auto; padding: 1rem; }
   h1 { font-size: 1.6rem; margin: 0 0 0.8rem; }
+  h2 { font-size: 1.35rem; margin: 1.8rem 0 0.6rem; }
   p { margin: 0 0 0.7rem; }
-  ul { list-style: none; margin: 1rem 0; padding: 0; }
-  li { margin: 0 0 0.8rem; }
-  a {
+  ul { margin: 0 0 0.7rem; padding-left: 1.4rem; }
+  li { margin: 0 0 0.5rem; }
+  a { color: var(--encre); }
+  .bouton {
     display: block;
-    color: var(--encre);
+    margin: 1rem 0;
     background: var(--fond);
     border: 4px solid var(--encre);
     padding: 0.6rem 0.8rem;
@@ -39,24 +54,38 @@
 </head>
 <body>
 <main>
-  <h1>Jeu de rôle accessible</h1>
-  <p>Un jeu de rôle en ligne pour les personnes aveugles et malvoyantes.</p>
-  <nav aria-label="Pages du jeu">
-    <ul>
-      <li>
-        <a href="jeu/">
-          Legia
-          <span class="detail">Le jeu : une aventure d'environ 15 minutes, à l'oreille ou à l'écran.</span>
-        </a>
-      </li>
-      <li>
-        <a href="essais/combats.html">
-          Essai des combats
-          <span class="detail">Version texte seul, en cours de test.</span>
-        </a>
-      </li>
-    </ul>
-  </nav>
+  <h1>Legia, un jeu de rôle pour les personnes aveugles et malvoyantes</h1>
+  <p>Legia est un jeu de rôle en ligne, gratuit et en français. Il se joue à l'oreille, à l'écran ou avec un lecteur d'écran, et les personnes voyantes peuvent y jouer aussi.</p>
+  <a class="bouton" href="jeu/">
+    Jouer à Legia
+    <span class="detail">Une aventure d'environ 15 minutes.</span>
+  </a>
+
+  <h2>L'histoire</h2>
+  <p>Sur le Mont-Legia, une cathédrale attire des pèlerins et des malades de tout le continent. On y raconte des miracles. Mais des pèlerins disparaissent, et personne ne les revoit.</p>
+  <p>Avec trois compagnons, tu descends enquêter dans les catacombes. Le plafond s'effondre et te sépare d'eux, dans le noir. Écoute aux portes, fouille les pièces, affronte des créatures et découvre la vérité.</p>
+
+  <h2>Comment jouer</h2>
+  <ul>
+    <li><strong>À l'oreille :</strong> une voix lit tout. Touche un bouton une fois pour l'entendre, deux fois pour le choisir.</li>
+    <li><strong>À l'écran :</strong> agrandis le texte jusqu'à 250 % et choisis parmi quatre jeux de couleurs très contrastés.</li>
+    <li><strong>Avec ton lecteur d'écran :</strong> il lit tout, et la voix du jeu se tait.</li>
+  </ul>
+  <p>Le jeu te demande ta préférence au départ. Tu peux la changer à tout moment.</p>
+  <p>En combat, chaque créature fait entendre un son avant d'attaquer. Reconnais-le pour prendre l'avantage.</p>
+
+  <h2>Sur quels appareils</h2>
+  <p>Legia se joue dans le navigateur d'un téléphone, d'une tablette ou d'un ordinateur, au doigt ou au clavier. Il n'y a rien à installer et pas de compte à créer.</p>
+
+  <h2>Qui propose ce jeu</h2>
+  <p>Legia est un jeu de rôle accessible proposé par la <a href="https://lalumiere.be/services/bibliotheque-publique-speciale/">Bibliothèque</a> de <a href="https://lalumiere.be/">La Lumière ASBL</a>. Nous avons essayé de réaliser un jeu vidéo accessible à un maximum de joueurs voyants ou non.</p>
+  <p>Si l'aventure vous plaît, merci de nous envoyer vos impressions par <a href="mailto:simonlavenne@lalumiere.be">email</a>.</p>
+
+  <h2>Pour les testeurs</h2>
+  <a class="bouton" href="essais/combats.html">
+    Essai des combats
+    <span class="detail">Version texte seul, en cours de test.</span>
+  </a>
   <p><small>Voix provisoires : voix de synthèse française Siwis (Piper), licence CC-BY 4.0.</small></p>
   <p><small>Police Luciole, conçue pour les personnes malvoyantes : © Laurent Bourcellier et Jonathan Perez, licence CC-BY 4.0.</small></p>
 </main>
