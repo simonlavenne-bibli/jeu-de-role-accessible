@@ -373,3 +373,16 @@ test('la créature reste à l\'image quand un dé de chance ne sauve pas le hér
   });
   assert.ok(vus, 'le cas doit se rencontrer');
 });
+
+test('référencement : les pages à trouver se présentent, les pages d\'essai restent hors des moteurs de recherche', function () {
+  var site = 'https://simonlavenne-bibli.github.io/jeu-de-role-accessible/', plan = readFileSync('sitemap.xml', 'utf8');
+  ['', 'jeu/'].forEach(function (dossier) {
+    var page = readFileSync(dossier + 'index.html', 'utf8');
+    assert.ok(plan.includes('<loc>' + site + dossier + '</loc>'), dossier);
+    assert.ok(page.includes('<link rel="canonical" href="' + site + dossier + '">'), dossier);
+    assert.match(page, /<title>.*aveugles et malvoyantes.*<\/title>/);
+    assert.doesNotMatch(page, /noindex/);
+  });
+  assert.ok(existsSync('partage.jpg'));
+  ['essais/combats.html', 'essais/des.html'].forEach(function (f) { assert.match(readFileSync(f, 'utf8'), /<meta name="robots" content="noindex">/, f); });
+});

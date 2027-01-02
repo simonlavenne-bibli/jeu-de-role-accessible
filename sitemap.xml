@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Liste des pages à montrer dans les moteurs de recherche. À déclarer dans Google Search Console. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://simonlavenne-bibli.github.io/jeu-de-role-accessible/</loc></url>
+  <url><loc>https://simonlavenne-bibli.github.io/jeu-de-role-accessible/jeu/</loc></url>
+</urlset>
