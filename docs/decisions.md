@@ -4,6 +4,7 @@ Une ligne par décision prise par Simon, la plus récente en haut. Ne pas reveni
 
 | Date | Décision |
 |---|---|
+| 02/01/2027 | Le jeu s'adapte aussi aux tablettes : sur iPad, à la taille de texte normale, l'image s'affiche en entier, sans être coupée. L'affichage sur téléphone ne change pas. |
 | 01/01/2027 | On ne revient jamais en arrière, et le jeu dit pourquoi : au départ, le héros observe l'obscurité d'un couloir. Avec 2 ou plus au dé, il comprend qu'elle gagne du terrain et coupe tout retour. Avec 1, elle l'avale et il meurt. |
 | 01/01/2027 | Les deux portes sont dessinées dans un couloir, une à gauche et une à droite, à la place des deux portes côte à côte. |
 | 01/01/2027 | Une fouille après chaque combat gagné. Pas dans les autres pièces, sauf si les chances de trouver les preuves deviennent trop basses : mesurées trop basses, ces fouilles restent. |

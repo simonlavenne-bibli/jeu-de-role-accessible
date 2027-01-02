@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 1er janvier 2027.
+Mis à jour le 2 janvier 2027.
 
 **En une phrase :** le jeu se joue de bout en bout (`jeu/`), avec le combat « karma et son », une aventure à embranchements et des voix provisoires ; il reste à le tester sur iPhone et à enregistrer les voix.
 
@@ -248,7 +248,7 @@ Mis à jour le 1er janvier 2027.
 - **Difficulté** (robot, 3 000 parties) : 53 % de parties gagnées en reconnaissant trois sons sur quatre (60 % avant), 63 % avec tous (73 % avant), 20 % au hasard (22 % avant).
 - **Vérifié** : `npm test` ; dans Chrome, réussite et échec : tout tient à 390 × 664 avec la voix et, pour la réussite, à 390 × 675 sans elle. À 375 × 553, le texte de la réussite défile un peu. **Pas vérifié** : sur un vrai iPhone, avec VoiceOver, et les bruits à l'oreille.
 
-### Affichage sur tablette (branche `affichage-ipad`, à tester par Simon)
+### Affichage sur tablette (en ligne depuis le 2 janvier, à tester par Simon)
 
 - **Demande de Simon** : sur iPad, les images sont coupées. Le jeu sera joué surtout sur téléphone ou tablette.
 - **Cause** : la hauteur de l'image était réglée pour un téléphone (42 % de l'écran au plus). Sur un écran plus large, le bas et le haut du dessin étaient cachés ; iPad couché, c'étaient les côtés.
